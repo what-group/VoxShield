@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
     "cn": "^0.5.2",
     "lucide-react": "^1.81.0",
     "next-themes": "^0.4.6",
