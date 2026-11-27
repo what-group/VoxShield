@@ -1,24 +1,11 @@
 "use client"
 
-/* Animated stepper, on UI SDK's core. UI SDK ships none, so the behaviour is defined in
-   `@/components/core/stepper` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii and spacing stay yours.
-
-   - Draw: the connector to the next step fills from its start once that step is reached, so the line
-     draws itself up to the current step (and back when someone returns).
-   - Draw: a finished step's number gives way to a check that draws itself; the indicator pops.
-   - Direction: a step's panel arrives from the side someone moved toward (from the right going on,
-     from the left going back; from below and above in a vertical stepper), as the tab panels do.
-   - The check's draw, the number's shrink and blur, the panel's slide and blur and the press scale
-     with --vs-flourish; the connector's fill stays. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 
 import { stepper, type StepperOptions, type StepperStep as StepperStepData } from "@workspace/ui/components/voxshield/core/stepper-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -27,8 +14,6 @@ const keyframes = "@keyframes vs-stepper-check{from{stroke-dashoffset:1}}"
 
 type StepperProps = StepperOptions & Omit<PartProps<"div", StateOf<typeof stepper, "root">>, "defaultValue">
 
-/* The stepper. Put a `StepperList` (it renders every step from `steps` unless you give it items) and
-   any `StepperPanel`s inside. */
 function Stepper({ steps, value, defaultValue, onValueChange, completed, interactive, linear, orientation, ...props }: StepperProps) {
   const handle = usePrimitive(stepper, { steps, value, defaultValue, onValueChange, completed, interactive, linear, orientation })
   const root = usePart(handle, "root", {}, props, "div")
@@ -42,8 +27,6 @@ function Stepper({ steps, value, defaultValue, onValueChange, completed, interac
   )
 }
 
-/* The ordered list of steps. Its children can be a function of the steps; without children it
-   renders each one bare (indicator, title, description, connector). */
 function StepperList({ className, children, ...props }: PartProps<"ol", StateOf<typeof stepper, "list">>) {
   return usePart(
     stepper,
@@ -76,7 +59,6 @@ function StepperItem({ className, ...props }: { value: string } & PartProps<"li"
   return usePart(stepper, "item", { value: props.value }, { ...props, className }, "li")
 }
 
-/* The step: a button in an interactive stepper, a span in a progress strip. */
 function StepperStep({ value, className, ...props }: { value: string } & PartProps<"button", StateOf<typeof stepper, "step">>) {
   return usePart(
     stepper,
@@ -90,8 +72,6 @@ function StepperStep({ value, className, ...props }: { value: string } & PartPro
   )
 }
 
-/* The number, or once finished a check that draws itself. With no children it renders both and lets
-   `data-state` choose. */
 function StepperIndicator({ value, className, children, ...props }: { value?: string } & PartProps<"span", StateOf<typeof stepper, "indicator">>) {
   return usePart(
     stepper,
@@ -150,8 +130,6 @@ function StepperDescription({ className, ...props }: PartProps<"span">) {
   return usePart(stepper, "description", {}, { ...props, className }, "span")
 }
 
-/* The line to the next step. Its `::after` is the fill: give it a colour and it draws itself from
-   the start (left, or the top in a vertical stepper) once the next step is reached. */
 function StepperConnector({ value, className, ...props }: { value?: string } & PartProps<"span", StateOf<typeof stepper, "connector">>) {
   return usePart(
     stepper,
@@ -174,7 +152,6 @@ function StepperConnector({ value, className, ...props }: { value?: string } & P
   )
 }
 
-/* A step's content, shown while it is current. It arrives from the side someone moved toward. */
 function StepperPanel({ value, className, ...props }: { value: string } & PartProps<"div", StateOf<typeof stepper, "panel">>) {
   return usePart(
     stepper,

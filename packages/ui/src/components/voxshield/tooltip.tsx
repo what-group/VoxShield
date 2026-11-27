@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/tooltip"
 
-/* Styled tooltip: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --tooltip-face: Tooltip surface and arrow (default: --foreground).
-   --tooltip-ink: Tooltip text and shortcut tint (default: --background; 15% shortcut fill and 70% shortcut ink).
-   --tooltip-radius: Tooltip corners (default: 8px).
-   --tooltip-font: Tooltip text size (default: 12px).
-   --tooltip-width: Tooltip maximum width (default: 16rem).
-   --tooltip-gap: Label-to-shortcut gap (default: 0.5rem).
- */
-
 import {
   Tooltip as TooltipRoot,
   TooltipArrow as TooltipArrowPart,
@@ -25,7 +14,6 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -38,8 +26,6 @@ function Tooltip({ speed, ...props }: React.ComponentProps<typeof TooltipRoot> &
   )
 }
 
-/* No look of its own: the trigger is usually your button, passed with `render`, or plain
-   content. It only adds the focus ring. */
 function TooltipTrigger({
   className,
   ...props
@@ -52,8 +38,6 @@ function TooltipTrigger({
   )
 }
 
-/* The one dark sheet. The primitive pops it out of its trigger, and skips that when it opens
-   at once because a neighbour was just showing. */
 function TooltipContent<Payload = unknown>({
   className,
   sideOffset = 6,
@@ -77,7 +61,6 @@ function TooltipContent<Payload = unknown>({
   )
 }
 
-/* A small point toward the trigger, in the tooltip's own colour. */
 function TooltipArrow({
   className,
   ...props
@@ -103,7 +86,6 @@ function TooltipArrow({
   )
 }
 
-/* The keys, quieter than the label, in a small inset. */
 function TooltipShortcut({
   className,
   ...props
@@ -118,5 +100,4 @@ function TooltipShortcut({
 
 export { Tooltip, TooltipArrow, TooltipContent, TooltipShortcut, TooltipTrigger }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createTooltipController } from "@workspace/ui/components/voxshield/primitives/tooltip"

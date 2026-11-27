@@ -1,15 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/date-picker`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Unfold: the calendar pops out of the field from the point the doc gives, on a spring.
-   - Inside it, as the animated calendar: the chosen day's key glides between days (style it with
-     `before:` and `after:` on CalendarGrid), and a new month comes in from the side it was reached from.
-   - Press: the trigger, the month buttons, the days and the presets give under the pointer.
-   - Flourish: the unfold below 0.95, the blurs, the month slide and the presses scale with --vs-flourish;
-     the key's glide, the fades and the small drop toward the field stay. */
-
 import {
   CalendarDay as CalendarDayPart,
   CalendarGrid as CalendarGridPart,
@@ -28,22 +18,18 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/date-picker"
 
-/* What the popup needs from the root: which way the months last turned, and how many show. */
 const PickerContext = React.createContext<{
   shown: React.RefObject<string | null>
   direction: "next" | "previous" | "none"
   months: number
 } | null>(null)
 
-/* Notes which way the months turn. Opening or closing starts fresh, so a reopened calendar
-   doesn't slide. */
 function DatePicker({
   children,
   onMonthChange,
@@ -97,9 +83,6 @@ function DatePickerPreset({ className, ...props }: React.ComponentProps<typeof D
   )
 }
 
-/* Unfold: from 0.86 and a 6px blur, 8px toward the field, growing from the point the doc gives;
-   in on a spring, out quickly to 0.96. The scale below 0.95 and the blur scale with --vs-flourish.
-   Without children it lays out a calendar. */
 function DatePickerContent({
   className,
   children,
@@ -118,7 +101,6 @@ function DatePickerContent({
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(6px*var(--vs-flourish,1))] data-ending-style:duration-[calc(150ms*var(--vs-speed,1))] data-ending-style:ease-house",
           "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
           "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          /* As a sheet it slides up from the bottom edge instead, so no unfold, blur or nudge toward a trigger. */
           "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
           "motion-reduce:transition-none!",
         ),
@@ -140,8 +122,6 @@ function DatePickerContent({
   )
 }
 
-/* The calendar parts, animated as in the calendar primitive. */
-
 const pressable =
   "transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.08*var(--vs-flourish,1))] data-disabled:active:scale-100 motion-reduce:transition-none!"
 
@@ -153,10 +133,6 @@ function CalendarNext({ className, ...props }: React.ComponentProps<typeof Calen
   return <CalendarNextPart className={withClass(pressable, className)} {...props} />
 }
 
-/* One month. Its rows are keyed by the month, so a new month arrives as new rows.
-   The keys: neutral surfaces that follow the text colour until you give them your own. They glide
-   on a spring, and fade in late when a month that holds the chosen day arrives, so they land
-   after the weeks have slid in (that wait scales with --vs-flourish). In "multiple" mode there is no single key to glide. */
 function CalendarGrid({
   className,
   children,
@@ -206,8 +182,6 @@ function CalendarGrid({
   )
 }
 
-/* Direction: the new weeks come 28px from the side the months turned to, blurred, on a spring.
-   The slide and blur scale with --vs-flourish; the fade stays. */
 function CalendarWeeks({
   className,
   children,
@@ -230,7 +204,6 @@ function CalendarWeeks({
   )
 }
 
-/* Names itself as the anchor the grid's keys follow, and gives under the pointer. */
 function CalendarDay({ className, ...props }: React.ComponentProps<typeof CalendarDayPart>) {
   return (
     <CalendarDayPart

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/meter"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --meter-fill: Normal fill (default: --primary)
-   --meter-track: Track surface (default: --muted)
-   --meter-ink: Label (default: --foreground)
-   --meter-value-ink: Value text (default: --muted-foreground)
-   --meter-danger: High reading fill and value (default: --destructive)
-   --meter-height: Track height (default: 0.375rem)
-   --meter-radius: Track and fill corners (default: 9999px)
-   --meter-gap: Label to track gap (default: 0.5rem)
-*/
-
-/* Styled meter: the animated primitive plus the VoxShield look. */
-
 import {
   Meter as MeterRoot,
   MeterIndicator as MeterIndicatorPart,
@@ -27,14 +14,10 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Label and value share the first row; the track spans the row below.
-   `high` works like the native meter's: a reading above it is the bad range,
-   and only then does the meter use the destructive colour. */
 function Meter({
   speed,
   className,
@@ -77,7 +60,6 @@ function MeterValue({ className, ...props }: React.ComponentProps<typeof MeterVa
   )
 }
 
-/* The track is a thin pill well. */
 function MeterTrack({ className, ...props }: React.ComponentProps<typeof MeterTrackPart>) {
   return (
     <MeterTrackPart
@@ -94,7 +76,6 @@ function MeterTrack({ className, ...props }: React.ComponentProps<typeof MeterTr
   )
 }
 
-/* The fill springs to each new reading (from the primitive) and turns destructive only above `high`. */
 function MeterIndicator({ className, ...props }: React.ComponentProps<typeof MeterIndicatorPart>) {
   return (
     <MeterIndicatorPart

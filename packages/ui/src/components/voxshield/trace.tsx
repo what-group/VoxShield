@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/trace"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --trace-ink: Step text; default: text-muted-foreground.
-   --trace-error: Failed step; default: text-destructive.
-   --trace-font: Step size; default: text-[13px].
-   --trace-detail-font: Detail size; default: text-[12.5px].
-   --trace-gap: Step spacing; default: gap-2.5.
-   --trace-icon-size: Status icon size; default: size-4.
-   --trace-indent: Detail indent; default: ps-4.
-*/
-
-/* Styled trace: the animated primitive plus the VoxShield look. Quiet muted lines that wake on
-   hover; a running title shimmers, a failed one turns destructive, a pending one waits at half ink.
-   Rows that expand are VoxShield's collapsible: their detail hangs off a hairline under the icon. */
-
 import * as React from "react"
 
 import {
@@ -30,12 +16,10 @@ import { Collapsible, CollapsiblePanel } from "@workspace/ui/components/voxshiel
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Also styles any link or button that wraps a line directly, as the trigger is styled. */
 function Trace({ speed, className, ...props }: React.ComponentProps<typeof TraceRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -73,8 +57,6 @@ function TraceLine({ className, ...props }: React.ComponentProps<typeof TraceLin
   )
 }
 
-/* 16px. Before the title it names the action; with no children it shows the line's status. Done
-   steps take the payoff green. */
 function TraceIcon({ className, ...props }: React.ComponentProps<typeof TraceIconPrimitive>) {
   return (
     <TraceIconPrimitive
@@ -94,7 +76,6 @@ function TraceTitle({ className, ...props }: React.ComponentProps<typeof TraceTi
   return <TraceTitlePrimitive className={withClass("min-w-0 truncate", className)} {...props} />
 }
 
-/* A count or a duration after the title. It never truncates. */
 function TraceDescription({ className, ...props }: React.ComponentProps<typeof TraceDescriptionPrimitive>) {
   return (
     <TraceDescriptionPrimitive
@@ -104,7 +85,6 @@ function TraceDescription({ className, ...props }: React.ComponentProps<typeof T
   )
 }
 
-/* A row that expands. It takes the props of Collapsible. */
 function TraceCollapsible({ className, ...props }: React.ComponentProps<typeof Collapsible>) {
   return <Collapsible data-trace="" className={withClass("w-full min-w-0", className)} {...props} />
 }
@@ -127,8 +107,6 @@ function TraceCollapsibleTrigger({ className, ...props }: React.ComponentProps<t
   )
 }
 
-/* The detail hangs off a hairline under the line's icon. Its children rise in one after another, so
-   pass rows or blocks straight inside. */
 function TraceCollapsibleContent({ className, ...props }: React.ComponentProps<typeof CollapsiblePanel>) {
   return (
     <CollapsiblePanel

@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/date-picker"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --date-picker-face: Field, month keys and popup surface (default: --background / --accent (dark keys) / --popover).
-   --date-picker-ink: Input and calendar text (default: --foreground / --popover-foreground).
-   --date-picker-accent: Selected day keys (default: --primary).
-   --date-picker-radius: Popup corners (default: 14px).
-   --date-picker-height: Field height (default: 2.25rem).
-   --date-picker-day-size: Day cell size and weekday width (default: 2rem).
- */
-
-/* Styled date picker: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -38,19 +27,16 @@ import {
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* What the popup needs from the root: how many months show, and the field box to line up with. */
 const PickerContext = React.createContext<{
   months: number
   field: HTMLElement | null
   setField: (element: HTMLElement | null) => void
 } | null>(null)
 
-/* The field look, as in Input: one hairline variable that hover, focus and invalid change. */
 const fieldBox =
   "rounded-[10px] bg-[var(--date-picker-face,var(--background))] text-[13px] " +
   "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)] " +
@@ -58,7 +44,6 @@ const fieldBox =
   "transition-[box-shadow,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none! " +
   "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]"
 
-/* A small key: the month buttons. The primitive springs them back after a press. */
 const stepKey = cn(
   "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-[var(--date-picker-face,var(--background))] text-muted-foreground outline-none select-none [&_svg]:size-4",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
@@ -69,7 +54,6 @@ const stepKey = cn(
   "data-disabled:pointer-events-none data-disabled:opacity-40",
 )
 
-/* The native month and year selects, as compact fields. */
 const selectField = cn(
   "h-7 cursor-pointer appearance-none rounded-[8px] bg-[var(--date-picker-face,var(--background))] px-2 text-[13px] font-medium text-[color:var(--date-picker-ink,var(--foreground))] outline-none",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)]",
@@ -112,9 +96,6 @@ function XIcon() {
   )
 }
 
-/* The root. The popup lines up with the field box, so the root shares it with the popup. */
-/* A popover on wide screens and a sheet from the bottom edge on small touch screens (UI SDK's
-   presentation="auto"). Pass presentation="popover" to keep it floating everywhere. */
 function DatePicker({
   speed,
   className,
@@ -155,8 +136,6 @@ function DatePicker({
   )
 }
 
-/* The field: the typed date and the calendar key sit inside one box, and the ring
-   follows the input's focus or the open calendar. The popup lines up with this box. */
 function DatePickerField({ className, ...props }: React.ComponentProps<"div">) {
   const picker = React.useContext(PickerContext)
   return (
@@ -196,7 +175,6 @@ function DatePickerInput({
   )
 }
 
-/* The calendar key at the end of the field. It stays lit while the calendar is open. */
 function DatePickerTrigger({
   className,
   children,
@@ -234,7 +212,6 @@ function DatePickerHint({
   )
 }
 
-/* Clears the date. It shrinks away while there's nothing to clear. */
 function DatePickerClear({
   className,
   children,
@@ -260,7 +237,6 @@ function DatePickerClear({
   )
 }
 
-/* A shortcut like "This weekend". The chosen one reads as a pressed key. */
 function DatePickerPreset({
   className,
   ...props
@@ -284,7 +260,6 @@ function DatePickerPreset({
   )
 }
 
-/* The sheet. The primitive unfolds it out of the field. Without children it lays out a styled calendar. */
 function DatePickerContent({
   className,
   children,
@@ -306,9 +281,6 @@ function DatePickerContent({
           "z-50 flex w-max flex-col gap-2 rounded-[var(--date-picker-radius,14px)] bg-[var(--date-picker-face,var(--popover))] p-3 text-[color:var(--date-picker-ink,var(--popover-foreground))] outline-none",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-       the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-       home indicator and shows a grip. */
     "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
     "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
     "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
@@ -336,9 +308,6 @@ function DatePickerContent({
   )
 }
 
-/* The calendar parts, as Calendar styles them, for inside the popup. */
-
-/* The row above the grid. The heading sits first, the month keys after it. */
 function CalendarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -409,8 +378,6 @@ function CalendarYearSelect({
   )
 }
 
-/* One month. The primitive draws the chosen day's key here, as `before:` (the date or a range's
-   start) and `after:` (a range's end), and glides it between days. This gives it the primary key look. */
 const chosenKey = cn(
   "before:rounded-[9px] before:bg-[var(--date-picker-accent,var(--primary))] after:rounded-[9px] after:bg-[var(--date-picker-accent,var(--primary))]",
   "before:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)] after:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
@@ -481,8 +448,6 @@ function CalendarWeeks({
   )
 }
 
-/* A day. The chosen key is drawn under it by the grid, so a chosen day only turns its number
-   to the key's text colour. A range is a soft band between the two keys, rounded where a week wraps. */
 function CalendarDay({
   className,
   ...props
@@ -495,12 +460,9 @@ function CalendarDay({
           "transition-[color,background-color,scale] duration-[calc(200ms*var(--vs-speed,1))]",
           "not-data-selected:not-data-range-start:not-data-range-end:hover:bg-foreground/[0.06]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          /* Chosen: the number sits on the primary key. */
           "data-selected:not-data-range-middle:text-primary-foreground data-range-start:text-primary-foreground data-range-end:text-primary-foreground",
-          /* Today: a small dot under the number. */
           "data-today:font-semibold data-today:after:absolute data-today:after:bottom-[3px] data-today:after:left-1/2 data-today:after:size-1 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-foreground",
           "data-selected:not-data-range-middle:after:bg-primary-foreground data-range-start:after:bg-primary-foreground data-range-end:after:bg-primary-foreground",
-          /* A range: the band between the keys. */
           "data-range-middle:rounded-none data-range-middle:bg-accent data-range-middle:text-accent-foreground data-range-middle:first:rounded-l-[9px] data-range-middle:last:rounded-r-[9px]",
           "data-preview:not-data-range-start:not-data-range-end:rounded-none data-preview:not-data-range-start:not-data-range-end:bg-accent/70 data-preview:first:rounded-l-[9px] data-preview:last:rounded-r-[9px]",
           "data-outside:text-muted-foreground/55",

@@ -1,16 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/resizable`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-   - Panels glide to a new size on a spring after a key step, a collapse or a change from the
-     controller. A drag writes sizes on every frame, so nothing eases then.
-   - The handle's `::after` is its active line: it grows out from the middle on hover and drag.
-     Give it a colour and thickness with `after:` classes.
-   - `ResizableGrip` is extra: a small key for the middle of the handle whose surface (its
-     `::before`) stretches along the line while the handle is hovered, and further while dragged.
-   The panels' glide is feedback. The line growing from the middle and the grip's stretch scale with
-   --vs-flourish: at 0 the line simply fades in and the grip stays put. */
-
 import {
   ResizableHandle as ResizableHandlePart,
   ResizablePanel as ResizablePanelPart,
@@ -19,7 +8,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -63,7 +51,6 @@ function ResizableHandle({ className, ...props }: React.ComponentProps<typeof Re
   )
 }
 
-/* Put it inside a ResizableHandle. Its children (the dots) stay still; the surface behind them stretches. */
 function ResizableGrip({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

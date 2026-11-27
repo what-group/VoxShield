@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/direction"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --direction-face: Toggle surface; default: bg-background.
-   --direction-ink: Toggle text; default: text-foreground.
-   --direction-radius: Toggle corners; default: rounded-[9px].
-   --direction-font: Toggle label size; default: text-[13px].
-   --direction-gap: Toggle gap; default: gap-1.5.
-   --direction-height: Toggle height; default: h-8.
-   --direction-inset-x: Toggle padding; default: px-3.
-   --direction-icon-size: Toggle icon; default: size-4.
-*/
-
-/* Styled reading direction: the animated primitive plus the VoxShield look. `Direction` has no
-   look of its own (it is the content's box); `DirectionToggle` is a key with a mirror icon that
-   turns over as the direction flips. */
-
 import * as React from "react"
 
 import {
@@ -29,7 +14,6 @@ import {
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -42,7 +26,6 @@ function Direction({ speed, ...props }: React.ComponentProps<typeof DirectionPri
   )
 }
 
-/* Two arrows facing each other's way: the toggle's icon. */
 function MirrorIcon() {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

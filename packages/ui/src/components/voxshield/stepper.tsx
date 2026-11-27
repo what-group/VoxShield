@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/stepper"
 
-/* Styled stepper: the animated primitive plus the VoxShield look. Round indicators joined by
-   hairline connectors that fill in the accent as steps are reached; the current step's indicator is
-   a key ringed in the accent, a finished one is filled with a drawn check, an error one turns the
-   destructive colour with a mark. Below 28rem wide (a container query) a horizontal stepper keeps
-   only the current step's title.
-
-   Theming: set these CSS variables on the stepper or anything around it. Each falls back to the
-   theme's own token, so nothing changes until you set one.
-     --stepper-accent   finished and current steps, and the filled connector  (default: --primary)
-     --stepper-track    the connector before it fills, and upcoming steps' rim  (default: --border)
-     --stepper-ink      titles of reached steps                               (default: --foreground)
-     --stepper-muted    upcoming titles, numbers and descriptions             (default: --muted-foreground)
-     --stepper-error    a step in error                                       (default: --destructive)
-     --stepper-size     the indicators' diameter                              (default: 1.75rem) */
-
 import * as React from "react"
 
 import {
@@ -33,7 +18,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -52,10 +36,7 @@ function StepperItem({ className, ...props }: React.ComponentProps<typeof Steppe
       className={withClass(
         cn(
           "group/item relative flex min-w-0",
-          /* Horizontal: equal columns; the indicator on top with the line running from it to the next
-             step, the words underneath. */
           "data-[orientation=horizontal]:flex-1 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:pr-3 data-[orientation=horizontal]:data-last:w-max data-[orientation=horizontal]:data-last:max-w-[40%] data-[orientation=horizontal]:data-last:flex-none data-[orientation=horizontal]:data-last:pr-2",
-          /* Vertical: the line hangs under the indicator, down to the next step. */
           "data-[orientation=vertical]:flex-col data-[orientation=vertical]:pb-6 data-[orientation=vertical]:data-last:pb-0",
         ),
         className,
@@ -90,13 +71,9 @@ function StepperIndicator({ className, ...props }: React.ComponentProps<typeof S
       className={withClass(
         cn(
           "size-[var(--stepper-size,1.75rem)] shrink-0 rounded-full text-[12px] leading-none font-medium",
-          /* Upcoming: a quiet rim. */
           "bg-background text-[color:var(--stepper-muted,var(--muted-foreground))] shadow-[inset_0_0_0_1px_var(--stepper-track,var(--border))] dark:bg-transparent",
-          /* Current: a key ringed in the accent, popping a touch larger (the pop scales with --vs-flourish). */
           "data-[state=current]:scale-[calc(1+0.05*var(--vs-flourish,1))] data-[state=current]:text-[color:var(--stepper-ink,var(--foreground))] data-[state=current]:shadow-[inset_0_0_0_1.5px_var(--stepper-accent,var(--primary)),0_0_0_4px_color-mix(in_oklab,var(--stepper-accent,var(--primary))_12%,transparent)]",
-          /* Complete: filled, with the check. */
           "data-[state=complete]:bg-[var(--stepper-accent,var(--primary))] data-[state=complete]:text-primary-foreground data-[state=complete]:shadow-none",
-          /* Error. */
           "data-[state=error]:bg-[color-mix(in_oklab,var(--stepper-error,var(--destructive))_12%,transparent)] data-[state=error]:text-[color:var(--stepper-error,var(--destructive))] data-[state=error]:shadow-[inset_0_0_0_1.5px_var(--stepper-error,var(--destructive))]",
         ),
         className,
@@ -146,7 +123,6 @@ function StepperConnector({ className, ...props }: React.ComponentProps<typeof S
   )
 }
 
-/* The steps from `steps`, with titles and descriptions. Pass children to lay them out yourself. */
 function StepperList({ className, children, ...props }: React.ComponentProps<typeof StepperListPrimitive>) {
   return (
     <StepperListPrimitive
@@ -165,7 +141,6 @@ function StepperList({ className, children, ...props }: React.ComponentProps<typ
                 <span
                   className={cn(
                     "flex min-w-0 max-w-full flex-col gap-0.5 group-data-last/item:max-w-none",
-                    /* Narrow and horizontal: only the current step keeps its words. */
                     "@max-md/stepper:group-data-[orientation=horizontal]/stepper:not-group-data-[state=current]/item:sr-only",
                     "group-data-[orientation=vertical]/item:pt-[calc((var(--stepper-size,1.75rem)-18px)/2)]",
                   )}

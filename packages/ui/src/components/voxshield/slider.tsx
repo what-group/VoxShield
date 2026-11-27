@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/slider"
 
-/* Styled slider: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --slider-track: Empty track (default: --muted; --accent in dark).
-   --slider-fill: Filled range (default: --primary).
-   --slider-thumb: Thumb face (default: --background; foreground mixed with 8% background in dark).
-   --slider-thickness: Track thickness (default: 0.375rem).
-   --slider-thumb-size: Thumb diameter (default: 1rem).
-   --slider-radius: Track and thumb corners (default: 9999px).
- */
-
 import * as React from "react"
 
 import {
@@ -26,7 +15,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -48,7 +36,6 @@ function Slider({ speed, className, ...props }: React.ComponentProps<typeof Slid
   )
 }
 
-/* The number rolls digit by digit (from the primitive), in tabular figures. */
 function SliderValue({
   className,
   ...props
@@ -61,8 +48,6 @@ function SliderValue({
   )
 }
 
-/* Where presses land: 20px tall around a thin track, with 8px of side room so the
-   thumb never hangs outside the control at either end. */
 function SliderControl({
   className,
   ...props
@@ -82,7 +67,6 @@ function SliderControl({
   )
 }
 
-/* The track: a thin pill well. */
 function SliderTrack({
   className,
   ...props
@@ -103,7 +87,6 @@ function SliderTrack({
   )
 }
 
-/* The filled range. */
 function SliderIndicator({
   className,
   ...props
@@ -116,7 +99,6 @@ function SliderIndicator({
   )
 }
 
-/* The thumb: a round key; the primitive grows it with a pop while it is held. */
 function SliderThumb({
   className,
   ...props
@@ -143,5 +125,4 @@ function SliderThumb({
 
 export { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createSliderController } from "@workspace/ui/components/voxshield/primitives/slider"

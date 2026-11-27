@@ -1,7 +1,6 @@
 import { css, definePrimitive } from "@ui-sdk/core"
 
 type ButtonGroupOptions = {
-  /** Lays the buttons out in a row or a column. */
   orientation?: "horizontal" | "vertical"
 }
 
@@ -9,16 +8,11 @@ type Box = { left: number; top: number; width: number; height: number; radius: s
 
 type ButtonGroupState = {
   orientation: "horizontal" | "vertical"
-  /** The box of the button under the pointer or keyboard focus. It stays at the last one while nothing is highlighted, so the highlight fades where it was. */
   box: Box | null
-  /** Whether a button is highlighted now. */
   highlighted: boolean
-  /** True while the highlight moves from one button to the next, false when it appears from nothing. */
   gliding: boolean
 }
 
-/* What the highlight can rest on: buttons and links straight inside the group, not a nested
-   group, a field or a disabled control. */
 const PRESSABLE = 'button, a[href], [role="button"]'
 
 function itemFrom(root: HTMLElement, target: EventTarget | null): HTMLElement | null {
@@ -62,13 +56,11 @@ const buttonGroup = definePrimitive({
     }
 
     return {
-      /** The pointer moved over the group. */
       pointerOver(event: Event, root: HTMLElement) {
         pointerInside = true
         const item = itemFrom(root, event.target)
         if (item) highlight(item)
       },
-      /** The pointer left: the highlight goes back to a keyboard-focused button, or fades. */
       pointerLeave(root: HTMLElement) {
         pointerInside = false
         const focused = root.querySelector(":focus-visible")
@@ -108,10 +100,8 @@ const buttonGroup = definePrimitive({
         focusout: (event, { el, api }) => el && api.focusOut(event as FocusEvent, el),
       },
     }),
-    /* Words or an icon that belong to the group but don't press, like a unit or a label. */
     text: slot({}),
   }),
-  /* Expose the group's layout context; each button owns its actions. */
   agent: { actions: [] },
 })
 

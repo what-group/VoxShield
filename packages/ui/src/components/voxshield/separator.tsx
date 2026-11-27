@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/separator"
 
-/* Styled separator: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --separator-line: Divider colour (default: --border).
-   --separator-ink: Divider label (default: --muted-foreground).
-   --separator-thickness: Line thickness (default: 1px).
-   --separator-label-gap: Space either side of a label (default: 0.75rem).
-   --separator-font: Label size (default: 12px).
- */
-
 import * as React from "react"
 
 import {
@@ -21,15 +11,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* A hairline in the border colour: full width when horizontal, the row's height when vertical.
-   The vertical stretch is a plain class, not a `data-[orientation=vertical]:` one, so a `self-*`
-   class passed in replaces it: `className="h-4 self-center"` gives a short line centred in its
-   row, where a stretch that outranked it would pin the line to the top of the row. */
 function Separator({ speed, className, ...props }: React.ComponentProps<typeof SeparatorPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -50,7 +35,6 @@ function Separator({ speed, className, ...props }: React.ComponentProps<typeof S
   )
 }
 
-/* The word between two lines, as a hint. */
 function SeparatorLabel({ className, ...props }: React.ComponentProps<typeof SeparatorLabelPrimitive>) {
   return (
     <SeparatorLabelPrimitive

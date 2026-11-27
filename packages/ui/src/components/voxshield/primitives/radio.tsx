@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/radio`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   Radio as RadioPart,
   RadioGroup as RadioGroupPart,
@@ -14,15 +11,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/radio"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Glide: one selection ring follows the checked radio from option to option, positioned with
-   CSS anchors. By default it is a soft halo around the checked radio, `--vs-radio-pad` outside
-   it; restyle it with `before:` classes. To ring a whole row instead, give the row
-   `has-data-checked:[anchor-name:--vs-radio]` and the radio `data-checked:[anchor-name:none]`. */
 function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPart>) {
   return (
     <RadioGroupPart
@@ -45,8 +37,6 @@ function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGr
   )
 }
 
-/* Press: gives under the finger, springs back (scales with --vs-flourish). The checked radio is the
-   anchor the ring follows. */
 function Radio({ className, ...props }: React.ComponentProps<typeof RadioPart>) {
   return (
     <RadioPart
@@ -63,8 +53,6 @@ function Radio({ className, ...props }: React.ComponentProps<typeof RadioPart>) 
   )
 }
 
-/* The dot pops in from 0.3 with an overshoot and shrinks away on the way out. The fade is feedback;
-   the grow and shrink scale with --vs-flourish. */
 function RadioIndicator({ className, ...props }: React.ComponentProps<typeof RadioIndicatorPart>) {
   return (
     <RadioIndicatorPart

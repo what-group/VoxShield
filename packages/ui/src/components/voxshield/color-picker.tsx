@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/color-picker"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --color-picker-face: Fields, keys and popup surface (default: --background / --accent (dark keys) / --popover).
-   --color-picker-ink: Field, key and popup text (default: --foreground / --popover-foreground).
-   --color-picker-gap: Picker part spacing (default: 0.75rem).
-   --color-picker-width: Popup width (default: 16rem).
-   --color-picker-radius: Popup corners (default: 14px).
-   --color-picker-area-height: Colour area height (default: 9rem).
-   --color-picker-thumb-size: Area and slider thumbs (default: 18px).
- */
-
-/* Styled color picker: the animated primitive plus the VoxShield look. */
-
 import {
   ColorPicker as ColorPickerRoot,
   ColorPickerArea as ColorPickerAreaPart,
@@ -37,20 +25,16 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* A hairline inside anything filled with the colour, so white and black still have an edge. */
 const colorEdge =
   "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
 
-/* Transparent colours sit on a quiet checkerboard. */
 const checker =
   "[background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--muted)_0_25%,var(--background)_0_50%)_0_0/8px_8px]"
 
-/* Thumbs are small keys filled with the colour: a white collar, a hairline and a soft drop. */
 const thumb = cn(
   "absolute size-[var(--color-picker-thumb-size,18px)] -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full bg-(--color-picker-color) outline-none",
   "shadow-[0_0_0_2.5px_rgb(255_255_255),0_0_0_3.5px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.3)]",
@@ -81,7 +65,6 @@ function ColorPicker({ speed, className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* The area is a well painted with the colour's two channels. */
 function ColorPickerArea({
   className,
   ...props
@@ -125,7 +108,6 @@ function ColorPickerAreaThumb({
   )} {...props} />
 }
 
-/* A slider is a pill-shaped well drawn with its channel's gradient. */
 function ColorPickerSlider({
   className,
   ...props
@@ -166,7 +148,6 @@ function ColorPickerSliderThumb({
   )
 }
 
-/* The current colour, on a checkerboard so transparency reads. */
 function ColorPickerSwatch({
   className,
   ...props
@@ -260,7 +241,6 @@ function ColorPickerSwatches({
   )
 }
 
-/* A preset. When it is the value, a ring in its own colour opens around it. */
 function ColorPickerSwatchItem({
   className,
   ...props
@@ -284,7 +264,6 @@ function ColorPickerSwatchItem({
   )
 }
 
-/* With a popover inside the picker, a swatch button opens the parts in a sheet. */
 function ColorPickerPopover({ speed, ...props }: React.ComponentProps<typeof ColorPickerPopoverPart> & SpeedProps) {
   return (
     <Speed speed={speed}>

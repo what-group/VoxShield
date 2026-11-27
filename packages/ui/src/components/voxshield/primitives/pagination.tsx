@@ -1,14 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/pagination`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Glide: one current-page key, drawn by the list as its `before:`, glides from page to page on a
-     spring (CSS anchors). Give it your own surface with `before:` classes on PaginationList.
-   - Press: pages and steps give under the pointer and spring back.
-   - Roll: `PaginationRoll` shows a number whose digits roll when it changes, for a count like "41 to 50".
-   - Flourish: the presses, the rolls and a new page's pop-in scale with --vs-flourish; the glide stays. */
-
 import {
   PaginationFirst as PaginationFirstPart,
   PaginationItem as PaginationItemPart,
@@ -22,7 +13,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -48,7 +38,6 @@ function PaginationList({ className, ...props }: React.ComponentProps<typeof Pag
   )
 }
 
-/* A page that comes into the range as it shifts arrives where it lands. */
 function PaginationItem({ className, ...props }: React.ComponentProps<typeof PaginationItemPart>) {
   return (
     <PaginationItemPart
@@ -61,7 +50,6 @@ function PaginationItem({ className, ...props }: React.ComponentProps<typeof Pag
 const press =
   "transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.08*var(--vs-flourish,1))] data-disabled:active:scale-100 motion-reduce:transition-none!"
 
-/* The current page names itself as the key's anchor. */
 function PaginationLink({ className, ...props }: React.ComponentProps<typeof PaginationLinkPart>) {
   return (
     <PaginationLinkPart
@@ -92,8 +80,6 @@ function PaginationLast({ className, ...props }: React.ComponentProps<typeof Pag
   return <PaginationLastPart className={withClass(press, className)} {...props} />
 }
 
-/* Roll: each digit is a column of 0 to 9 that slides to its value on a spring. Screen readers
-   read the plain number. */
 function PaginationRoll({
   value,
   className,

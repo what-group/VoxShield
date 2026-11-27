@@ -1,18 +1,5 @@
 "use client"
 
-/* Animated reading direction, on UI SDK's core. The behaviour is defined in
-   `@/components/core/direction` with `definePrimitive` and rendered here. This file adds motion
-   only. Colours, radii, shadows and spacing stay yours.
-
-   - Direction: when the direction flips, the content inside comes in from the side it now reads
-     from (from the right into right to left, from the left back into left to right) out of a soft
-     blur, one block after another. It never plays on first load. It scales with --vs-flourish:
-     at 0 the content just takes its new side.
-   - DirectionToggle: Press; an icon inside it turns over on a spring as the direction flips.
-
-   `Direction` is also exported as `DirectionProvider`, shadcn's name, though it provides nothing:
-   it is an element with `dir`, and everything inside reads the direction from the page. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
@@ -21,12 +8,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: DirectionRoot, Toggle: DirectionTogglePart } = createParts(direction, { root: "div", toggle: "button" })
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Two names, so switching direction switches animation and restarts it. */
 const keyframes =
   "@keyframes vs-dir-rtl{from{opacity:0;translate:28px 0;filter:blur(6px)}}" +
   "@keyframes vs-dir-ltr{from{opacity:0;translate:-28px 0;filter:blur(6px)}}"
@@ -68,8 +53,6 @@ function DirectionToggle({ className, ...props }: React.ComponentProps<typeof Di
   )
 }
 
-/** The direction an element is laid out in, kept current as any `dir` in the page changes. Pass a
-    ref to read it where that element sits; without one it reads the page's. */
 function useDirection(ref?: React.RefObject<Element | null>): Dir {
   const [dir, setDir] = React.useState<Dir>("ltr")
   React.useEffect(() => {

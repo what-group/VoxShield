@@ -1,24 +1,11 @@
 "use client"
 
-/* Animated chat bubbles, on UI SDK's core. UI SDK ships no bubble, so the behaviour is defined in
-   `@/components/core/bubble` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours (style `data-variant` and `data-align`).
-
-   - Pop: a new bubble grows out of its tail corner (bottom start for the other person, bottom end
-     for you) from 60%, with a blur that clears, settling with `ease-pop`. Bubbles in a group
-     arrive one after another.
-   - Reactions pop a beat later, from the edge they hang on.
-   - A bubble whose content is a button or a link presses in.
-   - Flourish: the growth from below 95%, the blur, the stagger, the reactions' late beat and the press
-     scale with --vs-flourish; at 0 a bubble fades in with a small scale. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { bubble, bubbleGroup } from "@workspace/ui/components/voxshield/core/bubble-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -33,14 +20,13 @@ const { Root: BubbleGroupRoot } = createParts(bubbleGroup, { root: "div" })
 function BubbleGroup({ className, ...props }: React.ComponentProps<typeof BubbleGroupRoot>) {
   return (
     <BubbleGroupRoot
-      className={withClass(/* In a group, each bubble arrives a beat after the one above it. */
+      className={withClass(
         "*:data-[slot=bubble]:[transition-delay:calc((min(sibling-index(),6)-1)*90ms*var(--vs-speed,1)*var(--vs-flourish,1))]", className)}
       {...props}
     />
   )
 }
 
-/* Pop. Only scale, translate, opacity and filter transition, so the delay never slows anything else. */
 function Bubble({ className, ...props }: React.ComponentProps<typeof BubbleRoot>) {
   return (
     <BubbleRoot
@@ -58,7 +44,6 @@ function Bubble({ className, ...props }: React.ComponentProps<typeof BubbleRoot>
   )
 }
 
-/* Press, for a bubble that is a button or a link (`render={<button />}`). */
 function BubbleContent({ className, ...props }: React.ComponentProps<typeof BubbleContentPart>) {
   return (
     <BubbleContentPart
@@ -74,7 +59,6 @@ function BubbleContent({ className, ...props }: React.ComponentProps<typeof Bubb
   )
 }
 
-/* Pops in a beat after its bubble, from the edge it hangs on. */
 function BubbleReactions({ className, ...props }: React.ComponentProps<typeof BubbleReactionsPart>) {
   return (
     <BubbleReactionsPart

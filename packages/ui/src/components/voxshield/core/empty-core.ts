@@ -3,7 +3,6 @@ import { animateIn, announce, definePrimitive, elements, prepareAnnouncements } 
 import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-content-core"
 
 type EmptyOptions = {
-  /** Reads the title and description to screen readers when the empty state appears. Use it when it replaces results someone was looking at. @defaultValue false */
   announce?: boolean
 }
 
@@ -15,12 +14,10 @@ const empty = definePrimitive({
   state: (_options: EmptyOptions) => ({ content: "" }),
   controlled: ["content"],
   api: (context) => ({
-    /** Plays the entrance, and with `announce` reads the title and description once it is in. */
     arrive(el: HTMLElement) {
       const stop = animateIn(el)
       if (!context.options().announce) return stop
       prepareAnnouncements(el.ownerDocument)
-      /* After the regions exist, so screen readers that only watch regions already there hear it. */
       const timer = setTimeout(() => {
         const text = [...elements(context, "title"), ...elements(context, "description")]
           .map((part) => part.el.textContent?.trim())
@@ -56,7 +53,6 @@ const empty = definePrimitive({
     description: slot({}),
     content: slot({}),
   }),
-  /* Expose the empty state's title and description; its buttons own their actions. */
   agent: { actions: [] },
 })
 

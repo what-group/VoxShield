@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/toggle`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { Toggle as TogglePart, ToggleGroup as ToggleGroupPart } from "@ui-sdk/react/toggle"
 import * as React from "react"
 
@@ -10,15 +7,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/toggle"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Press, and the pressed surface pops: it lives on `before:`, grows from 0.7 with an
-   overshoot when the toggle is pressed and shrinks away when it is released. Its neutral
-   default follows the text colour; restyle it with `before:` classes. The press and the grow scale
-   with --vs-flourish; at 0 the surface fades in. */
 function Toggle({ className, ...props }: React.ComponentProps<typeof TogglePart>) {
   return (
     <TogglePart
@@ -40,8 +32,6 @@ function Toggle({ className, ...props }: React.ComponentProps<typeof TogglePart>
   )
 }
 
-/* Glide: one hover highlight moves between the toggles of a group, positioned with CSS
-   anchors, instead of each toggle lighting up on its own. Restyle it with `before:` classes. */
 function ToggleGroup({ className, ...props }: React.ComponentProps<typeof ToggleGroupPart>) {
   return (
     <ToggleGroupPart

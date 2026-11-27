@@ -1,15 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/combobox`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Content: Unfold from the field (scale 0.86, 6px blur, 8px toward the field, spring in, quick out).
-   - Items: Cascade in one after another as the list opens.
-   - List: Glide, one highlight that springs from row to row (CSS anchor positioning).
-   - Clear button and chips: pop in. Trigger, clear and chip remove: Press.
-   The cascade, the pops, the press depth and the content's extra shrink and blur scale with
-   --vs-flourish; at 0 the list fades in whole and the highlight still glides. */
-
 import {
   ComboboxChip as ComboboxChipPart,
   ComboboxChipRemove as ComboboxChipRemovePart,
@@ -25,7 +15,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -35,8 +24,6 @@ export * from "@ui-sdk/react/combobox"
 const press =
   "transition-[scale,color,background-color,opacity] duration-[calc(200ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.1*var(--vs-flourish,1))] motion-reduce:transition-none!"
 
-/* Rows that cascade while the content they sit in has its starting style, and that anchor the
-   gliding highlight while highlighted. Only opacity, translate and filter carry the delay. */
 const row = cn(
   "transition-[opacity,translate,filter] duration-[calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))] ease-spring [transition-delay:calc((min(sibling-index(),10)-1)*calc(32ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
   "group-data-starting-style/vs-content:translate-y-2 group-data-starting-style/vs-content:opacity-0 group-data-starting-style/vs-content:blur-[4px]",
@@ -55,7 +42,6 @@ function ComboboxContent({ className, ...props }: React.ComponentProps<typeof Co
           "data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
           "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
           "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          /* As a sheet it slides up from the bottom edge instead, so no unfold, blur or nudge toward a trigger. */
           "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))] data-ending-style:duration-[calc(150ms*var(--vs-speed,1))] data-ending-style:ease-house",
           "motion-reduce:transition-none!",
@@ -67,8 +53,6 @@ function ComboboxContent({ className, ...props }: React.ComponentProps<typeof Co
   )
 }
 
-/* The list carries the highlight: a `::before` that follows whichever row is highlighted. Its
-   neutral surface follows the text colour; give `before:bg-…` in className to change it. */
 function ComboboxList({ className, ...props }: React.ComponentProps<typeof ComboboxListPart>) {
   return (
     <ComboboxListPart
@@ -115,7 +99,6 @@ function ComboboxTrigger({ className, ...props }: React.ComponentProps<typeof Co
   )
 }
 
-/* Only in the page while there is text, so it pops in from its starting style. */
 function ComboboxClear({ className, ...props }: React.ComponentProps<typeof ComboboxClearPart>) {
   return (
     <ComboboxClearPart
@@ -130,7 +113,6 @@ function ComboboxClear({ className, ...props }: React.ComponentProps<typeof Comb
   )
 }
 
-/* A chip pops in when its value is added. */
 function ComboboxChip<T = string>({ className, ...props }: React.ComponentProps<typeof ComboboxChipPart<T>>) {
   return (
     <ComboboxChipPart<T>

@@ -4,7 +4,6 @@ import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-
 import { enter } from "@workspace/ui/components/voxshield/core/message-scroller-core"
 
 type MessageOptions = {
-  /** `"start"` for the other person, `"end"` for your own: the avatar and bubbles move across. */
   align?: "start" | "end"
 }
 
@@ -31,7 +30,6 @@ const message = definePrimitive({
     header: slot({}),
     footer: slot({}),
   }),
-  /* Messages are readable entries; actions belong to the controls they contain. */
   agent: { actions: [] },
 })
 

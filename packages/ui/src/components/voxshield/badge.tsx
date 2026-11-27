@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/badge"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --badge-face: Variant surface (default: --primary / --secondary; destructive 12% (dark 18%); success green 14% (dark 18%)).
-   --badge-ink: Variant label (default: --primary-foreground / --secondary-foreground / --foreground / --destructive; success green mix 82% (dark green)).
-   --badge-border: Outline hairline (default: --input).
-   --badge-height: Badge height (default: 1.25rem).
-   --badge-gap: Icon and label gap (default: 0.375rem).
-   --badge-radius: Corners (default: calc(infinity * 1px)).
-   --badge-padding: Horizontal padding (default: 0.5rem).
-   --badge-font: Label size (default: 11px).
- */
-
-/* Styled badge: the animated primitive plus the VoxShield look. Same variants as shadcn/ui's badge,
-   plus `success`. */
-
 import * as React from "react"
 
 import { Badge as BadgePrimitive } from "@workspace/ui/components/voxshield/primitives/badge"

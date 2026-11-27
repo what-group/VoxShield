@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/avatar"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --avatar-size: Disc size by variant (default: 1.5rem / 2rem / 2.5rem (sm / md / lg)).
-   --avatar-radius: Disc corners (default: calc(infinity * 1px)).
-   --avatar-face: Fallback and count surface (default: --muted).
-   --avatar-ink: Initials and count text (default: --muted-foreground).
-   --avatar-ring: Group separator ring (default: --background (group)).
-   --avatar-overlap: Negative group spacing (default: -0.25rem).
- */
-
-/* Styled avatar: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -26,7 +15,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -39,8 +27,6 @@ const sizes: Record<AvatarSize, string> = {
   lg: "size-[var(--avatar-size,2.5rem)] text-[13px]",
 }
 
-/* A disc with a hairline drawn above the image, so photos with light edges keep their shape.
-   Inside a group, each avatar wears a ring in the surface colour (--avatar-ring). */
 const disc = [
   "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-[var(--avatar-radius,calc(infinity*1px))] bg-[var(--avatar-face,var(--muted))] align-middle leading-none select-none",
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]",
@@ -62,7 +48,6 @@ function Avatar({
           cn(
             disc,
             sizes[size],
-            /* When rendered as a button or link. */
             "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "[&:is(button,a)]:cursor-pointer",
           ),
@@ -74,7 +59,6 @@ function Avatar({
   )
 }
 
-/* The photo fills the disc; its blur-in comes from the primitive. */
 function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarImagePart>) {
   return (
     <AvatarImagePart
@@ -93,8 +77,6 @@ function AvatarFallback({ className, ...props }: React.ComponentProps<typeof Ava
   )
 }
 
-/* Overlapping avatars. Set --avatar-ring to the surface they sit on (it defaults to the page background).
-   Hover one and it rises while its neighbours make room (from the primitive). */
 function AvatarGroup({ className, ...props }: React.ComponentProps<typeof AvatarGroupPrimitive>) {
   return (
     <AvatarGroupPrimitive
@@ -107,7 +89,6 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<typeof Avatar
   )
 }
 
-/* The "+3" that closes a group. */
 function AvatarGroupCount({
   className,
   size = "md",

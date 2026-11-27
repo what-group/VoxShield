@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/password-input`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   PasswordInput as PasswordInputRoot,
   PasswordInputControl as PasswordInputControlPart,
@@ -12,7 +9,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -22,9 +18,6 @@ export * from "@ui-sdk/react/password-input"
 const keyframes =
   "@keyframes vs-password-reveal{from{filter:blur(5px);opacity:.35;letter-spacing:.12em}to{filter:none;opacity:1;letter-spacing:normal}}"
 
-/* The root is usually the field's box: its focus ring is the outline, which closes in from
-   10px out on a spring, easing from its resting colour to its focus colour. Give it width and colour with `has-[input:focus-visible]:outline-…`.
-   The 10px close-in scales with --vs-flourish; at 0 the ring fades in where it sits. */
 function PasswordInput({ className, ...props }: React.ComponentProps<typeof PasswordInputRoot>) {
   return (
     <PasswordInputRoot
@@ -41,7 +34,6 @@ function PasswordInput({ className, ...props }: React.ComponentProps<typeof Pass
   )
 }
 
-/* When the password is revealed, the text comes into focus: a short blur-to-clear (scales with --vs-flourish). */
 function PasswordInputControl({
   className,
   ...props
@@ -59,9 +51,6 @@ function PasswordInputControl({
   )
 }
 
-/* The toggle presses with a pop release. Whatever icon it shows pops in when it changes
-   (render a different icon for each state, as the UI SDK examples do): it grows from 40%
-   with a quarter turn on `ease-pop`. The press, the grow and the turn scale with --vs-flourish; the fade stays. */
 function PasswordInputToggle({
   className,
   ...props

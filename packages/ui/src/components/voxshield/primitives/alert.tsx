@@ -1,25 +1,11 @@
 "use client"
 
-/* Animated alert, on UI SDK's core. UI SDK ships no alert, so the behaviour is defined in
-   `@/components/core/alert` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours.
-
-   - Arrives: drops 12px into place out of a 6px blur, growing from 0.96, on a spring
-     (`data-starting-style`, set by UI SDK's `animateIn`).
-   - The icon (an `svg` placed directly in the alert) pops in with `ease-pop`, then its strokes draw.
-   - Title and description cascade in after it.
-   - Leaves: fades, blurs and folds its height away (`data-ending-style`, from `animateOut`), so
-     what sits under it closes up instead of jumping.
-   - Flourish: the drop beyond 8px, the blur, the icon's pop and draw, the cascade and the press dip
-     scale with --vs-flourish; at 0 the alert fades in with a small scale and its parts are simply there. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { alert } from "@workspace/ui/components/voxshield/core/alert-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
@@ -33,7 +19,6 @@ const {
   Close: AlertClosePart,
 } = createParts(alert, { root: "div", title: "div", description: "div", close: "button" })
 
-/* Rows rise out of a blur; the icon pops; its strokes draw. Under reduced motion only the fade is left. */
 const keyframes =
   "@keyframes vs-alert-rise{from{opacity:0;translate:0 6px;filter:blur(4px)}}" +
   "@keyframes vs-alert-pop{from{opacity:0;scale:0.4}}" +
@@ -53,7 +38,6 @@ function Alert({ className, children, ...props }: React.ComponentProps<typeof Al
           "data-ending-style:h-0 data-ending-style:overflow-hidden data-ending-style:py-0 data-ending-style:my-0",
           "data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:blur-[calc(4px*var(--vs-flourish,1))]",
           "data-ending-style:duration-[calc(260ms*var(--vs-speed,1))] data-ending-style:ease-house",
-          /* The icon: pops in, then draws. */
           "[&>svg]:origin-center [&>svg]:animate-[vs-alert-pop_calc(460ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] [&>svg]:[animation-delay:calc(70ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
           "[&>svg_*]:animate-[vs-alert-draw_calc(620ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_backwards] [&>svg_*]:[animation-delay:calc(170ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
           "motion-reduce:transition-none! motion-reduce:[&>svg]:animate-none motion-reduce:[&>svg_*]:animate-none")}
@@ -75,7 +59,6 @@ function AlertDescription({ className, ...props }: React.ComponentProps<typeof A
   return <AlertDescriptionPart className={withClass(className, rise, "[animation-delay:calc(170ms*var(--vs-speed,1)*var(--vs-flourish,1))]")} {...props} />
 }
 
-/* Press: dips and pops back. It arrives with the rows. */
 function AlertClose({ className, ...props }: React.ComponentProps<typeof AlertClosePart>) {
   return (
     <AlertClosePart

@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/preferences"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --preferences-track: Switcher well (default: --muted)
-   --preferences-key: Selected key (default: --background, --accent in dark)
-   --preferences-ink: Unselected text (default: --muted-foreground)
-   --preferences-selected-ink: Selected text (default: --foreground)
-   --preferences-height: Option height (default: 2rem)
-   --preferences-radius: Well corners (default: 12px)
-   --preferences-key-radius: Option corners (default: 9px)
-   --preferences-gap: Option gap (default: 0.125rem)
-*/
-
-/* Styled preferences: UI SDK's Preferences and usePreference, a switcher for any preference, and
-   the motion style switcher built from it. */
-
 import type { Preference } from "@ui-sdk/core"
 import * as React from "react"
 
@@ -31,9 +17,6 @@ import { SegmentedControl, SegmentedControlItem } from "@workspace/ui/components
 
 const words = (value: string) => value.replace(/[-_]+/g, " ").replace(/^./, (first) => first.toUpperCase())
 
-/* A segmented control that shows a preference and sets it, one item per value. Its key stretches
-   to the value you pick. A global preference is applied to <html> by the switcher itself; for a
-   scoped one, wrap the content it styles in `Preferences`. */
 function PreferenceSwitcher<Value extends string>({
   preference,
   labels,
@@ -41,9 +24,7 @@ function PreferenceSwitcher<Value extends string>({
   style,
   ...props
 }: Omit<React.ComponentProps<typeof SegmentedControl>, "value" | "defaultValue" | "onValueChange" | "children"> & {
-  /** The preference to show and set, from `createPreference`. */
   preference: Preference<Value>
-  /** What each value is called. A value without a label is shown as written, capitalised. */
   labels?: Partial<Record<Value, React.ReactNode>>
 }) {
   const { value } = usePreference(preference)
@@ -86,14 +67,11 @@ const motionLabels: Record<MotionStyleValue, string> = {
   playful: "Playful",
 }
 
-/* The motion style switcher: Subtle (the default), Calm, Springy, Snappy or Playful for every VoxShield component.
-   Dropping it anywhere applies the choice to <html> and remembers it. */
 function MotionStyleSwitcher({
   preference = motionStyle,
   "aria-label": ariaLabel = "Motion style",
   ...props
 }: Omit<React.ComponentProps<typeof PreferenceSwitcher<MotionStyleValue>>, "preference" | "labels"> & {
-  /** The motion style preference to show and set. Defaults to the global `motionStyle`. */
   preference?: MotionStylePreference
 }) {
   return <PreferenceSwitcher preference={preference} labels={motionLabels} aria-label={ariaLabel} {...props} />

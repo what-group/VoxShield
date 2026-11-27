@@ -1,16 +1,5 @@
 "use client"
 
-/* Animated description list, on UI SDK's core. UI SDK ships none, so the behaviour is defined in
-   `@/components/core/description-list` with `definePrimitive` and rendered here: a `dl` of items,
-   each a `dt` and a `dd`. This file adds motion only. Colours, borders and spacing stay yours.
-
-   - Cascade: items arrive one after another when the list first shows (40ms apart, up to twelve).
-   - Press: the copy button sinks and springs back.
-   - Draw: copied, the copy icon shrinks into a blur and a check pops in and draws itself; two seconds
-     later they swap back.
-   The cascade, the press, the icon's shrink and blur and the check's drawing scale with --vs-flourish;
-   at 0 the items are simply there and the icons cross-fade. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -27,13 +16,10 @@ const {
   Actions: DescriptionListActions,
 } = createParts(descriptionList, { root: "dl", item: "div", term: "dt", details: "dd", value: "span", actions: "span" })
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Keyframes with a backwards fill, so an item is hidden on its first frame and the delay never slows
-   a later change. */
 const keyframes =
   "@keyframes vs-dl-in{from{opacity:0;translate:0 6px;filter:blur(4px)}}" +
   "@keyframes vs-dl-tick{from{stroke-dashoffset:1}}" +
@@ -51,7 +37,6 @@ function DescriptionList({ className, ...props }: React.ComponentProps<typeof De
   )
 }
 
-/* Cascade: each item rises in after the one before it. */
 function DescriptionListItem({ className, ...props }: React.ComponentProps<typeof DescriptionListItemPart>) {
   return (
     <DescriptionListItemPart
@@ -76,8 +61,6 @@ function CopyIcon({ className }: { className?: string }) {
 const swapIn = "transition-[opacity,scale,filter] duration-[calc(420ms*var(--vs-speed,1))] ease-pop motion-reduce:transition-none!"
 const swapOut = "transition-[opacity,scale,filter] duration-[calc(160ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!"
 
-/* Copies one value: the `value` you give it, or the value it sits beside. With no children it shows a
-   copy icon that turns into a drawn check once copied. */
 function DescriptionListCopy({
   value,
   label,

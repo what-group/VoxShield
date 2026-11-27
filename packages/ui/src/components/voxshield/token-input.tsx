@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/token-input"
 
-/* Styled token input: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --token-input-face: Editor surface (default: --background; --muted at 50% read-only; --muted disabled).
-   --token-input-ink: Editor and token text (default: --foreground; --primary-foreground selected).
-   --token-input-token: Token surface (default: --background; --accent in dark).
-   --token-input-accent: Selected token surface (default: --primary).
-   --token-input-error: Unresolved token colour (default: --destructive).
-   --token-input-radius: Editor corners (default: 10px).
-   --token-input-token-radius: Token corners (default: 7px).
-   --token-input-height: Editor line height including padding; token height follows (default: 2.25rem).
- */
-
 import {
   TokenInput as TokenInputRoot,
   TokenInputEditor as TokenInputEditorPart,
@@ -32,7 +19,6 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -45,7 +31,6 @@ function XIcon() {
   )
 }
 
-/* Without a renderToken of its own, each token is a small key with its label and an x. */
 function defaultRenderToken(token: Token) {
   return (
     <TokenInputToken>
@@ -55,7 +40,6 @@ function defaultRenderToken(token: Token) {
   )
 }
 
-/* Renders no element of its own. */
 function TokenInput({
   speed,
   renderToken = defaultRenderToken,
@@ -68,7 +52,6 @@ function TokenInput({
   )
 }
 
-/* The field: text and tokens wrap inside one box that grows with them. */
 function TokenInputEditor({
   className,
   ...props
@@ -95,7 +78,6 @@ function TokenInputEditor({
   )
 }
 
-/* A token is a small key; the primitive pops it in when it is added. */
 function TokenInputToken({
   className,
   ...props
@@ -108,12 +90,9 @@ function TokenInputToken({
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
           "dark:bg-[var(--token-input-token,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
           "[&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
-          /* Selected for removal or in the selection. */
           "data-selected:bg-[var(--token-input-accent,var(--primary))] data-selected:text-[color:var(--token-input-ink,var(--primary-foreground))] data-selected:[&>svg]:text-primary-foreground/70",
           "data-selected:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
-          /* Loading. */
           "data-pending:opacity-60",
-          /* Needs the user, like an address that doesn't look right. */
           "data-unresolved:bg-[color-mix(in_oklab,var(--token-input-error,var(--destructive))_10%,transparent)] data-unresolved:text-[color:var(--token-input-error,var(--destructive))] data-unresolved:shadow-[0_0_0_1px_color-mix(in_oklab,var(--token-input-error,var(--destructive))_35%,transparent)] dark:data-unresolved:bg-[color-mix(in_oklab,var(--token-input-error,var(--destructive))_15%,transparent)]",
           "data-disabled:opacity-60",
         ),

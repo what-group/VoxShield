@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated native select, on UI SDK's core. UI SDK ships a custom Select; this keeps the browser's own
-   picker. The behaviour is defined in `@/components/core/native-select` with `definePrimitive` and
-   rendered here. This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Direction: the chosen option's label is drawn over the select (whose own text is transparent),
-     so a new choice can rise in from below with a blur while the old one leaves upward.
-   - The chevron dips once on each change.
-   - Press: the whole field gives a little under the pointer and pops back.
-   - The focus ring closes in on a spring, as on VoxShield's Input.
-   The label's rise, the chevron's dip, the press and the ring's close-in scale with --vs-flourish;
-   at 0 the new label simply replaces the old and the ring fades on. */
-
 import { createParts, type PartProps, usePart } from "@ui-sdk/react/primitive"
 import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
@@ -19,7 +7,6 @@ import * as React from "react"
 import { nativeSelect, type NativeSelectOptions } from "@workspace/ui/components/voxshield/core/native-select-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -43,7 +30,6 @@ const keyframes =
   "@keyframes vs-native-select-out{to{opacity:0;translate:0 -.75em;filter:blur(3px)}}" +
   "@keyframes vs-native-select-dip{40%{translate:0 3px}}"
 
-/* The focus ring is the outline: it starts 10px out and closes in on a spring (VoxShield's Input recipe). */
 const ringMotion = cn(
   "outline-offset-[calc(10px*var(--vs-flourish,1))] focus-visible:outline-offset-0",
   "[transition:outline-offset_calc(160ms*var(--vs-speed,1))_var(--ease-house),outline-width_calc(160ms*var(--vs-speed,1))_var(--ease-house),outline-color_0s_linear_calc(160ms*var(--vs-speed,1)),box-shadow_calc(150ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
@@ -51,8 +37,6 @@ const ringMotion = cn(
   "motion-reduce:[transition:none]!",
 )
 
-/* The <select> itself. Its own text is transparent: the value part draws the label. Options get the
-   system's colours back, so the menu stays readable where the browser styles it. */
 function NativeSelectControl({ className, ...props }: React.ComponentProps<typeof NativeSelectControlPart>) {
   return (
     <NativeSelectControlPart
@@ -67,8 +51,6 @@ function NativeSelectControl({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* The chosen option's label, over the select. Each change replays: the old label rises out, the new
-   one rises in. Before the first change it simply sits there. */
 function NativeSelectValue({
   className,
   ...props
@@ -115,7 +97,6 @@ function ChevronDown() {
   )
 }
 
-/* The chevron. It dips once each time the value changes. */
 function NativeSelectIcon({ className, children, ...props }: React.ComponentProps<typeof NativeSelectIconPart>) {
   return (
     <NativeSelectIconPart className={withClass("pointer-events-none absolute grid place-items-center", className)} {...props}>
@@ -134,18 +115,12 @@ function NativeSelectOptGroup({ className, ...props }: React.ComponentProps<type
 
 type NativeSelectProps = NativeSelectOptions &
   Omit<React.ComponentProps<typeof NativeSelectControlPart>, keyof NativeSelectOptions> & {
-    /** Class names for the wrapper that holds the select, its label and the chevron. */
     wrapperClassName?: string
-    /** Class names for the label drawn over the select. */
     valueClassName?: string
-    /** Class names for the chevron. */
     iconClassName?: string
-    /** Your own chevron. */
     icon?: React.ReactNode
   }
 
-/* The whole field: wrapper, select, label and chevron. Props for the <select> (`name`, `id`,
-   `aria-label`, `required`, `className`) go to the select. */
 function NativeSelect({
   value,
   defaultValue,

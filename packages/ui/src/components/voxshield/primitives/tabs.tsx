@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/tabs`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   TabsIndicator as TabsIndicatorPart,
   TabsList as TabsListPart,
@@ -13,7 +10,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -33,21 +29,11 @@ function TabsTab({ className, ...props }: React.ComponentProps<typeof TabsTabPar
   )
 }
 
-/* Stretch: every edge of the marker is tracked twice, once quickly and once slowly with a
-   70ms lag. Each edge then uses whichever of the two is further out, so the edge facing the
-   direction of travel leads and the opposite edge follows: the marker stretches toward where
-   it is going, then closes up. (No spring here: an overshoot would push it out of its track.) The lag
-   and the extra length are flourish: at --vs-flourish 0 (Subtle) both edges move together and the
-   marker simply slides. It needs no direction attribute, so it is right on the
-   first move and in both directions. The registered properties are inherited, so anything
-   inside the indicator can read the same moving edges. */
 const stretchProperties = ["la", "lb", "ra", "rb", "ta", "tb", "ba", "bb"]
   .map((n) => `@property --vs-${n}{syntax:"<length>";inherits:true;initial-value:0px}`)
   .join("")
 
 function TabsIndicator({ className, ...props }: React.ComponentProps<typeof TabsIndicatorPart>) {
-  /* Hold the transitions until UI SDK has measured the first tab, so the marker
-     is simply there on load instead of sliding in from the corner. */
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
     const timer = setTimeout(() => setReady(true), 150)
@@ -78,8 +64,6 @@ function TabsIndicator({ className, ...props }: React.ComponentProps<typeof Tabs
   )
 }
 
-/* Optional: put the panels inside TabsPanels and the one leaving overlaps the one
-   arriving. Without it, the old panel leaves at once and the new one still animates in. */
 function TabsPanels({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="tabs-panels" className={cn("group/panels grid min-w-0", className)} {...props} />
 }

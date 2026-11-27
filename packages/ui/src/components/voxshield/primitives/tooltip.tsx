@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/tooltip`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   TooltipContent as TooltipContentPart,
   TooltipTrigger as TooltipTriggerPart,
@@ -11,14 +8,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/tooltip"
 
-/* Press: a trigger gives under the finger and springs back on release. */
 function TooltipTrigger({ className, ...props }: React.ComponentProps<typeof TooltipTriggerPart>) {
   return (
     <TooltipTriggerPart
@@ -28,10 +23,6 @@ function TooltipTrigger({ className, ...props }: React.ComponentProps<typeof Too
   )
 }
 
-/* Unfold, small: the tip pops out of its trigger from 0.7, 8px closer to it, with a little
-   overshoot. When it opens at once because a neighbour was just showing, it simply appears, so
-   moving along a toolbar reads as one tip following the pointer. The pop below 0.95 and the blur
-   scale with --vs-flourish. */
 function TooltipContent<Payload = unknown>({
   className,
   ...props

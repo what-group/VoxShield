@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/waterfall"
 
-/* Styled waterfall: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --waterfall-face: Grid sheet (default: --card).
-   --waterfall-ink: Grid text (default: --card-foreground; --foreground for selected nested labels).
-   --waterfall-bar: Top-level request bars (default: --primary at 75%).
-   --waterfall-muted: Headers, nested labels and nested bars (default: --muted-foreground; 40% level-two bars, 30% level-three bars).
-   --waterfall-marker-color: Marker and selected bar (default: --ring; marker background 12% and line 50%).
-   --waterfall-radius: Grid corners (default: 14px).
-   --waterfall-height: Request row height (default: 2rem).
-   --waterfall-gap: Gap between grid columns (default: 0.75rem).
- */
-
 import * as React from "react"
 
 import {
@@ -33,7 +20,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -42,8 +28,6 @@ export { createWaterfallController, visibleWaterfallRows, type WaterfallData } f
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 
-/* A sheet laid out as a grid; every row is a subgrid, so columns line up. Set the columns with
-   a `grid-cols-[…]` class: the default is a name column and a timeline. */
 function Waterfall({ speed, className, ...props }: React.ComponentProps<typeof WaterfallRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -82,7 +66,6 @@ function WaterfallColumnHeader({ className, ...props }: React.ComponentProps<typ
   return <WaterfallColumnHeaderPrimitive className={withClass("relative flex h-full items-center", className)} {...props} />
 }
 
-/* Round times along the top of the timeline. */
 function WaterfallAxis({ className, ...props }: React.ComponentProps<typeof WaterfallAxisPrimitive>) {
   return <WaterfallAxisPrimitive className={withClass("relative h-full flex-1", className)} {...props} />
 }
@@ -96,7 +79,6 @@ function WaterfallTick({ className, ...props }: React.ComponentProps<typeof Wate
   )
 }
 
-/* A moment across every row: a label in the header and a hairline running down the rows. */
 function WaterfallMark({ className, ...props }: React.ComponentProps<typeof WaterfallMarkPrimitive>) {
   return (
     <WaterfallMarkPrimitive
@@ -129,7 +111,6 @@ function WaterfallRow({ className, ...props }: React.ComponentProps<typeof Water
   )
 }
 
-/* The span's name, indented by its depth. Leaves line up with the names of spans beside a chevron. */
 function WaterfallRowHeader({ className, ...props }: React.ComponentProps<typeof WaterfallRowHeaderPrimitive>) {
   return (
     <WaterfallRowHeaderPrimitive
@@ -176,7 +157,6 @@ function WaterfallCell({ className, ...props }: React.ComponentProps<typeof Wate
   )
 }
 
-/* Top-level spans in the primary colour, nested ones quieter; the selected span takes the ring colour. */
 function WaterfallBar({ className, ...props }: React.ComponentProps<typeof WaterfallBarPrimitive>) {
   return (
     <WaterfallBarPrimitive

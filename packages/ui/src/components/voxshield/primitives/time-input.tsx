@@ -1,18 +1,10 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/time-input`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   Glide: one highlight sits under the segment with focus and glides to the next segment as focus
-   moves, typed or tabbed. It is the root's `before:`; give it your own colour and radius with
-   `before:` classes on TimeInput. */
-
 import { TimeInput as TimeInputRoot, TimeInputSegment as TimeInputSegmentPart } from "@ui-sdk/react/time-input"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -43,9 +35,6 @@ function TimeInput({ className, children, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* The segment with focus names itself as the highlight's anchor. The first segment is a resting
-   anchor: focus passes through "nothing focused" for a moment as it moves between segments, and
-   without somewhere to rest the highlight would jump instead of gliding. */
 function TimeInputSegment({ className, ...props }: React.ComponentProps<typeof TimeInputSegmentPart>) {
   return <TimeInputSegmentPart className={withClass("first:[anchor-name:--vs-seg-rest] focus:[anchor-name:--vs-seg] first:focus:[anchor-name:--vs-seg,--vs-seg-rest]", className)} {...props} />
 }

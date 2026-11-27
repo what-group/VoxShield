@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated button group, on UI SDK's core. UI SDK ships no button group, so the behaviour is defined
-   in `@/components/core/button-group` with `definePrimitive` and rendered here. Put VoxShield's (or
-   UI SDK's) Button straight inside it. This file adds motion only. Colours, radii, shadows and
-   spacing stay yours.
-
-   - Glide: one highlight springs from segment to segment under the pointer or keyboard focus, and
-     takes each segment's corners as it goes. It is the group's `::after`, laid over the buttons so it
-     shows on solid keys; it follows the text colour unless you give it one with `after:` classes.
-   - It fades in where it lands the first time, and fades out where it was when the pointer leaves.
-   - `ButtonGroupSeparator` is UI SDK's Separator; the line draws in from its centre.
-   - The highlight's grow-in and the separator's draw-in scale with --vs-flourish; the glide stays. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import { Separator as SeparatorPart } from "@ui-sdk/react/separator"
 import * as React from "react"
@@ -19,7 +7,6 @@ import * as React from "react"
 import { buttonGroup } from "@workspace/ui/components/voxshield/core/button-group-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -53,7 +40,6 @@ function ButtonGroupText({ className, ...props }: React.ComponentProps<typeof Bu
 
 const separatorKeyframes = "@keyframes vs-button-group-sep-y{from{scale:1 0}}@keyframes vs-button-group-sep-x{from{scale:0 1}}"
 
-/* A line between segments. It runs across the group, so it is vertical in a row and horizontal in a column. */
 function ButtonGroupSeparator({
   className,
   orientation = "vertical",

@@ -2,23 +2,12 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/button"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --button-face: Variant key surface and hover mix (default: --background (dark --accent), --primary; ghost transparent).
-   --button-ink: Variant label and icons (default: --foreground / --primary-foreground / --destructive).
-   --button-radius: Corners by size (default: 8px / 9px / 10px).
-   --button-height: Height and icon width by size (default: 1.75rem / 2rem / 2.25rem).
-   --button-font: Label size by size (default: 12px / 13px / 14px).
- */
-
-/* Styled button: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import { ButtonArrow, Button as ButtonPart } from "@workspace/ui/components/voxshield/primitives/button"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -26,7 +15,6 @@ function withClass<S>(base: string, className: string | ((state: S) => string | 
 type ButtonVariant = "default" | "primary" | "ghost" | "destructive"
 type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg"
 
-/* The white key. Shared by the default and destructive variants. */
 const key = [
   "bg-[var(--button-face,var(--background))] dark:bg-[var(--button-face,var(--accent))]",
   "shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(0_0_0/0.05),0_0_0_1px_rgb(0_0_0/0.06),0_-1px_2px_rgb(0_0_0/0.025),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
@@ -99,9 +87,7 @@ function Button({
             "[&_svg]:pointer-events-none [&_svg]:shrink-0",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress",
-            /* An image overlay leaves variant and consumer background colours independent. */
             "bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.12),rgb(0_0_0/0.045))] dark:bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.07),rgb(0_0_0/0.1))]",
-            /* UI SDK's convention for content that belongs to one state only. */
             "[&:not([data-pending])_[data-show=pending]]:hidden [&[data-pending]_[data-show=idle]]:hidden",
             variants[variant],
             sizes[size],
@@ -114,8 +100,6 @@ function Button({
   )
 }
 
-/* Holds a leading icon. While the button is pending it rises out with the label,
-   and the primitive's spinner takes the middle. */
 function ButtonIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

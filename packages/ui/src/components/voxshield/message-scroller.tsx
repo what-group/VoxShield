@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/message-scroller"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --message-scroller-face: Jump button surface; default: bg-background.
-   --message-scroller-ink: Jump button text; default: text-foreground.
-   --message-scroller-unread-face: Unread surface; default: bg-primary.
-   --message-scroller-font: Jump label size; default: text-[12.5px].
-   --message-scroller-height: Jump button height; default: h-8.
-   --message-scroller-icon-size: Jump icon; default: size-3.5.
-   --message-scroller-gap: Message spacing; default: gap-4.
-   --message-scroller-padding: Conversation inset; default: p-4.
-*/
-
-/* A styled chat scroller: the animated primitive inside VoxShield's scroll area. The edges fade
-   where more conversation waits, the slim scrollbar shows on hover, and "jump to latest" is a small
-   key that rises from the bottom edge with the number of new messages. */
-
 import * as React from "react"
 
 import {
@@ -36,12 +21,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Give it a height (or put it in a column that has one). */
 function MessageScroller({ speed, stickToEnd = true, className, ...props }: MessageScrollerRootProps & SpeedProps) {
   const root = useMessageScrollerRoot({ ...props, className: withClass("relative flex min-h-0 flex-col", className) }, (controller, children) => (
     <ScrollArea controller={controller} stickToEnd={stickToEnd} className="min-h-0 flex-1 rounded-[inherit]">
@@ -54,7 +37,6 @@ function MessageScroller({ speed, stickToEnd = true, className, ...props }: Mess
   return <Speed speed={speed}>{root}</Speed>
 }
 
-/* The real scroller, a `log`. Name it with `aria-label`. */
 function MessageScrollerViewport({ role = "log", className, ...props }: React.ComponentProps<typeof ScrollAreaViewport>) {
   return <ScrollAreaViewport role={role} className={className} {...props} />
 }
@@ -67,7 +49,6 @@ function MessageScrollerItem({ className, ...props }: React.ComponentProps<typeo
   return <MessageScrollerItemPrimitive className={withClass("min-w-0 shrink-0", className)} {...props} />
 }
 
-/* A small key, centred over the bottom edge. */
 function MessageScrollerButton({ className, ...props }: React.ComponentProps<typeof MessageScrollerButtonPrimitive>) {
   return (
     <MessageScrollerButtonPrimitive
@@ -79,7 +60,6 @@ function MessageScrollerButton({ className, ...props }: React.ComponentProps<typ
           "dark:bg-[var(--message-scroller-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_8px_20px_-6px_rgb(0_0_0/0.7)]",
           "hover:bg-[color-mix(in_oklab,var(--background),var(--foreground)_3%)] dark:hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_7%)]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          /* New messages waiting: the key takes the primary colour. */
           "has-data-unread:bg-[var(--message-scroller-unread-face,var(--primary))] has-data-unread:text-primary-foreground dark:has-data-unread:bg-[var(--message-scroller-unread-face,var(--primary))]",
           "has-data-unread:hover:bg-[color-mix(in_oklab,var(--primary),var(--background)_10%)]",
           "rtl:translate-x-1/2",

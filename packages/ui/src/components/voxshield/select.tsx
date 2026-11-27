@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/select"
 
-/* Styled select: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --select-face: Field and popup surfaces (default: --background; --popover on the popup).
-   --select-ink: Field and popup text (default: --foreground; --popover-foreground on the popup; --accent-foreground when highlighted).
-   --select-accent: Highlighted row (default: --accent).
-   --select-height: Field height (default: 2.25rem).
-   --select-radius: Field corners (default: 10px).
- */
-
 import {
   createSelectController,
   type ListData,
@@ -42,35 +32,27 @@ import * as React from "react"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The sheet. Its motion (unfold, cascade, the gliding highlight) comes from the primitive. */
 const sheet = cn(
   "group/content m-0 flex min-w-(--anchor-width) flex-col border-0 p-0 outline-none",
   "[--list-height:var(--available-height)]",
-  /* Items placed straight in the sheet get the list's padding and scrolling. */
   "not-has-[[data-slot=select-list]]:max-h-[min(calc(var(--list-height,100vh)-8px),18rem)] not-has-[[data-slot=select-list]]:scroll-py-1.5 not-has-[[data-slot=select-list]]:overflow-y-auto not-has-[[data-slot=select-list]]:overscroll-contain not-has-[[data-slot=select-list]]:p-1.5",
   "rounded-[14px] bg-[var(--select-face,var(--popover))] text-[color:var(--select-ink,var(--popover-foreground))]",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
   "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
   "before:rounded-[8px] before:bg-[var(--select-accent,var(--accent))] has-[[data-disabled][data-highlighted]]:before:bg-[color-mix(in_oklab,var(--select-accent,var(--accent))_50%,transparent)]",
-  /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-     the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-     home indicator and shows a grip. */
   "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
   "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
   "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
 )
 
-/* One row for items and the select-all row. No background of its own: the gliding highlight sits under it. */
 const row = cn(
   "group/item relative flex min-h-8 cursor-default items-center gap-2 rounded-[8px] px-2 py-1.5 text-[13px] leading-4 outline-none select-none",
   "data-highlighted:text-[color:var(--select-ink,var(--accent-foreground))]",
   "data-disabled:pointer-events-none data-disabled:text-muted-foreground/60",
-  /* Rows without an icon keep the icon column when another row in the list has one. */
   "[[data-has-icons]_&:not([data-has-icon])]:ps-8",
 )
 
@@ -113,8 +95,6 @@ function SearchIcon() {
   )
 }
 
-/* A popover on wide screens and a sheet from the bottom edge on small touch screens (UI SDK's
-   presentation="auto"). Pass presentation="popover" to keep it floating everywhere. */
 function Select<T = string, Multiple extends boolean | undefined = false>(
   { speed, presentation = "auto", ...props }: SelectProps<T, Multiple> & SpeedProps,
 ) {
@@ -137,7 +117,6 @@ function SelectLabel({
   )
 }
 
-/* The field. Its chevron sits at the end; pass a SelectValue (and a SelectValueIcon) inside. */
 function SelectTrigger({
   className,
   children,
@@ -184,7 +163,6 @@ function SelectValue({
   )
 }
 
-/* Shows the chosen item's icon inside the field. */
 function SelectValueIcon({
   className,
   ...props
@@ -259,7 +237,6 @@ function SelectList({
   )
 }
 
-/* A search field at the top of the sheet. */
 function SelectInput({
   className,
   ...props
@@ -284,8 +261,6 @@ function SelectItem<T = string>({
   return <SelectItemPart<T> className={withClass(row, className)} {...props} />
 }
 
-/* The label of an item. It takes the free space, so hints and the check line up at the end.
-   While searching, the matched part reads stronger. */
 function SelectItemText({
   className,
   ...props
@@ -298,8 +273,6 @@ function SelectItemText({
   )
 }
 
-/* The check. It stays mounted, so the primitive can draw it in when its item is chosen and
-   when the sheet opens on the chosen item. */
 function SelectItemIndicator({
   className,
   children,
@@ -426,7 +399,6 @@ function SelectArrow({
   )
 }
 
-/* Renders items passed as data with the styled parts above. */
 function SelectItems({ items }: { items?: ListData<unknown> }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") {

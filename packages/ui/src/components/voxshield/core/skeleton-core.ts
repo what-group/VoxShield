@@ -1,7 +1,6 @@
 import { definePrimitive } from "@ui-sdk/core"
 
 type SkeletonOptions = {
-  /** A band of light sweeps across the block. On by default. */
   shimmer?: boolean
 }
 
@@ -18,12 +17,10 @@ const skeleton = definePrimitive({
       attrs: (state) => ({ "aria-hidden": "true", "data-shimmer": state.shimmer ? "" : undefined }),
     }),
   }),
-  /* The decorative block remains aria-hidden; SkeletonSwap reports loading. */
   agent: { actions: [] },
 })
 
 type SkeletonSwapOptions = {
-  /** Shows the placeholders while true, the content once false. */
   loading?: boolean
 }
 
@@ -35,7 +32,6 @@ const skeletonSwap = definePrimitive({
   controlled: ["loading"],
   api: () => ({}),
   slots: (slot) => ({
-    /* `aria-busy` tells a screen reader the region is still filling in. */
     root: slot<{}, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
@@ -43,7 +39,6 @@ const skeletonSwap = definePrimitive({
         "aria-busy": state.loading ? "true" : undefined,
       }),
     }),
-    /* The placeholders: never read out, and out of reach once loading ends. */
     fallback: slot<{}, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
@@ -52,7 +47,6 @@ const skeletonSwap = definePrimitive({
         inert: state.loading ? undefined : "",
       }),
     }),
-    /* The content: hidden and inert while loading, so nobody tabs into what they cannot see. */
     content: slot<{}, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
@@ -62,7 +56,6 @@ const skeletonSwap = definePrimitive({
       }),
     }),
   }),
-  /* Agents can read the loading state; loaded controls keep their own actions. */
   agent: { actions: [] },
 })
 

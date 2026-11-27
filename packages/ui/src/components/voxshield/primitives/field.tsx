@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/field`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   FieldControl as FieldControlPart,
   FieldError as FieldErrorPart,
@@ -11,19 +8,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/field"
 
-/* The focus ring is the outline. It starts 10px out and 0px wide and closes in onto the
-   control on a spring, easing from its resting colour to its focus colour as it lands, while the
-   hairline (a box-shadow) changes colour on a short clock of its own. On blur it lets go fast.
-   The 10px close-in and the long spring scale with --vs-flourish; at 0 the ring simply fades on.
-   Give the outline a strong colour at rest and a soft one on focus, for example
-   `outline-ring focus-visible:outline-[3px] focus-visible:outline-ring/30`. */
 function FieldControl({ className, ...props }: React.ComponentProps<typeof FieldControlPart>) {
   return (
     <FieldControlPart
@@ -40,9 +30,6 @@ function FieldControl({ className, ...props }: React.ComponentProps<typeof Field
   )
 }
 
-/* The error is only in the page while it shows. It opens its own height (so the fields
-   below slide down instead of jumping) and rises 16px into place out of a blur. The height and fade
-   are feedback; the rise and the blur scale with --vs-flourish. */
 function FieldError({ className, ...props }: React.ComponentProps<typeof FieldErrorPart>) {
   return (
     <FieldErrorPart

@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/hover-card"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --hover-card-surface: Card and arrow surface (default: --popover)
-   --hover-card-ink: Card text (default: --popover-foreground)
-   --hover-card-link: Trigger text (default: --foreground)
-   --hover-card-width: Card width (default: 18rem)
-   --hover-card-radius: Card corners (default: 14px)
-   --hover-card-padding: Card padding (default: 1rem)
-*/
-
-/* Styled hover card: the animated primitive plus the VoxShield look. */
-
 import {
   HoverCard as HoverCardRoot,
   HoverCardArrow as HoverCardArrowPart,
@@ -24,13 +13,10 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Keeps UI SDK's default delays (calc(600ms*var(--vs-speed,1)) to open, 300ms to close), so moving the pointer
-   across a page of links never flashes a card at every stop. */
 function HoverCard({ speed, ...props }: React.ComponentProps<typeof HoverCardRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -39,7 +25,6 @@ function HoverCard({ speed, ...props }: React.ComponentProps<typeof HoverCardRoo
   )
 }
 
-/* A link. Its underline firms up on hover and stays firm while its card is showing. */
 function HoverCardTrigger({
   className,
   ...props
@@ -61,7 +46,6 @@ function HoverCardTrigger({
   )
 }
 
-/* The card. The primitive unfolds it out of the link and cascades its sections in. */
 function HoverCardContent<Payload = unknown>({
   className,
   sideOffset = 8,
@@ -85,7 +69,6 @@ function HoverCardContent<Payload = unknown>({
   )
 }
 
-/* A small point toward the link, drawn with the card's own fill and hairline. */
 function HoverCardArrow({
   className,
   ...props
@@ -118,5 +101,4 @@ function HoverCardArrow({
 
 export { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createHoverCardController } from "@workspace/ui/components/voxshield/primitives/hover-card"

@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/calendar"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --calendar-face: Calendar surface (default: --card).
-   --calendar-ink: Calendar body and day text (default: --card-foreground / --foreground).
-   --calendar-accent: Selected day keys (default: --primary).
-   --calendar-radius: Calendar corners (default: 14px).
-   --calendar-size: Day cell size and weekday width (default: 2rem).
-   --calendar-gap: Vertical day row spacing (default: 0.125rem).
- */
-
-/* Styled calendar: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -31,12 +20,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* A small key: the month buttons. The primitive springs them back after a press. */
 const stepKey = cn(
   "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-background text-muted-foreground outline-none select-none [&_svg]:size-4",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
@@ -47,7 +34,6 @@ const stepKey = cn(
   "data-disabled:pointer-events-none data-disabled:opacity-40",
 )
 
-/* The native month and year selects, as compact fields. */
 const selectField = cn(
   "h-7 cursor-pointer appearance-none rounded-[8px] bg-background px-2 text-[13px] font-medium text-[color:var(--calendar-ink,var(--foreground))] outline-none",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)]",
@@ -73,7 +59,6 @@ function ChevronRightIcon() {
   )
 }
 
-/* The card. Without children it lays out the heading, the month keys and a grid per month. */
 function Calendar({
   speed,
   className,
@@ -113,7 +98,6 @@ function Calendar({
   )
 }
 
-/* The row above the grid. The heading sits first, the month keys after it. */
 function CalendarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -184,8 +168,6 @@ function CalendarYearSelect({
   )
 }
 
-/* One month. The primitive draws the chosen day's key here, as `before:` (the date or a range's
-   start) and `after:` (a range's end), and glides it between days. This gives it the primary key look. */
 const chosenKey = cn(
   "before:rounded-[9px] before:bg-[var(--calendar-accent,var(--primary))] after:rounded-[9px] after:bg-[var(--calendar-accent,var(--primary))]",
   "before:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)] after:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
@@ -256,8 +238,6 @@ function CalendarWeeks({
   )
 }
 
-/* A day. The chosen key is drawn under it by the grid, so a chosen day only turns its number
-   to the key's text colour. A range is a soft band between the two keys, rounded where a week wraps. */
 function CalendarDay({
   className,
   ...props
@@ -270,13 +250,10 @@ function CalendarDay({
           "transition-[color,background-color,scale] duration-[calc(200ms*var(--vs-speed,1))]",
           "not-data-selected:not-data-range-start:not-data-range-end:hover:bg-foreground/[0.06]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          /* Chosen: the number sits on the primary key. */
           "data-selected:not-data-range-middle:text-primary-foreground data-range-start:text-primary-foreground data-range-end:text-primary-foreground",
           "group-data-[mode=multiple]/calendar:data-selected:bg-[var(--calendar-accent,var(--primary))]",
-          /* Today: a small dot under the number. */
           "data-today:font-semibold data-today:after:absolute data-today:after:bottom-[3px] data-today:after:left-1/2 data-today:after:size-1 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-foreground",
           "data-selected:not-data-range-middle:after:bg-primary-foreground data-range-start:after:bg-primary-foreground data-range-end:after:bg-primary-foreground",
-          /* A range: the band between the keys. */
           "data-range-middle:rounded-none data-range-middle:bg-accent data-range-middle:text-accent-foreground data-range-middle:first:rounded-l-[9px] data-range-middle:last:rounded-r-[9px]",
           "data-preview:not-data-range-start:not-data-range-end:rounded-none data-preview:not-data-range-start:not-data-range-end:bg-accent/70 data-preview:first:rounded-l-[9px] data-preview:last:rounded-r-[9px]",
           "data-outside:text-muted-foreground/55",
@@ -306,5 +283,4 @@ export {
   CalendarYearSelect,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createCalendarController } from "@workspace/ui/components/voxshield/primitives/calendar"

@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/dialog"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --dialog-face: Dialog sheet (default: --popover).
-   --dialog-ink: Dialog body text (default: --popover-foreground).
-   --dialog-action: Primary or destructive action (default: --primary / --destructive (dark destructive mixed with --background 24%)).
-   --dialog-radius: Sheet corners (default: 18px).
-   --dialog-width: Sheet width limit (default: 440px).
-   --dialog-padding: Sheet padding (default: 1.25rem).
-   --dialog-gap: Footer key spacing (default: 0.5rem).
- */
-
-/* Styled dialog: the animated primitive plus the VoxShield look. */
-
 import {
   Dialog as DialogRoot,
   DialogBackdrop as DialogBackdropPart,
@@ -29,17 +17,14 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 type DialogCloseVariant = "default" | "primary" | "destructive" | "icon"
 
-/* A key: the thing you press. Shared by the trigger and the close buttons. */
 const keyBase = cn(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 leading-none font-medium whitespace-nowrap outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  /* The primitive presses the key; colour and shadow ride the same 200ms pop. */
   "transition-[color,background-color,box-shadow,opacity,scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70",
@@ -77,7 +62,6 @@ const closeVariants: Record<DialogCloseVariant, string> = {
     "dark:not-data-disabled:hover:bg-[color-mix(in_oklab,var(--dialog-action,var(--destructive)),var(--background)_14%)]",
     "not-data-disabled:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.3)]",
   ),
-  /* The small corner key that closes the dialog. */
   icon: cn(
     keySurface,
     "absolute top-3.5 right-3.5 size-7 rounded-[8px] text-muted-foreground not-data-disabled:hover:text-foreground [&_svg]:size-3.5",
@@ -108,7 +92,6 @@ function Dialog({ speed, ...props }: React.ComponentProps<typeof DialogRoot> & S
   )
 }
 
-/* A key by default. Pass `render` to use a button of your own instead. */
 function DialogTrigger({
   className,
   ...props
@@ -127,7 +110,6 @@ function DialogTrigger({
   )
 }
 
-/* The page dims behind the dialog. The primitive blurs it in and out. */
 function DialogBackdrop({
   className,
   style,
@@ -141,7 +123,6 @@ function DialogBackdrop({
   )
 }
 
-/* The sheet. The primitive unfolds it from below and cascades its sections in. */
 function DialogContent({
   className,
   style,
@@ -156,9 +137,6 @@ function DialogContent({
           "rounded-[var(--dialog-radius,18px)] bg-[var(--dialog-face,var(--popover))] text-[color:var(--dialog-ink,var(--popover-foreground))]",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_24px_56px_-12px_rgb(0_0_0/0.28)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_24px_56px_-12px_rgb(0_0_0/0.8)]",
-    /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-       the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-       home indicator and shows a grip. */
     "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
     "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
     "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
@@ -171,7 +149,6 @@ function DialogContent({
   )
 }
 
-/* Title and description stacked, with room for the corner close key. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -182,7 +159,6 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* The answers, right-aligned at the foot of the sheet. */
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -217,7 +193,6 @@ function DialogDescription({
   )
 }
 
-/* A key. `variant="icon"` is the small corner key with an X, and needs no children. */
 function DialogClose({
   className,
   variant = "default",
@@ -261,5 +236,4 @@ export {
   DialogTrigger,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createDialogController } from "@workspace/ui/components/voxshield/primitives/dialog"

@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/select`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Content: Unfold from the field (scale 0.86, 6px blur, 8px toward it; spring in, quick out).
-   - Rows: Cascade in as the list opens. Glide: one highlight springs from row to row (CSS anchor
-     positioning). Its neutral surface follows the text colour; give `before:bg-…` and
-     `before:rounded-…` to restyle it.
-   - Checks: Draw themselves. Trigger: Press.
-   - Value: a newly chosen value rises into the field (Direction, up).
-   - The blurs, the grow beyond 0.95, the cascade, the check's draw, the value's rise and the press scale
-     with --vs-flourish; the fade, the 8px toward the field, the 0.95 and the glide stay. */
-
 import {
   SelectContent as SelectContentPart,
   SelectItem as SelectItemPart,
@@ -24,7 +12,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -42,8 +29,6 @@ function SelectTrigger({ className, ...props }: React.ComponentProps<typeof Sele
   )
 }
 
-/* The value text is wrapped in a span keyed by its label, so a new value mounts fresh and rises in.
-   A readiness gate keeps the first value still on load. Pass `render` to take over. */
 function SelectValue({ className, render, ...props }: React.ComponentProps<typeof SelectValuePart>) {
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
@@ -79,7 +64,6 @@ function SelectValue({ className, render, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* Unfold + Cascade + Glide. Rows cascade whether they sit in the content or in a SelectList. */
 function SelectContent({ className, ...props }: React.ComponentProps<typeof SelectContentPart>) {
   return (
     <SelectContentPart
@@ -89,11 +73,9 @@ function SelectContent({ className, ...props }: React.ComponentProps<typeof Sele
           "[transition:opacity_calc(380ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(380ms*var(--vs-speed,1))_var(--ease-spring),translate_calc(380ms*var(--vs-speed,1))_var(--ease-spring),filter_calc(380ms*var(--vs-speed,1))_var(--ease-spring)]",
           "data-[side=bottom]:[--vs-from:0_-8px] data-[side=top]:[--vs-from:0_8px] data-[side=left]:[--vs-from:8px_0] data-[side=right]:[--vs-from:-8px_0]",
           "data-starting-style:[translate:var(--vs-from,0_0)] data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
-          /* As a sheet it slides up from the bottom edge instead, so no unfold, blur or nudge toward a trigger. */
           "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))]",
           "data-ending-style:[transition:opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(150ms*var(--vs-speed,1))_var(--ease-house),translate_calc(150ms*var(--vs-speed,1))_var(--ease-house),filter_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
-          /* Cascade */
           "[&>*:not([data-slot=select-list])]:transition-[opacity,translate,filter] [&>*:not([data-slot=select-list])]:duration-[calc(420ms*var(--vs-speed,1))] [&>*:not([data-slot=select-list])]:ease-spring",
           "[&>*:not([data-slot=select-list])]:[transition-delay:calc((min(sibling-index(),10)-1)*calc(32ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
           "data-starting-style:[&>*:not([data-slot=select-list])]:translate-y-[calc(0.5rem*var(--vs-flourish,1))] data-starting-style:[&>*:not([data-slot=select-list])]:opacity-0 data-starting-style:[&>*:not([data-slot=select-list])]:blur-[calc(4px*var(--vs-flourish,1))]",
@@ -102,7 +84,6 @@ function SelectContent({ className, ...props }: React.ComponentProps<typeof Sele
           "data-starting-style:[&>[data-slot=select-list]>*]:translate-y-[calc(0.5rem*var(--vs-flourish,1))] data-starting-style:[&>[data-slot=select-list]>*]:opacity-0 data-starting-style:[&>[data-slot=select-list]>*]:blur-[calc(4px*var(--vs-flourish,1))]",
           "data-ending-style:[&>*]:[transition-delay:0ms] data-ending-style:[&>[data-slot=select-list]>*]:[transition-delay:0ms]",
           "motion-reduce:[&>*:not([data-slot=select-list])]:[translate:none]! motion-reduce:[&>*:not([data-slot=select-list])]:[filter:none]! data-starting-style:[&>*:not([data-slot=select-list])]:[transition:none] data-starting-style:[&>[data-slot=select-list]>*]:[transition:none]",
-          /* Glide */
           "relative isolate [anchor-scope:--vs-hl]",
           "before:pointer-events-none before:absolute before:-z-10 before:hidden before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
           "before:[position-anchor:--vs-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
@@ -125,8 +106,6 @@ function SelectSelectAll({ className, ...props }: React.ComponentProps<typeof Se
   return <SelectSelectAllPart className={withClass("data-highlighted:[anchor-name:--vs-hl]", className)} {...props} />
 }
 
-/* Draw: the check's stroke draws in when its item is chosen, and again as the list unfolds.
-   Works with any check path up to 24 units long. */
 function SelectItemIndicator({ className, ...props }: React.ComponentProps<typeof SelectItemIndicatorPart>) {
   return (
     <SelectItemIndicatorPart

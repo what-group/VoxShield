@@ -6,8 +6,6 @@ function readAgentContent(node: Node): string {
   const style = node.ownerDocument.defaultView?.getComputedStyle(node)
   if (style?.display === "none" || style?.visibility === "hidden" || style?.visibility === "collapse") return ""
   if (node.hasAttribute("data-agent-secret")) return "[redacted]"
-  /* Inline pieces join as written ("€1,284, so"), block-level ones on their own, so a sentence with a
-     <strong> or a link inside reads as one sentence and separate blocks don't run together. */
   let text = ""
   let previousBlock = false
   for (const child of Array.from(node.childNodes)) {
@@ -20,7 +18,6 @@ function readAgentContent(node: Node): string {
   return text
 }
 
-/** Keep rendered content in primitive state without adding a writable agent action. */
 function bindAgentContent(el: HTMLElement, write: (content: string) => void) {
   let previous: string | undefined
   const update = () => {

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/native-select"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --native-select-face: Field surface; default: bg-background.
-   --native-select-ink: Selected value; default: text-foreground.
-   --native-select-muted: Placeholder and arrow; default: text-muted-foreground.
-   --native-select-radius: Field corners; default: rounded-[10px].
-   --native-select-font: Value size; default: text-[13px].
-   --native-select-height: Field height; default: h-9.
-   --native-select-inset-start: Start padding; default: ps-3.
-*/
-
-/* Styled native select: the animated primitive plus the VoxShield look. A field like Input's, with
-   the browser's own picker behind it and a chevron at the end. */
-
 import * as React from "react"
 
 import {
@@ -25,13 +12,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The field look. The hairline's colour is one variable, so hover, focus and invalid each change a
-   single value; the focus ring is the outline, which the primitive closes in on a spring. */
 const field = cn(
   "h-[var(--native-select-height,2.25rem)] cursor-pointer rounded-[var(--native-select-radius,10px)] bg-[var(--native-select-face,var(--background))] ps-[var(--native-select-inset-start,0.75rem)] pe-9 text-[length:var(--native-select-font,13px)] outline-0 outline-ring",
   "data-[size=sm]:h-8 data-[size=sm]:rounded-[9px] data-[size=sm]:ps-2.5 data-[size=sm]:pe-8 data-[size=sm]:text-[12.5px]",

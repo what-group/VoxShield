@@ -2,31 +2,16 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/switch"
 
-/* Styled switch: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --switch-off: Unchecked track (default: --muted; --accent in dark).
-   --switch-on: Checked track (default: --primary).
-   --switch-thumb: Thumb surface (default: --background; foreground mixed with 8% background in dark; --primary-foreground when checked in dark).
-   --switch-width: Track width (default: 38px).
-   --switch-height: Track height (default: 22px).
-   --switch-thumb-size: Resting thumb width (default: 18px).
-   --switch-radius: Track and thumb corners (default: 9999px).
-   --switch-pad: Thumb inset (default: 2px).
- */
-
 import * as React from "react"
 
 import { Switch as SwitchPrimitive, SwitchThumb as SwitchThumbPrimitive } from "@workspace/ui/components/voxshield/primitives/switch"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Track: 38 x 22 with 2px of room around an 18px thumb. */
 function Switch({
   speed,
   className,
@@ -39,12 +24,10 @@ function Switch({
         className={withClass(
           cn(
             "inline-flex h-[var(--switch-height,22px)] w-[var(--switch-width,38px)] shrink-0 cursor-pointer rounded-[var(--switch-radius,9999px)] outline-none select-none [--vs-switch-thumb:var(--switch-thumb-size,18px)] [--vs-switch-pad:var(--switch-pad,2px)]",
-            /* Off: a pill well. */
             "bg-[var(--switch-off,var(--muted))] shadow-[inset_0_1px_2px_rgb(0_0_0/0.09),inset_0_0_0_1px_rgb(0_0_0/0.05)]",
             "dark:bg-[var(--switch-off,var(--accent))] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.05)]",
             "not-data-disabled:not-data-readonly:hover:bg-[color-mix(in_oklab,var(--switch-off,var(--muted)),var(--foreground)_5%)]",
             "dark:not-data-disabled:not-data-readonly:hover:bg-[color-mix(in_oklab,var(--switch-off,var(--accent)),var(--foreground)_6%)]",
-            /* On: the well fills with primary. */
             "data-checked:bg-[var(--switch-on,var(--primary))] data-checked:shadow-[inset_0_1px_2px_rgb(0_0_0/0.2),inset_0_0_0_1px_rgb(0_0_0/0.05)]",
             "dark:data-checked:bg-[var(--switch-on,var(--primary))] dark:data-checked:shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)]",
             "not-data-disabled:not-data-readonly:data-checked:hover:bg-[color-mix(in_oklab,var(--switch-on,var(--primary)),var(--background)_10%)]",
@@ -64,7 +47,6 @@ function Switch({
   )
 }
 
-/* Thumb: a round key. */
 function SwitchThumb({ className, ...props }: React.ComponentProps<typeof SwitchThumbPrimitive>) {
   return (
     <SwitchThumbPrimitive
@@ -84,5 +66,4 @@ function SwitchThumb({ className, ...props }: React.ComponentProps<typeof Switch
 
 export { Switch, SwitchThumb }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createSwitchController } from "@workspace/ui/components/voxshield/primitives/switch"

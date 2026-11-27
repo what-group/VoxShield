@@ -2,23 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/filter"
 
-/* Styled faceted filter: the animated primitive plus the VoxShield look. A chip with a dashed
-   outline that names a column; its list is searchable, every option has a box, an optional icon and
-   a count; what is chosen shows in the chip as small badges after a hairline.
-
-   `Filter` with no children renders the whole thing from `options`. Pass children to compose the
-   parts yourself (`FilterTrigger`, `FilterContent`, `FilterOption`, …).
-
-   Theming: set these CSS variables on a filter, a bar or anything around them. Each falls back to
-   the theme's own token, so nothing changes until you set one.
-     --filter-face     the chip's surface while hovered or open, and the list's sheet  (default: --popover)
-     --filter-ink      the chip's label and the options                               (default: --foreground)
-     --filter-border   the chip's dashed outline                                      (default: --border)
-     --filter-accent   a checked option's box                                         (default: --primary)
-     --filter-badge    the chosen values' badges                                      (default: --secondary)
-     --filter-radius   the chip's corners                                             (default: 9px)
-     --filter-height   the chip's height                                              (default: 2rem) */
-
 import { CirclePlus, Search, X } from "lucide-react"
 import * as React from "react"
 
@@ -42,15 +25,12 @@ import {
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* One size and one stroke for every icon in the filter. */
 const icon = { size: 14, strokeWidth: 1.75, "aria-hidden": true } as const
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/** An option, with an icon if you like. */
 type FilterItem = FilterOptionData & { icon?: React.ReactNode }
 
 function FilterTrigger({ className, ...props }: React.ComponentProps<typeof FilterTriggerPrimitive>) {
@@ -65,7 +45,6 @@ function FilterTrigger({ className, ...props }: React.ComponentProps<typeof Filt
           "data-open:border-solid data-open:bg-[var(--filter-face,var(--popover))] data-open:shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:data-open:bg-accent",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "data-disabled:pointer-events-none data-disabled:opacity-50",
-          /* Without values the label keeps an even right inset. */
           "has-[[data-slot=filter-values][data-empty]]:pr-2.5",
         ),
         className,
@@ -75,8 +54,6 @@ function FilterTrigger({ className, ...props }: React.ComponentProps<typeof Filt
   )
 }
 
-/* The chosen values: a hairline, then up to `max` badges, else "3 selected" with the number rolling.
-   In a narrow bar (under 28rem) only the number shows. */
 function FilterValues({ max = 2, className, ...props }: Omit<React.ComponentProps<typeof FilterValuesPrimitive>, "children"> & { max?: number }) {
   return (
     <FilterValuesPrimitive className={className} {...props}>
@@ -134,7 +111,6 @@ function FilterContent({ className, children, sideOffset = 6, style, ...props }:
   )
 }
 
-/* The search field: a magnifier and bare text over a hairline. */
 function FilterInput({ className, ...props }: React.ComponentProps<typeof FilterInputPrimitive>) {
   return (
     <div data-slot="filter-search" className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
@@ -169,8 +145,6 @@ function FilterList({ className, ...props }: React.ComponentProps<typeof FilterL
 const row =
   "group/item relative flex min-h-8 cursor-default items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13px] leading-[1.3] outline-none select-none data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-40"
 
-/* A box that fills and draws its check when the option is chosen. The press and the draw scale with
-   --vs-flourish; the fill stays. */
 function FilterOptionIndicator({ className, keepMounted = true, ...props }: React.ComponentProps<typeof FilterOptionIndicatorPrimitive>) {
   return (
     <FilterOptionIndicatorPrimitive
@@ -197,7 +171,6 @@ function FilterOptionIndicator({ className, keepMounted = true, ...props }: Reac
   )
 }
 
-/* One option: box, icon, label and a count at the end that rolls when it changes. */
 function FilterOption({
   className,
   icon: optionIcon,
@@ -228,7 +201,6 @@ function FilterSeparator({ className, ...props }: React.ComponentProps<typeof Fi
   return <FilterSeparatorPrimitive className={withClass("-mx-1.5 my-1.5 h-px bg-border", className)} {...props} />
 }
 
-/* "Clear filter", centred under a hairline. */
 function FilterClear({ className, ...props }: React.ComponentProps<typeof FilterClearPrimitive>) {
   return <FilterClearPrimitive className={withClass(cn(row, "justify-center font-medium"), className)} {...props} />
 }
@@ -244,19 +216,13 @@ function FilterEmpty({ className, ...props }: React.ComponentProps<typeof Filter
 
 type FilterProps = Omit<React.ComponentProps<typeof FilterPrimitive>, "options"> &
   SpeedProps & {
-    /** The values to choose from, each with an optional `icon` and `count`. */
     options?: readonly FilterItem[]
-    /** How many chosen values show as badges before they read "3 selected". */
     maxBadges?: number
-    /** The search field's placeholder. Defaults to the label. */
     placeholder?: string
-    /** What the list says when nothing matches. */
     emptyText?: string
-    /** Leaves out the search field. */
     hideSearch?: boolean
   }
 
-/* With no children, the whole filter from `options`: chip, list, counts and the clear row. */
 function Filter({ speed, options, maxBadges = 2, placeholder, emptyText = "No results.", hideSearch = false, label, className, children, ...props }: FilterProps) {
   return (
     <Speed speed={speed}>
@@ -287,7 +253,6 @@ function Filter({ speed, options, maxBadges = 2, placeholder, emptyText = "No re
   )
 }
 
-/* The clear row with the hairline above it; both leave together. */
 function FilterClearRow() {
   return (
     <>
@@ -297,7 +262,6 @@ function FilterClearRow() {
   )
 }
 
-/* The toolbar row. Wraps at phone width, and is the container the chips read their width from. */
 function FilterBar({ className, ...props }: React.ComponentProps<typeof FilterBarPrimitive>) {
   return <FilterBarPrimitive className={withClass("@container/filter-bar flex w-full flex-wrap items-center gap-2", className)} {...props} />
 }

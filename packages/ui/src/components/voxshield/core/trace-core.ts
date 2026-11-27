@@ -2,7 +2,6 @@ import { announce, definePrimitive } from "@ui-sdk/core"
 
 import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-content-core"
 
-/** A line's state. Leave it out for a step that finished. */
 type TraceStatus = "running" | "error" | "pending"
 
 const statusAttr = (status: string | undefined) => (status === "running" || status === "error" || status === "pending" ? status : undefined)
@@ -25,7 +24,6 @@ const trace = definePrimitive({
         "data-status": statusAttr(part.props.status),
         "data-done": statusAttr(part.props.status) ? undefined : "",
       }),
-      /* Reads the title out once when the step stops running or fails. */
       bind: (el) => {
         let was = el.getAttribute("data-status")
         const observer = new MutationObserver(() => {
@@ -41,14 +39,12 @@ const trace = definePrimitive({
         return () => observer.disconnect()
       },
     }),
-    /* Decorative: the title is the line's name. */
     icon: slot({
       attrs: () => ({ "aria-hidden": "true" }),
     }),
     title: slot({}),
     description: slot({}),
   }),
-  /* Expose the trace's titles and descriptions; expanding rows are separate collapsibles. */
   agent: { actions: [] },
 })
 

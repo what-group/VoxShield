@@ -3,18 +3,13 @@ import { definePrimitive } from "@ui-sdk/core"
 type Align = "inline-start" | "inline-end" | "block-start" | "block-end"
 
 type InputGroupState = {
-  /** Keyboard or pointer focus is in the control (not in a button of the group). */
   focused: boolean
-  /** Focus in the control came from the keyboard, so the ring shows. */
   focusVisible: boolean
   filled: boolean
-  /** Characters in the control. */
   length: number
-  /** The control's `maxLength`, or 0 when it has none. */
   max: number
   invalid: boolean
   disabled: boolean
-  /** The control is a textarea. */
   multiline: boolean
 }
 
@@ -36,7 +31,6 @@ function read(control: HTMLInputElement | HTMLTextAreaElement | null): Partial<I
   }
 }
 
-/* Writes only what changed, so a keystroke that changes nothing the group shows renders nothing. */
 function same(a: Partial<InputGroupState>, b: InputGroupState) {
   return (Object.keys(a) as (keyof InputGroupState)[]).every((key) => a[key] === b[key])
 }
@@ -60,7 +54,6 @@ const inputGroup = definePrimitive({
       if (!same(next, store.get())) store.set(next)
     }
     return {
-      /** Reads the control again: its text, length, limit and whether it is invalid or disabled. */
       refresh(root: HTMLElement) {
         update(read(controlOf(root)))
       },
@@ -74,7 +67,6 @@ const inputGroup = definePrimitive({
         const stillIn = !!next && root.contains(next) && next.matches(CONTROL)
         update({ ...read(controlOf(root)), focused: stillIn, focusVisible: stillIn && store.get().focusVisible })
       },
-      /** Moves focus into the control, as a press on an addon's text or icon does. */
       focusControl(from: Element) {
         const control = controlOf(from.closest('[data-slot="input-group"]'))
         if (control && !control.disabled) control.focus()
@@ -101,20 +93,17 @@ const inputGroup = definePrimitive({
       },
       bind: (el, part) => {
         part.api.refresh(el)
-        /* A field or form can flip `aria-invalid` and `disabled` without an event. */
         const observer = new MutationObserver(() => part.api.refresh(el))
         observer.observe(el, { subtree: true, attributes: true, attributeFilter: ["aria-invalid", "disabled", "maxlength"] })
         return () => observer.disconnect()
       },
     }),
-    /* Icons, text, buttons or a count beside or around the control. */
     addon: slot<{ align?: Align }, { align: Align; focused: boolean; filled: boolean }>({
       role: "group",
       props: { align: "string" },
       state: (state, part) => ({ align: part.props.align ?? "inline-start", focused: state.focused, filled: state.filled }),
       attrs: (_state, part) => ({ "data-align": part.props.align ?? "inline-start" }),
       on: {
-        /* Text and icons in an addon focus the control, like a label. Buttons and links keep their own press. */
         click: (event, { el, api }) => {
           const target = event.target as Element
           if (!el || target.closest("button, a, input, textarea, select, [role=button]")) return
@@ -122,9 +111,7 @@ const inputGroup = definePrimitive({
         },
       },
     }),
-    /* Plain words in an addon: a unit, a prefix like "https://", a hint. */
     text: slot({}),
-    /* How many characters the control holds, or how many are left under its `maxLength`. */
     count: slot<{ show?: "used" | "left" }, { value: number; length: number; max: number; near: boolean }>({
       props: { show: "string" },
       state: (state, part) => {
@@ -145,7 +132,6 @@ const inputGroup = definePrimitive({
       },
     }),
   }),
-  /* Expose validation and control metadata; the Input or Textarea owns its value and actions. */
   agent: { actions: [] },
 })
 

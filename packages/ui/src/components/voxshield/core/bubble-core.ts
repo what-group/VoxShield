@@ -6,9 +6,7 @@ import { enter } from "@workspace/ui/components/voxshield/core/message-scroller-
 type BubbleVariant = "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive"
 
 type BubbleOptions = {
-  /** How the bubble is filled. */
   variant?: BubbleVariant
-  /** Which side it hangs from: `"start"` for the other person, `"end"` for your own. */
   align?: "start" | "end"
 }
 
@@ -46,7 +44,6 @@ const bubble = definePrimitive({
       },
     }),
   }),
-  /* Bubble content is readable; reactions and other controls expose their own actions. */
   agent: { actions: [] },
 })
 

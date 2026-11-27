@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/menubar"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --menubar-surface: Menu sheets (default: --popover)
-   --menubar-ink: Sheet and trigger text (default: --popover-foreground; --foreground for triggers)
-   --menubar-highlight: Bar and row highlights (default: --accent)
-   --menubar-danger: Destructive text and highlight (default: --destructive)
-   --menubar-radius: Sheet corners (default: 14px)
-   --menubar-item-radius: Row and trigger corners (default: 8px)
-   --menubar-height: Trigger height (default: 1.75rem)
-   --menubar-gap: Bar trigger gap (default: 0.125rem)
-*/
-
-/* Styled menubar: the animated primitive plus the VoxShield look. */
-
 import {
   Menu as MenuRoot,
   MenuCheckboxItem as MenuCheckboxItemPart,
@@ -41,13 +28,10 @@ import * as React from "react"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The sheet. Its motion (unfold, cascade, the gliding highlight) comes from the primitive;
-   here the highlight gets its colour and radius, and turns red under a destructive row. */
 const sheet = cn(
   "m-0 max-h-(--available-height) min-w-44 overflow-y-auto overscroll-contain border-0 p-1.5 outline-none",
   "rounded-[var(--menubar-radius,14px)] bg-[var(--menubar-surface,var(--popover))] text-[color:var(--menubar-ink,var(--popover-foreground))]",
@@ -58,13 +42,10 @@ const sheet = cn(
   "has-[[data-disabled][data-highlighted]]:before:bg-[color-mix(in_oklab,var(--menubar-highlight,var(--accent))_50%,transparent)]",
 )
 
-/* One row for every kind of item. No background of its own: the sheet's highlight glides under it,
-   and that highlight is the focus indicator. */
 const row = cn(
   "relative flex min-h-8 cursor-default items-center gap-2 rounded-[var(--menubar-item-radius,8px)] px-2 py-1.5 text-[13px] leading-4 outline-none select-none",
   "data-highlighted:text-[color:var(--menubar-ink,var(--accent-foreground))]",
   "data-disabled:text-muted-foreground/60 data-disabled:data-highlighted:text-muted-foreground/60",
-  /* Rows without an icon keep the icon column when another row in the same menu has one. */
   "[[data-has-icons]>&:not([data-has-icon])]:ps-8 [[data-has-icons]>[role=group]>&:not([data-has-icon])]:ps-8",
 )
 
@@ -87,7 +68,6 @@ function Chevron({ className }: { className?: string }) {
   )
 }
 
-/* The check. The primitive draws its stroke in. */
 function Check() {
   return (
     <svg
@@ -105,7 +85,6 @@ function Check() {
   )
 }
 
-/* The bar: plain, one tab stop. Its triggers sit flat on it until hovered or open. */
 function Menubar({
   speed,
   className,
@@ -128,11 +107,8 @@ function Menubar({
   )
 }
 
-/* The menu as data, shared with its content. */
 const MenuDataContext = React.createContext<{ items: MenuData | undefined; place: () => () => void } | null>(null)
 
-/* Pass `items` to write a menu as data. Like UI SDK, the root then renders the content for you,
-   unless you place a MenuContent of your own. */
 function Menu({ children, ...props }: React.ComponentProps<typeof MenuRoot>) {
   const { items } = props
   const [placed, setPlaced] = React.useState(0)
@@ -153,7 +129,6 @@ function Menu({ children, ...props }: React.ComponentProps<typeof MenuRoot>) {
   )
 }
 
-/* A flat label on the bar. The bar's highlight glides under it on hover and while it is open. */
 function MenuTrigger({
   className,
   ...props
@@ -174,7 +149,6 @@ function MenuTrigger({
   )
 }
 
-/* The area a right-click or a long press opens the menu from. It has no look of its own. */
 function MenuContextTrigger({
   className,
   ...props
@@ -187,7 +161,6 @@ function MenuContextTrigger({
   )
 }
 
-/* The sheet itself. With no children it renders the root's `items`. */
 function MenuSheet<Payload = unknown>({
   className,
   sideOffset = 6,
@@ -265,7 +238,6 @@ function MenuRadioItem({
   return <MenuRadioItemPart className={withClass(row, className)} {...props} />
 }
 
-/* The check of a checkbox or radio item, at the end of its row. It stays mounted so it can draw in and out. */
 function MenuItemIndicator({
   className,
   children,
@@ -318,7 +290,6 @@ function MenuGroupLabel({
       className={withClass(
         cn(
           "px-2 pt-1.5 pb-1 text-[11px] leading-4 font-medium text-muted-foreground select-none",
-          /* Lines up with the item text when the rows carry icons. */
           "[[data-has-icons]>&]:ps-8 [[data-has-icons]>[role=group]>&]:ps-8",
         ),
         className,
@@ -344,7 +315,6 @@ function MenuSub(props: React.ComponentProps<typeof MenuSubRoot>) {
   return <MenuSubRoot {...props} />
 }
 
-/* A row that keeps its highlight while its submenu is open, with a chevron that points to it. */
 function MenuSubTrigger({
   className,
   children,
@@ -386,7 +356,6 @@ function MenuSubContent<Payload = unknown>({
   )
 }
 
-/* Renders a menu written as data with the styled parts above. */
 function MenuItems({ items }: { items: MenuData }) {
   return items.map((entry, index) => {
     const item = typeof entry === "string" ? { value: entry, label: entry } : entry

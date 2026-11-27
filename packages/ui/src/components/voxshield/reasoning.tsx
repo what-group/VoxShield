@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/reasoning"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --reasoning-ink: Trigger text; default: text-muted-foreground.
-   --reasoning-text: Thinking text; default: text-muted-foreground.
-   --reasoning-font: Thinking size; default: text-[13px].
-   --reasoning-rule: Rule beside the thinking; default: border-border.
-   --reasoning-indent: Thinking indent; default: ps-3.5.
-   --reasoning-max-height: Tallest the thinking gets before it scrolls; default: max-h-72.
-*/
-
-/* Styled reasoning: the animated primitive plus the VoxShield look. A quiet muted trigger that wakes
-   on hover; the thinking hangs off a hairline in smaller muted text, rendered with VoxShield's
-   markdown, and scrolls once it gets long. */
-
 import * as React from "react"
 
 import { Markdown } from "@workspace/ui/components/voxshield/markdown"
@@ -29,7 +16,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -61,7 +47,6 @@ function ReasoningTrigger({ className, ...props }: React.ComponentProps<typeof R
   )
 }
 
-/* Pass the thinking as a markdown string (it streams with the trigger's `streaming`), or your own content. */
 function ReasoningContent({ className, children, ...props }: React.ComponentProps<typeof ReasoningContentPrimitive>) {
   const { streaming } = React.useContext(ReasoningContext)
   return (

@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/questionnaire"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --questionnaire-face: Answer surface; default: bg-background.
-   --questionnaire-accent: Progress and selection; default: bg-primary.
-   --questionnaire-muted: Hints and progress; default: text-muted-foreground.
-   --questionnaire-radius: Answer corners; default: rounded-[12px].
-   --questionnaire-font: Answer size; default: text-[13px].
-   --questionnaire-gap: Section spacing; default: gap-5.
-   --questionnaire-inset-x: Answer padding; default: px-3.
-*/
-
-/* Styled questionnaire: the animated primitive plus the VoxShield look. A thin progress track over
-   one question at a time; answers are cards holding VoxShield's radio or checkbox, with one
-   primary ring gliding to the chosen card; actions are VoxShield buttons. */
-
 import * as React from "react"
 
 import { Button, ButtonArrow } from "@workspace/ui/components/voxshield/button"
@@ -42,7 +28,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -55,7 +40,6 @@ function Questionnaire({ speed, className, ...props }: React.ComponentProps<type
   )
 }
 
-/* The count over a thin track; the fill grows on a spring as you go. */
 function QuestionnaireProgress({ className, ...props }: React.ComponentProps<typeof QuestionnaireProgressPrimitive>) {
   return (
     <QuestionnaireProgressPrimitive
@@ -98,7 +82,6 @@ function QuestionnaireDescription({ className, ...props }: React.ComponentProps<
   )
 }
 
-/* The cards, with one primary ring that glides to the chosen card. */
 function QuestionnaireChoices({ className, groupClassName, ...props }: React.ComponentProps<typeof QuestionnaireChoicesPrimitive>) {
   return (
     <QuestionnaireChoicesPrimitive
@@ -113,7 +96,6 @@ function QuestionnaireChoices({ className, groupClassName, ...props }: React.Com
   )
 }
 
-/* A card: control, text, and a key when shortcuts are on. */
 function QuestionnaireChoice({ className, ...props }: React.ComponentProps<typeof QuestionnaireChoicePrimitive>) {
   return (
     <QuestionnaireChoicePrimitive
@@ -146,12 +128,10 @@ function QuestionnaireChoice({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* Secondary text under a choice's label. */
 function QuestionnaireChoiceDescription({ className, ...props }: React.ComponentProps<"span">) {
   return <span className={cn("text-[12px] text-[color:var(--questionnaire-muted,var(--muted-foreground))]", className)} {...props} />
 }
 
-/* A freeform answer, styled as VoxShield's input. Give it an `aria-label`. */
 function QuestionnaireInput({ className, inputClassName, ...props }: React.ComponentProps<typeof QuestionnaireInputPrimitive>) {
   return (
     <QuestionnaireInputPrimitive

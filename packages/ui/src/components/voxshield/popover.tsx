@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/popover"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --popover-surface: Sheet and arrow (default: --popover)
-   --popover-ink: Sheet text (default: --popover-foreground)
-   --popover-muted: Description and shortcut text (default: --muted-foreground)
-   --popover-key: Trigger and default close surface (default: --background, --accent in dark)
-   --popover-primary: Primary close surface (default: --primary)
-   --popover-width: Sheet width (default: 18rem)
-   --popover-radius: Sheet corners (default: 14px)
-   --popover-padding: Sheet padding (default: 1rem)
-*/
-
-/* Styled popover: the animated primitive plus the VoxShield look. */
-
 import {
   Popover as PopoverRoot,
   PopoverArrow as PopoverArrowPart,
@@ -30,14 +17,12 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 const keyBase = cn(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 leading-none font-medium whitespace-nowrap outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  /* The primitive presses the key; colour and shadow ride the same 200ms pop. */
   "transition-[color,background-color,box-shadow,opacity,scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70",
@@ -56,22 +41,16 @@ const keySurface = cn(
   "dark:not-data-disabled:active:shadow-[0_0_0_1px_rgb(255_255_255/0.09),inset_0_1px_0_rgb(255_255_255/0.04),0_1px_2px_-1px_rgb(0_0_0/0.6)]",
 )
 
-/* The sheet. The primitive unfolds it out of its trigger and cascades its rows in. */
 const sheet = cn(
   "m-0 max-h-(--available-height) w-[var(--popover-width,18rem)] max-w-[calc(100vw-16px)] overflow-visible border-0 p-[var(--popover-padding,1rem)] outline-none",
   "rounded-[var(--popover-radius,14px)] bg-[var(--popover-surface,var(--popover))] text-[color:var(--popover-ink,var(--popover-foreground))]",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
   "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-  /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-     the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-     home indicator and shows a grip. */
   "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
   "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
   "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
 )
 
-/* A popover on wide screens and a sheet from the bottom edge on small touch screens (UI SDK's
-   presentation="auto"). Pass presentation="popover" to keep it floating everywhere. */
 function Popover({ speed, presentation = "auto", ...props }: React.ComponentProps<typeof PopoverRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -80,8 +59,6 @@ function Popover({ speed, presentation = "auto", ...props }: React.ComponentProp
   )
 }
 
-/* A key by default; it stays lit while its popover is open. Pass `render` for your own button.
-   An svg marked `data-slot="popover-chevron"` inside it turns while open. */
 function PopoverTrigger({
   className,
   ...props
@@ -123,7 +100,6 @@ function PopoverContent<Payload = unknown>({
   )
 }
 
-/* A small point toward the trigger, drawn with the sheet's own fill and hairline. */
 function PopoverArrow({
   className,
   ...props
@@ -178,7 +154,6 @@ function PopoverDescription({
   )
 }
 
-/* A key. Pass `render` for a button of your own. */
 function PopoverClose({
   className,
   variant = "default",
@@ -233,5 +208,4 @@ export {
   PopoverTrigger,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createPopoverController } from "@workspace/ui/components/voxshield/primitives/popover"

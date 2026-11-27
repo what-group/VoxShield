@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/navigation-menu`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Indicator: Stretch. It travels under the open trigger: the edge facing the way it goes leaves at
-     once, the other follows 80ms later, so it stretches across the gap and closes up.
-   - Viewport: Unfold from the trigger, then resizes and moves on a spring as panels trade places.
-   - Content: Direction. A panel comes 28px from the side it was reached from, with 6px blur; the old
-     one leaves the other way. Its links (the panel's grandchildren, as in ul > li) Cascade in.
-   - Triggers: Press; their chevron turns on a spring.
-   Scaling with --vs-flourish: the stretch's lag, the viewport's deeper scale and blur, the panels'
-   side travel and blur, the link cascade and the press. The slide, resize and fades are feedback. */
-
 import {
   NavigationMenuContent as NavigationMenuContentPart,
   NavigationMenuIndicator as NavigationMenuIndicatorPart,
@@ -22,14 +10,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/navigation-menu"
 
-/* The same registered properties as the tabs key (shared by href). */
 const stretchProperties = ["la", "lb", "ra", "rb", "ta", "tb", "ba", "bb"]
   .map((n) => `@property --vs-${n}{syntax:"<length>";inherits:true;initial-value:0px}`)
   .join("")
@@ -50,10 +36,6 @@ function NavigationMenuTrigger({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-/* Stretch: each edge is tracked by a fast and a slow (calc(80ms*var(--vs-speed,1)) later) registered property, and the
-   inset is the smaller of the two, so the leading edge leads in either direction with no direction
-   attribute. Hidden while there is nothing to sit under, and it appears in place. The lag and the
-   extra length scale with --vs-flourish: at 0 both edges move together and it simply slides. */
 function NavigationMenuIndicator({ className, ...props }: React.ComponentProps<typeof NavigationMenuIndicatorPart>) {
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
@@ -85,7 +67,6 @@ function NavigationMenuIndicator({ className, ...props }: React.ComponentProps<t
   )
 }
 
-/* Unfold, then follow the open item on a spring. */
 function NavigationMenuViewport({ className, ...props }: React.ComponentProps<typeof NavigationMenuViewportPart>) {
   return (
     <NavigationMenuViewportPart
@@ -106,7 +87,6 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
   )
 }
 
-/* Direction + Cascade. */
 function NavigationMenuContent({ className, ...props }: React.ComponentProps<typeof NavigationMenuContentPart>) {
   return (
     <NavigationMenuContentPart
@@ -120,7 +100,6 @@ function NavigationMenuContent({ className, ...props }: React.ComponentProps<typ
           "rtl:data-[motion=to-start]:data-ending-style:translate-x-[calc(1.5rem*var(--vs-flourish,1))] rtl:data-[motion=to-end]:data-ending-style:-translate-x-[calc(1.5rem*var(--vs-flourish,1))]",
           "data-motion:data-starting-style:opacity-0 data-motion:data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
           "data-motion:data-ending-style:opacity-0 data-motion:data-ending-style:blur-[calc(6px*var(--vs-flourish,1))]",
-          /* Cascade the links (grandchildren, as in ul > li) while the panel arrives. */
           "[&>*>*]:transition-[opacity,translate,filter] [&>*>*]:duration-[calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))] [&>*>*]:ease-spring",
           "[&>*>*]:[transition-delay:calc((min(sibling-index(),10)-1)*calc(32ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
           "data-starting-style:[&>*>*]:translate-y-[calc(0.5rem*var(--vs-flourish,1))] data-starting-style:[&>*>*]:opacity-0 data-starting-style:[&>*>*]:blur-[calc(4px*var(--vs-flourish,1))] data-starting-style:[&>*>*]:[transition:none]",

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/otp-input"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --otp-input-surface: Resting slots (default: --muted)
-   --otp-input-active: Active slot (default: --background)
-   --otp-input-ink: Digits (default: --foreground)
-   --otp-input-focus: Gliding focus ring (default: --ring)
-   --otp-input-invalid: Invalid ring and tint (default: --destructive)
-   --otp-input-width: Slot width (default: 2.5rem)
-   --otp-input-height: Slot height (default: 2.75rem)
-   --otp-input-radius: Slot and focus corners (default: 10px)
-*/
-
-/* Styled OTP input: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -27,14 +14,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* One invisible native input spans the root and takes every key, paste and autofill.
-   The slots only draw it. The focus ring is the primitive's gliding ring, given the
-   field's ring look here; it turns destructive while the code is invalid. */
 function OTPInput({ speed, className, ...props }: React.ComponentProps<typeof OTPInputPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -58,8 +41,6 @@ function OTPInputGroup({ className, ...props }: React.ComponentProps<typeof OTPI
   return <OTPInputGroupPart className={withClass("flex items-center gap-1.5", className)} {...props} />
 }
 
-/* Each slot is a small well; the active one brightens under the gliding ring, and an empty
-   active slot shows a soft neutral caret. */
 function OTPInputSlot({ className, ...props }: React.ComponentProps<typeof OTPInputSlotPrimitive>) {
   return (
     <OTPInputSlotPrimitive

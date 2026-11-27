@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/separator`: same part, same props. Swap the import and keep your
-   code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { Separator as SeparatorPart } from "@ui-sdk/react/separator"
 import * as React from "react"
 
@@ -10,20 +7,13 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/separator"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Keyframes rather than transitions: a separator has no earlier state to transition from when it
-   first appears, and an animation replays every time it mounts. */
 const keyframes =
   "@keyframes vs-separator-x{from{scale:0 1}}@keyframes vs-separator-y{from{scale:1 0}}@keyframes vs-separator-label{from{opacity:0;scale:0.9;filter:blur(4px)}}"
 
-/* Draw: the line grows out from its centre on a spring as it enters; a vertical line draws from
-   the top down. Lines next to a `SeparatorLabel` grow outward from the label instead, so an
-   "or" divider opens from the word. Several lines in one row follow one another by 40ms.
-   The draw and its delays scale with --vs-flourish: at 0 the line is simply there. */
 function Separator({ className, ...props }: React.ComponentProps<typeof SeparatorPart>) {
   return (
     <>
@@ -47,8 +37,6 @@ function Separator({ className, ...props }: React.ComponentProps<typeof Separato
   )
 }
 
-/* Extra: a word in the middle of a divider ("or"). It clears out of a soft blur once the lines
-   beside it are mostly drawn. Scales with --vs-flourish, like the lines. */
 function SeparatorLabel({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

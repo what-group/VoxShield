@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated streaming markdown, on UI SDK's core. UI SDK ships none, so the parser and the primitive
-   are defined in `@/components/core/markdown` and rendered here; fenced code is VoxShield's code
-   block (through its animated primitive). This file adds motion only. Colours, type and spacing stay
-   yours (style the `data-slot` of each element).
-
-   - Steady: every block is drawn from its own source and kept as it is while later text arrives, so
-     finished blocks never re-render or move; only the last block grows.
-   - Rise: a new block fades up out of a soft blur as it arrives.
-   - Caret: while `streaming`, a caret sits at the end of the text and pulses softly.
-   The rise scales with --vs-flourish (at 0 a block is simply there); the caret says "still writing"
-   and always shows. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
@@ -33,15 +21,10 @@ function withClass<S>(base: string, className: ClassName<S>) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/** What a fenced code block renderer receives. */
 type MarkdownCodeBlockProps = {
-  /** The code, without its fences. */
   code: string
-  /** The tokenizer's language for the fence's info string ("text" when unknown). */
   language: CodeBlockLanguage
-  /** The fence's info string as written, like "tsx" or "python". */
   info: string
-  /** False while the closing fence has not arrived yet. */
   complete: boolean
 }
 
@@ -49,7 +32,6 @@ type MarkdownElement =
   | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "a" | "strong" | "em" | "del" | "code" | "br"
   | "ul" | "ol" | "li" | "blockquote" | "hr" | "table" | "thead" | "tbody" | "tr" | "th" | "td"
 
-/** Your own element for any of them, and `codeBlock` for fenced code. Each gets the element's props, including its `data-slot`. */
 type MarkdownComponents = Partial<Record<MarkdownElement, React.ElementType>> & {
   codeBlock?: React.ComponentType<MarkdownCodeBlockProps>
 }
@@ -59,8 +41,6 @@ const keyframes = [
   "@keyframes vs-markdown-caret{50%{opacity:0.2}}",
 ].join("")
 
-/* The default code block: the animated code block's parts, with the fence's language and a copy
-   button. Its lines arrive as they stream in. */
 function DefaultCodeBlock({ code, language, info, complete }: MarkdownCodeBlockProps) {
   return (
     <CodeBlock code={code} language={language} data-writing={complete ? undefined : ""}>
@@ -125,7 +105,6 @@ function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
   })
 }
 
-/* A block that takes the caret at its end. */
 function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; caret?: React.ReactNode }) {
   switch (block.type) {
     case "paragraph": {
@@ -210,7 +189,6 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       const Th = el(ctx, "th")
       const Td = el(ctx, "td")
       const align = (n: number) => (block.align[n] ? { textAlign: block.align[n] } : undefined)
-      /* The caret sits in the last cell that has text so far. */
       const lastRow = block.rows[block.rows.length - 1]
       const caretCell = lastRow ? Math.max(0, lastRow.findLastIndex((cell) => cell.length > 0)) : -1
       return (
@@ -246,7 +224,6 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
   }
 }
 
-/* Read only: a task's tick. Screen readers hear "done" or "to do" before the item. */
 function TaskMark({ checked }: { checked: boolean }) {
   return (
     <span data-slot="markdown-checkbox" data-checked={checked ? "" : undefined} role="img" aria-label={checked ? "Done" : "To do"}>
@@ -259,7 +236,6 @@ function TaskMark({ checked }: { checked: boolean }) {
   )
 }
 
-/* Equal source, equal block: a finished block is never drawn again while the text after it grows. */
 const Block = React.memo(
   BlockView,
   (a, b) => a.block.source === b.block.source && a.block.live === b.block.live && a.block.type === b.block.type && a.ctx === b.ctx && a.caret === b.caret,
@@ -270,20 +246,15 @@ function Blocks({ blocks, ctx, caret }: { blocks: MarkdownBlock[]; ctx: Ctx; car
 }
 
 type MarkdownProps = Omit<React.ComponentProps<typeof parts.Root>, "children" | "content"> & {
-  /** The markdown. `content` works too; `children` wins when both are given. */
   children?: string | null
   content?: string | null
-  /** True while the text is still arriving: its end reads as unfinished, and the caret shows. */
   streaming?: boolean
-  /** Show the caret while streaming. Default true. */
   caret?: boolean
-  /** Your own elements, by tag name, and `codeBlock` for fenced code. Keep the object stable (outside render or memoized). */
   components?: MarkdownComponents
 }
 
 const none: MarkdownComponents = {}
 
-/* Each direct child (a block) rises in as it arrives. */
 function Markdown({ children, content, streaming = false, caret = true, components = none, className, ...props }: MarkdownProps) {
   const source = children ?? content ?? ""
   const blocks = React.useMemo(() => parseMarkdown(source, { streaming }), [source, streaming])
@@ -299,7 +270,6 @@ function Markdown({ children, content, streaming = false, caret = true, componen
         className={withClass(
           cn(
             "*:animate-[vs-markdown-rise_calc(380ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_backwards]",
-            /* Code lines arrive as they stream; none waits for a cascade. */
             "[&_[data-slot=code-block-line]]:[animation-delay:0ms]",
             "motion-reduce:*:animate-none!",
           ),
@@ -314,8 +284,6 @@ function Markdown({ children, content, streaming = false, caret = true, componen
   )
 }
 
-/* The caret pulses softly while the text arrives. It is the "still writing" signal, so it keeps
-   pulsing at any flourish; reduced motion holds it still. */
 function MarkdownCaret({ className, ...props }: React.ComponentProps<typeof parts.Caret>) {
   return (
     <parts.Caret

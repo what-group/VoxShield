@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/segmented-control"
 
-/* Styled segmented control: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --segmented-control-track: The recessed track (default: --muted).
-   --segmented-control-key: The selected key (default: --background; --accent in dark).
-   --segmented-control-ink: The unselected label (default: --muted-foreground).
-   --segmented-control-selected-ink: The selected label (default: --foreground).
-   --segmented-control-height: Item height (default: 2rem).
-   --segmented-control-radius: Track corners (default: 12px).
-   --segmented-control-key-radius: Item and key corners (default: 9px).
-   --segmented-control-gap: Space between items (default: 0.125rem).
- */
-
 import * as React from "react"
 
 import {
@@ -25,19 +12,15 @@ import {
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* One box shared by the real item and its copy inside the key, so both lay out identically. */
 const itemBox =
   "inline-flex h-[var(--segmented-control-height,2rem)] shrink-0 items-center justify-center gap-1.5 rounded-[var(--segmented-control-key-radius,9px)] px-[var(--segmented-control-item-padding,0.75rem)] text-[13px] leading-none font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"
 
 const rowLayout = "flex items-stretch gap-[var(--segmented-control-gap,0.125rem)] p-1 data-[orientation=vertical]:flex-col"
 
-/* The control renders its own key (the indicator), like the tabs list does, so don't add a
-   SegmentedControlIndicator inside it. */
 function SegmentedControl({
   speed,
   className,
@@ -64,10 +47,9 @@ function SegmentedControl({
         {mapChildren(children, (content) => (
           <>
             {content}
-            {/* The key: a raised surface that stretches toward the item you pick. */}
+            {}
             <SegmentedControlIndicator>
-              {/* A copy of the labels in the selected colour, clipped to the key. It is offset by the
-                  key's own moving edges, so it stays still while the key passes over it. */}
+              {}
               <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
                 <span
                   data-orientation={orientation ?? "horizontal"}
@@ -79,9 +61,7 @@ function SegmentedControl({
                     "w-[calc(var(--segmented-control-indicator-left,0px)+var(--segmented-control-indicator-width,0px)+var(--segmented-control-indicator-right,0px))]",
                   )}
                 >
-                  {/* Each copy takes its item's own class names (a string className), so an item stretched
-                      with flex-1 has a copy stretched the same way. A rule on the control that sizes its items
-                      should also size [data-slot=segmented-control-item-copy]. */}
+                  {}
                   {React.Children.map(content, (child) =>
                     React.isValidElement<{ children?: React.ReactNode; className?: unknown }>(child) ? (
                       <span
@@ -145,5 +125,4 @@ function SegmentedControlItem({
 
 export { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createSegmentedControlController } from "@workspace/ui/components/voxshield/primitives/segmented-control"

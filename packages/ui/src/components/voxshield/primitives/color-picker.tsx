@@ -1,15 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/color-picker`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Area and slider thumbs: grow with a pop while grabbed, whether you press the thumb or the track.
-   - Swatch items: the chosen one pops (scale 0.7 to 1 on `ease-pop`), so its ring opens with a bounce.
-   - Extra helpers for a picker in a popup: ColorPickerPopover, ColorPickerTrigger (Press) and
-     ColorPickerContent (Unfold), built on `@ui-sdk/react/popover`.
-   The grow, press and pop sizes and the popup's extra shrink and blur scale with --vs-flourish; at 0
-   only the feedback is left (colour, the popup's fade and small scale, the chevron turning). */
-
 import {
   ColorPickerArea as ColorPickerAreaPart,
   ColorPickerAreaThumb as ColorPickerAreaThumbPart,
@@ -27,7 +17,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -105,7 +94,6 @@ function ColorPickerEyeDropper({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-/* Helpers for a picker that opens from a swatch. Put the popover inside the ColorPicker. */
 function ColorPickerPopover(props: React.ComponentProps<typeof PopoverRoot>) {
   return <PopoverRoot {...props} />
 }
@@ -125,8 +113,6 @@ function ColorPickerTrigger({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* Unfold: from the swatch, scale 0.86 with a 6px blur and 8px toward it, on a spring. The shrink past
-   0.95 and the blur scale with --vs-flourish. */
 function ColorPickerContent({ className, ...props }: React.ComponentProps<typeof PopoverContentPart>) {
   return (
     <PopoverContentPart

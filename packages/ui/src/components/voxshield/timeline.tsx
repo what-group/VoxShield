@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/timeline"
 
-/* Styled timeline: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --timeline-current: Current step marker (default: --primary).
-   --timeline-complete: Completed marker (default: oklch(0.62 0.16 150)).
-   --timeline-ink: Event title (default: --foreground).
-   --timeline-muted: Time and description (default: --muted-foreground).
-   --timeline-rail: Connector and completed connector tint (default: --border; --foreground at 30% for fill).
-   --timeline-marker-size: Current and complete marker diameter (default: 1rem).
-   --timeline-gap: Space beside markers (default: 0.75rem).
-   --timeline-radius: Event focus corners (default: 10px).
- */
-
 import * as React from "react"
 
 import {
@@ -30,12 +17,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The events, one above the other, or side by side in a row of equal columns. */
 function Timeline({ speed, className, ...props }: React.ComponentProps<typeof TimelineRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -54,8 +39,6 @@ function Timeline({ speed, className, ...props }: React.ComponentProps<typeof Ti
   )
 }
 
-/* One event. The marker has its own column and the text sits beside it. The primitive
-   cascades the events in when the timeline first appears. */
 function TimelineItem({ className, ...props }: React.ComponentProps<typeof TimelineItemPart>) {
   return (
     <TimelineItemPart
@@ -72,9 +55,6 @@ function TimelineItem({ className, ...props }: React.ComponentProps<typeof Timel
   )
 }
 
-/* The dot on the rail. A plain event is a small dot; an upcoming step is hollow; the
-   current step is a primary key; a finished step turns the one success green, and the
-   primitive pops it and draws its check. */
 function TimelineMarker({
   className,
   children,
@@ -86,7 +66,6 @@ function TimelineMarker({
         cn(
           "relative col-start-1 [--vs-draw:11] row-start-1 grid size-5 place-items-center self-start",
           "data-[orientation=horizontal]:mb-2.5",
-          /* The dot itself, drawn behind any icon. */
           "before:absolute before:top-1/2 before:left-1/2 before:size-2 before:-translate-1/2 before:rounded-full before:bg-muted-foreground/45",
           "before:transition-[width,height,background-color,box-shadow] before:duration-[calc(200ms*var(--vs-speed,1))] before:ease-house",
           "data-upcoming:before:size-2.5 data-upcoming:before:bg-background data-upcoming:before:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_24%,transparent)]",
@@ -94,7 +73,6 @@ function TimelineMarker({
           "data-current:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_0_0_4px_color-mix(in_oklab,var(--timeline-current,var(--primary))_10%,transparent)]",
           "dark:data-current:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5),0_0_0_4px_color-mix(in_oklab,var(--timeline-current,var(--primary))_14%,transparent)]",
           "data-complete:before:size-[var(--timeline-marker-size,1rem)] data-complete:before:bg-[var(--timeline-complete,oklch(0.62_0.16_150))] data-complete:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(0_0_0/0.2)]",
-          /* The current step's centre. */
           "after:absolute after:top-1/2 after:left-1/2 after:size-0 after:-translate-1/2 after:rounded-full after:bg-primary-foreground after:transition-[width,height] after:duration-[calc(200ms*var(--vs-speed,1))]",
           "data-current:after:size-1.5",
           "[&_svg]:relative [&_svg]:size-3 [&_svg]:text-white",
@@ -123,8 +101,6 @@ function TimelineMarker({
   )
 }
 
-/* The hairline from this event's marker down to the next one. Past a finished step the
-   primitive fills it, so the rail reads as travelled. The last event has none. */
 function TimelineConnector({
   className,
   ...props

@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/segmented-control`: same parts, same props. Swap the import and
-   keep your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   SegmentedControl as SegmentedControlRoot,
   SegmentedControlIndicator as SegmentedControlIndicatorPart,
@@ -14,7 +11,6 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/segmented-control"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -35,12 +31,6 @@ function SegmentedControlItem({ className, ...props }: React.ComponentProps<type
   )
 }
 
-/* Stretch, the same recipe as the tabs primitive: every edge of the marker is tracked twice,
-   once quickly and once slowly with an 80ms lag, and each edge uses whichever of the two is
-   further out. The edge facing the direction of travel leads, the other follows, so the
-   marker stretches toward the item you pick and closes up there. The lag and the extra length are
-   flourish: at --vs-flourish 0 (Subtle) both edges move together and the marker simply slides. The registered properties
-   are inherited, so anything inside the indicator can read the same moving edges. */
 const stretchProperties = ["la", "lb", "ra", "rb", "ta", "tb", "ba", "bb"]
   .map((n) => `@property --vs-${n}{syntax:"<length>";inherits:true;initial-value:0px}`)
   .join("")
@@ -49,8 +39,6 @@ function SegmentedControlIndicator({
   className,
   ...props
 }: React.ComponentProps<typeof SegmentedControlIndicatorPart>) {
-  /* Hold the transitions until UI SDK has measured the checked item, so the marker is
-     simply there on load instead of sliding in from the corner. */
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
     const timer = setTimeout(() => setReady(true), 150)
@@ -67,7 +55,6 @@ function SegmentedControlIndicator({
         className={withClass(
           cn(
             "pointer-events-none absolute",
-            /* No box while nothing is checked. */
             "[[data-slot=segmented-control]:not(:has([data-checked]))>&]:invisible",
             "[--vs-la:var(--segmented-control-indicator-left,0px)] [--vs-lb:var(--segmented-control-indicator-left,0px)]",
             "[--vs-ra:var(--segmented-control-indicator-right,0px)] [--vs-rb:var(--segmented-control-indicator-right,0px)]",

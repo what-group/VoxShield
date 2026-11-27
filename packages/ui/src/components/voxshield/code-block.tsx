@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/code-block"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --code-block-face: Code sheet; default: bg-card.
-   --code-block-ink: Code text; default: text-card-foreground.
-   --code-block-muted: Comments and hints; default: text-muted-foreground.
-   --code-block-radius: Sheet corners; default: rounded-[14px].
-   --code-block-font: Code size; default: text-[12.5px].
-   --code-block-inset-x: Line padding; default: px-3.5.
-   --code-block-inset-y: Code padding; default: py-3.
-*/
-
-/* Styled code block: the animated primitive plus the VoxShield look. A quiet sheet with a filename
-   row, the code on a slightly sunk ground, tokens coloured from the theme's own tokens (keywords in
-   the ring colour, strings warm, comments muted), and a small key for copying. */
-
 import * as React from "react"
 
 import {
@@ -31,12 +17,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Token colours, all from theme tokens. */
 const tokens = cn(
   "[&_[data-token=keyword]]:text-ring",
   "[&_[data-token=tag]]:text-ring",
@@ -59,9 +43,7 @@ function CodeBlock({
   ...props
 }: React.ComponentProps<typeof CodeBlockRoot> &
   SpeedProps & {
-    /** `"destructive"` for an error or failed output. */
     variant?: "default" | "destructive"
-    /** `"sm"` has tighter padding and 12px code, for tool output. */
     size?: "default" | "sm"
   }) {
   return (
@@ -103,7 +85,6 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<typeof Co
   )
 }
 
-/* A filename or a label, with an optional 14px icon before it. It truncates. */
 function CodeBlockTitle({ className, ...props }: React.ComponentProps<typeof CodeBlockTitlePrimitive>) {
   return (
     <CodeBlockTitlePrimitive
@@ -119,8 +100,6 @@ function CodeBlockTitle({ className, ...props }: React.ComponentProps<typeof Cod
   )
 }
 
-/* Buttons at the end of the header. As a direct child of CodeBlock it floats over the code's corner
-   and shows on hover or focus. */
 function CodeBlockActions({ className, ...props }: React.ComponentProps<typeof CodeBlockActionsPrimitive>) {
   return (
     <CodeBlockActionsPrimitive
@@ -139,7 +118,6 @@ function CodeBlockActions({ className, ...props }: React.ComponentProps<typeof C
   )
 }
 
-/* A small key. Copied, the tick takes the payoff green. */
 function CodeBlockCopyButton({ className, ...props }: React.ComponentProps<typeof CodeBlockCopyButtonPrimitive>) {
   return (
     <CodeBlockCopyButtonPrimitive
@@ -159,7 +137,6 @@ function CodeBlockCopyButton({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* With no children it renders a styled line for every line of the code. */
 function CodeBlockContent({ className, children, ...props }: React.ComponentProps<typeof CodeBlockContentPrimitive>) {
   return (
     <CodeBlockContentPrimitive
@@ -186,8 +163,6 @@ function CodeBlockContent({ className, children, ...props }: React.ComponentProp
   )
 }
 
-/* A line: gutter number, then the code. Highlighted lines get a band and a ring-coloured edge;
-   added and removed lines a tint and a + or − in the gutter, so a diff doesn't rest on colour. */
 function CodeBlockLine({ className, ...props }: React.ComponentProps<typeof CodeBlockLinePrimitive>) {
   return (
     <CodeBlockLinePrimitive

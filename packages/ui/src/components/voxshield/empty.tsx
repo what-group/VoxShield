@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/empty"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --empty-face: Icon surface; default: bg-background.
-   --empty-ink: Icon and links; default: text-foreground.
-   --empty-muted: Description colour; default: text-muted-foreground.
-   --empty-radius: Icon corners; default: rounded-[13px].
-   --empty-font: Title size; default: text-[15px].
-   --empty-gap: Section gap; default: gap-5.
-   --empty-padding: Empty-state padding; default: p-8.
-   --empty-media-size: Icon tile size; default: size-12.
-*/
-
-/* Styled empty state: the animated primitive plus the VoxShield look. Centred and balanced; the
-   icon media is a raised key with the icon drawn in it; the title is the house title size. */
-
 import * as React from "react"
 
 import {
@@ -29,7 +15,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))

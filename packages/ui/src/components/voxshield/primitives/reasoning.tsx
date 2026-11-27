@@ -1,18 +1,5 @@
 "use client"
 
-/* Animated reasoning, on UI SDK's core. UI SDK ships none, so its timing is defined in
-   `@/components/core/reasoning` with `definePrimitive` and rendered here; opening and closing is UI
-   SDK's collapsible (through VoxShield's animated collapsible primitive), and the thinking itself is
-   VoxShield's streaming markdown. This file adds motion only. Colours, type and spacing stay yours
-   (style `data-streaming` and the `data-slot` of each part).
-
-   - Shimmer: while it thinks, a light passes through "Thinking…"; it stops for reduced motion.
-   - Height and Cascade: the thinking opens to its real height on its own when streaming starts and
-     closes when it ends (unless the reader toggled it); the chevron turns on a spring.
-   - Follow: while it streams, the thinking keeps its newest line in view.
-   The shimmer says "working" and always runs; the cascade and the press depth scale with
-   --vs-flourish, and the height always animates. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
@@ -40,22 +27,15 @@ type CollapsibleProps = React.ComponentProps<typeof CollapsibleRoot>
 type OpenChangeDetails = Parameters<NonNullable<CollapsibleProps["onOpenChange"]>>[1]
 
 type ReasoningProps = Omit<React.ComponentProps<typeof parts.Root>, "children"> & {
-  /** True while the model is still thinking: the trigger shimmers and the thinking shows. */
   streaming?: boolean
-  /** How long it thought, in seconds. Without it, the time between `streaming` turning on and off. */
   duration?: number
-  /** Close on its own when the thinking ends, unless the reader toggled it. Default true. */
   autoClose?: boolean
-  /** Open at first, when not streaming. */
   defaultOpen?: boolean
-  /** Controlled open state. Streaming starting and ending still asks for a change through `onOpenChange`. */
   open?: boolean
-  /** Called with the new open state, from the reader or from streaming starting and ending (no details then). */
   onOpenChange?: (open: boolean, details?: OpenChangeDetails) => void
   children?: React.ReactNode
 }
 
-/* Opens on its own while streaming, closes when it ends; a reader's toggle wins until the next stream. */
 function Reasoning({
   streaming = false,
   duration,
@@ -78,7 +58,6 @@ function Reasoning({
     } else if (autoClose && chosen === undefined) setAuto(false)
   }
 
-  /* A controlled owner hears about the automatic changes too. */
   const report = React.useRef(onOpenChange)
   report.current = onOpenChange
   const first = React.useRef(true)
@@ -113,7 +92,6 @@ function Reasoning({
   )
 }
 
-/* "Thinking…" with a light passing through it while it streams, "Thought for 12s" after. */
 function ReasoningLabel({
   thinkingLabel = "Thinking…",
   doneLabel = (seconds) => (seconds === undefined ? "Thought for a few seconds" : `Thought for ${seconds}s`),
@@ -141,7 +119,6 @@ function ReasoningLabel({
   )
 }
 
-/* The button. With no children it shows the label, then a chevron that turns down as it opens. */
 function ReasoningTrigger({
   className,
   children,
@@ -181,8 +158,6 @@ function ReasoningTrigger({
   )
 }
 
-/* The thinking: opens to its real height and its content rises in (from the collapsible primitive).
-   A string is rendered as streaming markdown; while it streams, the newest line stays in view. */
 function ReasoningContent({
   className,
   children,

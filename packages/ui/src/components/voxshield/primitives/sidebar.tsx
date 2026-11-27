@@ -1,23 +1,5 @@
 "use client"
 
-/* Animated sidebar, on UI SDK's core. UI SDK ships no sidebar, so the behaviour is defined once in
-   `@/components/core/sidebar` with `definePrimitive` and rendered here with shadcn's part names
-   (SidebarProvider, Sidebar, SidebarTrigger, SidebarHeader, SidebarContent, SidebarGroup,
-   SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton,
-   SidebarMenuBadge, SidebarFooter, SidebarInset): swap the import and keep your markup.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-   - Glide: the current page's key slides from the old item to the new one, across groups.
-     It is the content's `::before`; give it a surface with `before:` classes.
-   - Collapse: the sidebar narrows to a rail. Labels leave first, quickly; on the way back they
-     wait for the width to open and then rise in out of a blur.
-   - Press: items give under the pointer and spring back with a small pop.
-   - Flourish: the presses, the labels' slide and blur, and the badge's pop scale with --vs-flourish;
-     the glide, the width and the sheet stay.
-   - Sheet: below `mobileBreakpoint` (the provider's own width, 640px by default) the sidebar leaves
-     the layout and slides in over the page from the left, over a scrim. The trigger opens it; the
-     scrim, Escape or choosing an item closes it. The provider should be the full-height app shell.
-   Every part takes `render`, and a `className`, `style` or `children` that is a function of its state. */
-
 import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import type { PrimitiveHandle } from "@ui-sdk/react/primitive"
 import type { StateOf } from "@ui-sdk/core"
@@ -42,15 +24,12 @@ const parts = createParts(sidebar, {
 
 type ClassName<S> = string | ((state: S) => string | undefined) | undefined
 
-/* Adds this file's motion classes to a `className` that may be a function of the part's state. */
 function motion<S>(base: string, className: ClassName<S>): string | ((state: S) => string) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The instance, for `useSidebar`. It carries no state of its own: the hook reads the primitive's. */
 const SidebarHandle = React.createContext<PrimitiveHandle<typeof sidebar> | null>(null)
 
-/** Collapsed state for the sidebar, its trigger and the page beside it. */
 function useSidebar() {
   const handle = React.useContext(SidebarHandle)
   if (!handle) throw new Error("useSidebar must be used inside <SidebarProvider>.")
@@ -61,9 +40,7 @@ function useSidebar() {
     () => ({
       collapsed: state.collapsed,
       setCollapsed: (next: boolean) => void api.setCollapsed(next),
-      /** Collapses to the rail, or on a narrow screen opens and closes the sheet. */
       toggle: () => void api.toggle(),
-      /** The provider is narrower than its `mobileBreakpoint`: the sidebar is a sheet over the page. */
       isMobile: state.isMobile,
       openMobile: state.openMobile,
       setOpenMobile: (open: boolean) => void api.setOpenMobile(open),
@@ -96,8 +73,6 @@ function SidebarProvider({
   return <SidebarHandle value={handle}>{shell}</SidebarHandle>
 }
 
-/* The width eases without overshoot, so nothing beside it bounces. Closing is a little quicker.
-   As a sheet it slides rather than narrows, and the scrim behind it fades with it. */
 function Sidebar({ className, ...props }: PartProps<"aside", StateOf<typeof sidebar, "root">>) {
   const scrim = usePart(
     sidebar,
@@ -159,16 +134,11 @@ const SidebarGroup = parts.Group
 const SidebarGroupContent = parts.GroupContent
 const SidebarMenu = parts.Menu
 const SidebarMenuItem = parts.MenuItem
-/** Wrap the words of a menu button in this so they fold away on the rail. */
 const SidebarLabel = parts.Label
-/* The page beside the sidebar. */
 function SidebarInset({ className, ...props }: React.ComponentProps<typeof parts.Inset>) {
   return <parts.Inset className={motion("min-w-0 flex-1", className)} {...props} />
 }
 
-/* Glide: the key is anchored to whichever button has data-active. While that button sits inside a
-   closed group there is nothing to hold on to, so the key fades out where it was. It waits for
-   `data-ready` so it doesn't slide in from the corner on the first paint. */
 function SidebarContent({ className, ...props }: React.ComponentProps<typeof parts.Content>) {
   return (
     <parts.Content
@@ -189,7 +159,6 @@ function SidebarContent({ className, ...props }: React.ComponentProps<typeof par
   )
 }
 
-/* Group labels have nothing to show on the rail: they fold to nothing with the labels. */
 function SidebarGroupLabel({ className, ...props }: React.ComponentProps<typeof parts.GroupLabel>) {
   return (
     <parts.GroupLabel
@@ -206,8 +175,6 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/* Text inside a button collapses with the sidebar. On the way out it leaves at once; on the way
-   back in it waits until the width has mostly opened, then rises in out of a blur. */
 const label = cn(
   "[&>[data-slot=sidebar-label]]:transition-[opacity,filter,translate] [&>[data-slot=sidebar-label]]:duration-[calc(320ms*var(--vs-speed,1))] [&>[data-slot=sidebar-label]]:ease-spring",
   "[&>[data-slot=sidebar-label]]:delay-[calc(140ms*var(--vs-speed,1))]",
@@ -218,7 +185,6 @@ const label = cn(
 
 type MenuButtonState = StateOf<typeof sidebar, "menu-button">
 
-/* A page in the sidebar: a button, or a link when it has `href`. */
 function SidebarMenuButton({
   id,
   isActive,
@@ -247,7 +213,6 @@ function SidebarMenuButton({
   )
 }
 
-/* A count that pops when its number changes, and steps aside on the rail. */
 function SidebarMenuBadge({ className, children, ...props }: React.ComponentProps<typeof parts.MenuBadge>) {
   const pop = (content: React.ReactNode) => (
     <>

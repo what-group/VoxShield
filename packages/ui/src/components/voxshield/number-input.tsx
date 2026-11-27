@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/number-input"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --number-input-surface: Field surface (default: --background)
-   --number-input-ink: Value and stepper text (default: --foreground)
-   --number-input-key: Stepper surface (default: --background, --accent in dark)
-   --number-input-focus: Focused or scrubbing outline (default: --ring)
-   --number-input-radius: Field corners (default: 10px)
-   --number-input-height: Field height (default: 2.25rem)
-   --number-input-step-size: Stepper width and height (default: 1.75rem)
-*/
-
-/* Styled number input: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -29,7 +17,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -42,7 +29,6 @@ function NumberInput({ speed, className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* The group is the field: two keys with the value between them. */
 function NumberInputGroup({
   className,
   ...props
@@ -87,7 +73,6 @@ function NumberInputControl({
   )
 }
 
-/* A small key. It goes flat at its bound or when the field is off. */
 const stepKey = cn(
   "grid size-[var(--number-input-step-size,1.75rem)] shrink-0 cursor-pointer place-items-center rounded-[7px] bg-[var(--number-input-key,var(--background))] text-[color:var(--number-input-ink,var(--foreground))] outline-none select-none",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_2px_4px_-2px_rgb(0_0_0/0.1)]",
@@ -140,7 +125,6 @@ function NumberInputIncrement({
   )
 }
 
-/* Drag it sideways to change the value. Usually wraps the label. */
 function NumberInputScrubArea({
   className,
   ...props
@@ -159,7 +143,6 @@ function NumberInputScrubArea({
   )
 }
 
-/* Drawn while the pointer is locked during a drag; the part places it with a translation. */
 function NumberInputScrubAreaCursor({
   className,
   children,

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/navigation-menu"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --navigation-menu-surface: Viewport surface (default: --popover)
-   --navigation-menu-ink: Panel link text (default: --foreground; --popover-foreground for viewport)
-   --navigation-menu-muted: Trigger and icon text (default: --muted-foreground)
-   --navigation-menu-highlight: Indicator and highlighted links (default: --accent)
-   --navigation-menu-radius: Viewport corners (default: 14px)
-   --navigation-menu-item-radius: Trigger and indicator corners (default: 9px)
-   --navigation-menu-height: Top-level item height (default: 2rem)
-   --navigation-menu-gap: Top-level item gap (default: 0.125rem)
-*/
-
-/* Styled navigation menu: the animated primitive plus the VoxShield look. */
-
 import {
   createNavigationMenuController,
   NavigationMenu as NavigationMenuRoot,
@@ -33,16 +20,13 @@ import * as React from "react"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The label look shared by triggers and top-level links. */
 const topLevel =
   "relative inline-flex h-[var(--navigation-menu-height,2rem)] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[var(--navigation-menu-item-radius,9px)] px-3 text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--navigation-menu-muted,var(--muted-foreground))] outline-none select-none hover:text-[color:var(--navigation-menu-ink,var(--foreground))] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
-/* The root is the positioned ancestor the indicator measures from. */
 function NavigationMenu<T extends string = string>({
   speed,
   className,
@@ -77,7 +61,6 @@ function NavigationMenuItem({
   return <NavigationMenuItemPart className={withClass("relative", className)} {...props} />
 }
 
-/* A flat label with a chevron that turns while its panel is open. */
 function NavigationMenuTrigger({
   className,
   children,
@@ -116,8 +99,6 @@ function NavigationMenuTrigger({
   )
 }
 
-/* A panel. Inside the viewport it sits at the corner with its own width, so the viewport
-   takes its size. The primitive slides it in from the side it was reached from. */
 function NavigationMenuContent({
   className,
   style,
@@ -139,7 +120,6 @@ function NavigationMenuContent({
   )
 }
 
-/* The sheet that holds the open panel. The primitive unfolds it and springs it between panels. */
 function NavigationMenuViewport({
   className,
   sideOffset = 8,
@@ -164,7 +144,6 @@ function NavigationMenuViewport({
   )
 }
 
-/* A soft pill under the open trigger (or the current page's link). The primitive stretches it. */
 function NavigationMenuIndicator({
   className,
   ...props
@@ -177,8 +156,6 @@ function NavigationMenuIndicator({
   )
 }
 
-/* A link. At the top level it reads like a trigger; inside a panel it is a roomy row with
-   an optional icon tile, a title and a hint. */
 function NavigationMenuLink({
   className,
   ...props
@@ -191,7 +168,6 @@ function NavigationMenuLink({
           "transition-[background-color] duration-[calc(150ms*var(--vs-speed,1))] hover:bg-[var(--navigation-menu-highlight,var(--accent))] hover:duration-0 data-current:bg-[color-mix(in_oklab,var(--navigation-menu-highlight,var(--accent))_60%,transparent)]",
           "focus-visible:bg-[var(--navigation-menu-highlight,var(--accent))] focus-visible:ring-2 focus-visible:ring-ring",
           "motion-reduce:transition-none!",
-          /* Directly in the bar, it is a label like the triggers. */
           "[[data-slot=navigation-menu-list]>li>&]:items-center [[data-slot=navigation-menu-list]>li>&]:h-[var(--navigation-menu-height,2rem)] [[data-slot=navigation-menu-list]>li>&]:gap-1 [[data-slot=navigation-menu-list]>li>&]:rounded-[var(--navigation-menu-item-radius,9px)] [[data-slot=navigation-menu-list]>li>&]:px-3 [[data-slot=navigation-menu-list]>li>&]:py-0 [[data-slot=navigation-menu-list]>li>&]:leading-none [[data-slot=navigation-menu-list]>li>&]:font-medium",
           "[[data-slot=navigation-menu-list]>li>&]:text-[color:var(--navigation-menu-muted,var(--muted-foreground))] [[data-slot=navigation-menu-list]>li>&]:hover:bg-transparent [[data-slot=navigation-menu-list]>li>&]:hover:text-[color:var(--navigation-menu-ink,var(--foreground))] [[data-slot=navigation-menu-list]>li>&]:data-current:bg-transparent [[data-slot=navigation-menu-list]>li>&]:data-current:text-[color:var(--navigation-menu-ink,var(--foreground))]",
           "[[data-slot=navigation-menu-list]>li>&]:focus-visible:bg-transparent [[data-slot=navigation-menu-list]>li>&]:focus-visible:ring-offset-2 [[data-slot=navigation-menu-list]>li>&]:focus-visible:ring-offset-background",
@@ -203,7 +179,6 @@ function NavigationMenuLink({
   )
 }
 
-/* The icon tile of a panel link. */
 function NavigationMenuLinkIcon({
   className,
   ...props

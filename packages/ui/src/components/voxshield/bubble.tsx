@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/bubble"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --bubble-face: Incoming surface; default: bg-muted.
-   --bubble-ink: Incoming text; default: text-foreground.
-   --bubble-radius: Bubble corners; default: rounded-[18px].
-   --bubble-font: Message size; default: text-[14px].
-   --bubble-inset-x: Side padding; default: px-3.5.
-   --bubble-inset-y: Vertical padding; default: py-2.
-   --bubble-max-width: Bubble width; default: max-w-[80%].
-*/
-
-/* Styled chat bubbles: the animated primitive plus the VoxShield look. A soft 18px bubble whose
-   corner toward the sender is tucked to 4px; your own are the primary colour, the other person's a
-   quiet well. Reactions sit on the bubble's edge as a small key. */
-
 import * as React from "react"
 
 import {
@@ -27,12 +13,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Each variant fills the content part; a bubble that is a button or a link darkens a touch on hover. */
 const variants = [
   "data-[variant=default]:*:data-[slot=bubble-content]:bg-primary data-[variant=default]:*:data-[slot=bubble-content]:text-primary-foreground",
   "data-[variant=default]:*:data-[slot=bubble-content]:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.12)]",
@@ -60,7 +44,6 @@ function BubbleGroup({ speed, className, ...props }: React.ComponentProps<typeof
         className={withClass(
           cn(
             "flex min-w-0 flex-col gap-1",
-            /* Bubbles from one sender share a run: the corners between them tuck in too. */
             "*:data-[align=start]:not-first:*:data-[slot=bubble-content]:rounded-ss-[4px] *:data-[align=start]:not-last:*:data-[slot=bubble-content]:rounded-es-[4px]",
             "*:data-[align=end]:not-first:*:data-[slot=bubble-content]:rounded-se-[4px] *:data-[align=end]:not-last:*:data-[slot=bubble-content]:rounded-ee-[4px]",
           ),
@@ -108,8 +91,6 @@ function BubbleContent({ className, ...props }: React.ComponentProps<typeof Bubb
   )
 }
 
-/* A small key on the bubble's edge, ringed in the page colour so it cuts out of the bubble. On a
-   surface that is not `background`, set `--bubble-cutout` to its colour. */
 function BubbleReactions({ className, ...props }: React.ComponentProps<typeof BubbleReactionsPrimitive>) {
   return (
     <BubbleReactionsPrimitive

@@ -1,27 +1,16 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/accordion`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { AccordionPanel as AccordionPanelPart } from "@ui-sdk/react/accordion"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/accordion"
 
-/* Height: the panel grows to its measured height over 380ms. Cascade: each direct child
-   rises 8px out of a 4px blur, 32ms after the one before, so the content arrives as the space
-   opens (the children jump to their start while the panel has data-starting-style, otherwise
-   their own delay would hold them visible through that first frame). On close everything
-   leaves together, quickly. The cascade (its timing, rise and blur) scales with --vs-flourish; the
-   height is feedback and always runs. Only opacity, translate and filter
-   transition on the children, so the stagger never slows their own hover states. */
 function AccordionPanel({ className, ...props }: React.ComponentProps<typeof AccordionPanelPart>) {
   return (
     <AccordionPanelPart

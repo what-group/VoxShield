@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/carousel"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --carousel-gap: Slide and component spacing (default: 0.75rem).
-   --carousel-radius: Viewport corners (default: 14px).
-   --carousel-key-size: Arrow key size (default: 2rem).
-   --carousel-face: Arrow keys and indicator well (default: --background (dark --accent) / --muted).
-   --carousel-ink: Arrow icons, dots and progress (default: --foreground, opacity 20% / 45% / 10% / 70% by state).
- */
-
-/* Styled carousel: the animated primitive plus the VoxShield look. */
-
 import {
   Carousel as CarouselRoot,
   CarouselContent as CarouselContentPart,
@@ -28,7 +18,6 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -41,7 +30,6 @@ function Carousel({ speed, className, ...props }: React.ComponentProps<typeof Ca
   )
 }
 
-/* The scrolling window. UI SDK writes its overflow and snapping inline; the scrollbar is hidden. */
 function CarouselViewport({
   className,
   ...props
@@ -73,12 +61,10 @@ function CarouselContent({
   )
 }
 
-/* One slide to a view. The leaving slide sinks back and dims (from the primitive). */
 function CarouselItem({ className, ...props }: React.ComponentProps<typeof CarouselItemPart>) {
   return <CarouselItemPart className={withClass("min-w-0 shrink-0 grow-0 basis-full", className)} {...props} />
 }
 
-/* Round keys. At the ends they stay focusable but quiet down. */
 const roundKey = [
   "inline-grid size-[var(--carousel-key-size,2rem)] shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--carousel-face,var(--background))] text-[color:var(--carousel-ink,var(--foreground))] outline-none select-none [&_svg]:size-4",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
@@ -139,7 +125,6 @@ function CarouselPlayToggle({
   return <CarouselPlayTogglePart className={withClass(cn(roundKey), className)} {...props} />
 }
 
-/* The dots sit in a small pill well. */
 function CarouselIndicatorGroup({
   className,
   ...props
@@ -159,7 +144,6 @@ function CarouselIndicatorGroup({
   )
 }
 
-/* The current dot is a short bar; it widens on a spring (from the primitive). */
 function CarouselIndicator({
   className,
   ...props
@@ -170,7 +154,6 @@ function CarouselIndicator({
         cn(
           "relative h-1.5 w-1.5 cursor-pointer rounded-full bg-[color-mix(in_oklab,var(--carousel-ink,var(--foreground))_20%,transparent)] outline-none",
           "hover:bg-[color-mix(in_oklab,var(--carousel-ink,var(--foreground))_45%,transparent)] data-selected:w-5 data-selected:bg-[var(--carousel-ink,var(--foreground))]",
-          /* A larger hit area than the dot itself. */
           "after:absolute after:-inset-x-0.5 after:-inset-y-2",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted",
         ),
@@ -181,7 +164,6 @@ function CarouselIndicator({
   )
 }
 
-/* A hairline that follows --carousel-progress on every frame of the scroll. */
 function CarouselProgress({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -208,5 +190,4 @@ export {
   CarouselViewport,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createCarouselController } from "@workspace/ui/components/voxshield/primitives/carousel"

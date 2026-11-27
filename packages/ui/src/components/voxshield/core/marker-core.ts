@@ -5,11 +5,8 @@ import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-
 type MarkerVariant = "default" | "separator" | "border"
 
 type MarkerOptions = {
-  /** `"separator"` draws a rule on each side of the content, `"border"` a rule under it. */
   variant?: MarkerVariant
-  /** Reads the marker out when its text changes, as a status. */
   live?: boolean
-  /** The work the marker names is still going on. */
   pending?: boolean
 }
 
@@ -43,7 +40,6 @@ const marker = definePrimitive({
       }),
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
     }),
-    /* The icon repeats what the words say, so it is hidden from screen readers. */
     icon: slot<{}, { pending: boolean }>({
       state: (state) => ({ pending: state.pending }),
       attrs: (state) => ({ "aria-hidden": "true", "data-pending": state.pending ? "" : undefined }),
@@ -53,7 +49,6 @@ const marker = definePrimitive({
       attrs: (state) => ({ "data-pending": state.pending ? "" : undefined }),
     }),
   }),
-  /* Agents read whether the work is pending; a marker has no actions. */
   agent: { actions: [] },
 })
 

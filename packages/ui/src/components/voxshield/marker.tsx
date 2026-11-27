@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/marker"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --marker-ink: Marker text; default: text-muted-foreground.
-   --marker-link: Marker links; default: text-foreground.
-   --marker-line: Rule colour; default: bg-border.
-   --marker-font: Marker size; default: text-[12px].
-   --marker-gap: Content gap; default: gap-2.
-   --marker-icon-size: Marker icon; default: size-3.5.
-   --marker-line-width: Rule thickness; default: h-px.
-   --marker-height: Minimum height; default: min-h-4.
-*/
-
-/* Styled marker: the animated primitive plus the VoxShield look. A quiet line of hint-sized
-   text in a stream: plain, between two hairlines (`separator`), or over one (`border`). */
-
 import * as React from "react"
 
 import {
@@ -26,7 +12,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }

@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/file-input"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --file-input-gap: Dropzone and file list spacing (default: 0.75rem).
-   --file-input-radius: Dropzone corners (default: 14px).
-   --file-input-face: Dropzone, key and row surfaces (default: transparent / --background / dark --accent (rows 40%)).
-   --file-input-ink: Key and file-row text (default: --foreground).
-   --file-input-accent: Accepted-drag border, tint and icon (default: --ring, tint 7%, outer ring 15%).
-   --file-input-padding: Dropzone vertical padding (default: 1.75rem).
-   --file-input-icon-size: Upload icon tile size (default: 2.25rem).
- */
-
-/* Styled file input: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -30,7 +18,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -43,8 +30,6 @@ function FileInput({ speed, className, ...props }: React.ComponentProps<typeof F
   )
 }
 
-/* A dashed hairline at rest. While files are over it the line turns solid and the zone
-   tints: ring colour when they would be taken, destructive when they would not. */
 function FileInputDropzone({
   className,
   ...props
@@ -70,8 +55,6 @@ function FileInputDropzone({
   )
 }
 
-/* The mark at the top of a drop zone: a small key holding the upload arrow. While files are
-   over the zone it rises 8px with a pop, on top of the zone's own lift. Purely visual. */
 function FileInputDropzoneIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -103,7 +86,6 @@ function FileInputDropzoneIcon({ className, ...props }: React.ComponentProps<"sp
   )
 }
 
-/* A key that opens the system picker. */
 function FileInputTrigger({
   className,
   ...props
@@ -129,7 +111,6 @@ function FileInputTrigger({
   )
 }
 
-/* One Tab stop; arrow keys move between rows. */
 function FileInputList({
   className,
   ...props
@@ -148,7 +129,6 @@ function FileInputList({
   )
 }
 
-/* A row; the primitive cascades the rows in. */
 function FileInputItem({
   className,
   ...props

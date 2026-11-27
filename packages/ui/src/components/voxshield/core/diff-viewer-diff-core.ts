@@ -3,27 +3,22 @@ type DiffLine = {
   text: string
   old?: number
   new?: number
-  /** Character ranges, `[start, end)`, that changed inside this line (set on paired lines only). */
   words?: [number, number][]
 }
 
-/** A group of changes with its context. */
 type DiffHunk = {
   index: number
   oldStart: number
   oldLines: number
   newStart: number
   newLines: number
-  /** The `@@ -a,b +c,d @@` range. */
   range: string
-  /** The enclosing function or block, when known. */
   section: string
   lines: DiffLine[]
   additions: number
   deletions: number
 }
 
-/** A run of unchanged lines between hunks. Without `lines` (a patch), it can't be expanded. */
 type DiffGap = {
   key: string
   count: number
@@ -33,21 +28,16 @@ type DiffGap = {
 type DiffBlock = { type: "gap"; gap: DiffGap } | { type: "hunk"; hunk: DiffHunk; gap?: DiffGap }
 
 type DiffModel = {
-  /** Gaps and hunks in file order. A hunk carries the gap right above it. */
   blocks: DiffBlock[]
   hunks: DiffHunk[]
   gaps: DiffGap[]
   additions: number
   deletions: number
-  /** File name read from a patch's `+++` line. */
   filename?: string
 }
 
 type Op = { kind: DiffLine["kind"]; a: number; b: number }
 
-/* ---------- Myers, linear space ---------- */
-
-/** The edit script between two integer sequences: equal, delete, insert, in order. */
 function myers(a: Int32Array, b: Int32Array): Op[] {
   const out: Op[] = []
   const max = a.length + b.length + 1
@@ -59,7 +49,6 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
   }
 
   const run = (aLo: number, aHi: number, bLo: number, bHi: number) => {
-    /* Common prefix and suffix. */
     let pre = 0
     while (aLo + pre < aHi && bLo + pre < bHi && a[aLo + pre] === b[bLo + pre]) pre++
     equal(aLo, aLo + pre, bLo)
@@ -75,7 +64,6 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
     else {
       const snake = middle(aLo, tailA, bLo, tailB)
       if (!snake || (snake[0] === aLo && snake[1] === bLo && snake[2] === tailA && snake[3] === tailB)) {
-        /* Never expected; keeps the recursion finite whatever happens. */
         for (let i = aLo; i < tailA; i++) out.push({ kind: "removed", a: i, b: bLo })
         for (let j = bLo; j < tailB; j++) out.push({ kind: "added", a: tailA, b: j })
       } else {
@@ -88,8 +76,6 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
     equal(tailA, aHi, tailB)
   }
 
-  /* Finds the middle snake of a[aLo,aHi) against b[bLo,bHi): returns [x, y, u, v] in absolute indices,
-     the snake running from (x, y) to (u, v). */
   const middle = (aLo: number, aHi: number, bLo: number, bHi: number): [number, number, number, number] | undefined => {
     const n = aHi - aLo
     const m = bHi - bLo
@@ -132,7 +118,6 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
   return out
 }
 
-/** Hashes two lists of strings to shared integer ids. */
 function hash(a: string[], b: string[]): [Int32Array, Int32Array] {
   const ids = new Map<string, number>()
   const id = (s: string) => {
@@ -150,7 +135,6 @@ const splitLines = (text: string) => {
   return lines
 }
 
-/** A line-level diff of two texts, as diff lines in order (removals before additions in each change). */
 function diffLines(before: string, after: string): DiffLine[] {
   const a = splitLines(before)
   const b = splitLines(after)
@@ -175,11 +159,8 @@ function diffLines(before: string, after: string): DiffLine[] {
   return out
 }
 
-/* ---------- Words ---------- */
-
 const wordPattern = /[A-Za-z0-9_$]+|\s+|[^A-Za-z0-9_$\s]/g
 
-/** Ranges that changed between two lines, or undefined when they share too little to be worth marking. */
 function diffWords(before: string, after: string): { old: [number, number][]; new: [number, number][] } | undefined {
   if (before === after) return { old: [], new: [] }
   const ta = before.match(wordPattern) ?? []
@@ -207,10 +188,8 @@ function diffWords(before: string, after: string): { old: [number, number][]; ne
     else if (op.kind === "removed") push(old, sa[op.a], sa[op.a + 1])
     else push(nu, sb[op.b], sb[op.b + 1])
   }
-  /* Lines that share less than 40% of their visible text are rewrites: the whole line says it. */
   const visible = Math.min(before.trim().length, after.trim().length) || 1
   if (same / visible < 0.4) return undefined
-  /* Whitespace-only ranges at either end of a run read as noise; trim them. */
   const trim = (text: string, list: [number, number][]) =>
     list
       .map(([s, e]): [number, number] => {
@@ -222,7 +201,6 @@ function diffWords(before: string, after: string): { old: [number, number][]; ne
   return { old: trim(before, old), new: trim(after, nu) }
 }
 
-/** Pairs the removed and added lines of each change, in order, and marks the words that changed. */
 function markWords(lines: DiffLine[]) {
   let i = 0
   while (i < lines.length) {
@@ -244,15 +222,11 @@ function markWords(lines: DiffLine[]) {
   }
 }
 
-/* ---------- Patch ---------- */
-
 type ParsedHunk = { oldStart: number; oldLines: number; newStart: number; newLines: number; section: string; lines: DiffLine[] }
 
-/* Whether a hunk has all the lines its header promised. */
 const done = (h: ParsedHunk, o: number, n: number) =>
   o >= h.oldStart + h.oldLines + (h.oldLines ? 0 : 1) && n >= h.newStart + h.newLines + (h.newLines ? 0 : 1)
 
-/** Reads a unified diff. Only the first file in it is used. */
 function parsePatch(patch: string): { filename?: string; hunks: ParsedHunk[] } {
   const hunks: ParsedHunk[] = []
   let filename: string | undefined
@@ -287,7 +261,6 @@ function parsePatch(patch: string): { filename?: string; hunks: ParsedHunk[] } {
         section: head[5].trim(),
         lines: [],
       }
-      /* An empty side starts at 0; its first real line is the next one. */
       o = current.oldLines === 0 ? current.oldStart + 1 : current.oldStart
       n = current.newLines === 0 ? current.newStart + 1 : current.newStart
       hunks.push(current)
@@ -303,7 +276,6 @@ function parsePatch(patch: string): { filename?: string; hunks: ParsedHunk[] } {
       current.lines.push({ kind: "context", text, old: o++, new: n++ })
     }
   }
-  /* Removals before additions inside each change, as in a computed diff. */
   for (const hunk of hunks) {
     const sorted: DiffLine[] = []
     let removed: DiffLine[] = []
@@ -318,12 +290,9 @@ function parsePatch(patch: string): { filename?: string; hunks: ParsedHunk[] } {
   return { filename, hunks }
 }
 
-/* ---------- Model ---------- */
-
 const rangeOf = (h: { oldStart: number; oldLines: number; newStart: number; newLines: number }) =>
   `@@ -${h.oldStart},${h.oldLines} +${h.newStart},${h.newLines} @@`
 
-/* Like git's default function name: the nearest line above that starts at column 0 with a word. */
 function sectionBefore(lines: DiffLine[], index: number) {
   for (let i = index - 1, seen = 0; i >= 0 && seen < 400; i--, seen++) {
     const text = lines[i].text
@@ -336,9 +305,7 @@ type BuildOptions = {
   before?: string
   after?: string
   patch?: string
-  /** Unchanged lines kept around each change. Defaults to 3. */
   context?: number
-  /** Marks the words that changed inside paired lines. Defaults to true. */
   words?: boolean
 }
 
@@ -355,14 +322,12 @@ function hunkOf(index: number, lines: DiffLine[], section: string): DiffHunk {
     if (line.kind === "added") additions++
     if (line.kind === "removed") deletions++
   }
-  /* An empty side points at the line before it, as git writes it. */
   if (!oldLines) oldStart = Math.max(0, (lines.find((l) => l.new !== undefined)?.new ?? 1) - 1)
   if (!newLines) newStart = Math.max(0, (lines.find((l) => l.old !== undefined)?.old ?? 1) - 1)
   const h = { index, oldStart, oldLines, newStart, newLines }
   return { ...h, range: rangeOf(h), section, lines, additions, deletions }
 }
 
-/** Builds the hunks and gaps of a diff, from `before` and `after` or from a `patch`. */
 function buildDiff(options: BuildOptions): DiffModel {
   const context = Math.max(0, Math.floor(options.context ?? 3))
   const words = options.words ?? true
@@ -391,10 +356,8 @@ function buildDiff(options: BuildOptions): DiffModel {
   } else {
     const lines = diffLines(options.before ?? "", options.after ?? "")
     if (words) markWords(lines)
-    /* Every changed line, then runs of them that sit within 2 × context (plus a little) of each other. */
     const changed: number[] = []
     lines.forEach((line, i) => line.kind !== "context" && changed.push(i))
-    /* A fold shorter than this isn't worth a click: show those lines instead. */
     const minFold = 4
     const groups: [number, number][] = []
     for (const i of changed) {
@@ -411,7 +374,6 @@ function buildDiff(options: BuildOptions): DiffModel {
     }
     groups.forEach(([first, last], index) => {
       let start = Math.max(cursor, first - context)
-      /* A leading run too short to fold joins the hunk. */
       if (start - cursor < minFold) start = cursor
       const end = Math.min(lines.length, last + context + 1)
       const gap = gapOf(cursor, start, `g${index}`)
@@ -420,7 +382,6 @@ function buildDiff(options: BuildOptions): DiffModel {
       blocks.push({ type: "hunk", hunk, gap })
       cursor = end
     })
-    /* The rest of the file; a short tail joins the last hunk. */
     const rest = lines.length - cursor
     if (rest > 0) {
       const lastBlock = blocks[blocks.length - 1]
@@ -440,10 +401,8 @@ function buildDiff(options: BuildOptions): DiffModel {
   return { blocks, hunks, gaps, additions, deletions, filename }
 }
 
-/** One row of the split view: the old line on the left, the new on the right. */
 type SplitRow = { left?: DiffLine; right?: DiffLine }
 
-/** Pairs lines for the split view: context on both sides, each removal beside the addition it became. */
 function splitRows(lines: DiffLine[]): SplitRow[] {
   const rows: SplitRow[] = []
   let i = 0

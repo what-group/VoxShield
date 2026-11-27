@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/slider`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   SliderIndicator as SliderIndicatorPart,
   SliderThumb as SliderThumbPart,
@@ -14,15 +11,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/slider"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* When the value jumps (a key, a value set from code) the fill and thumbs travel there on a
-   spring. UI SDK marks a press on the track as the start of a drag, so while dragging they
-   follow on a short spring instead: a press on the track still springs there, and a drag
-   stays close to the pointer. */
 const follow =
   "[transition:left_calc(420ms*var(--vs-speed,1))_var(--ease-spring),right_calc(420ms*var(--vs-speed,1))_var(--ease-spring),width_calc(420ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(420ms*var(--vs-speed,1))_var(--ease-spring),height_calc(420ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(260ms*var(--vs-speed,1))_var(--ease-pop)]"
 const dragging =
@@ -42,7 +34,6 @@ function SliderIndicator({ className, ...props }: React.ComponentProps<typeof Sl
   )
 }
 
-/* The thumb grows with a pop while it is held. The growth scales with --vs-flourish. */
 function SliderThumb({ className, ...props }: React.ComponentProps<typeof SliderThumbPart>) {
   return (
     <SliderThumbPart
@@ -55,9 +46,6 @@ function SliderThumb({ className, ...props }: React.ComponentProps<typeof Slider
   )
 }
 
-/* Roll: every digit is a column of 0 to 9 that slides to its value on a spring. Other
-   characters (currency, separators, units) sit still. Screen readers get the plain text.
-   The roll scales with --vs-flourish: at 0 the digits change in place. */
 function Roll({ text }: { text: string }) {
   const chars = text.split("")
   return (

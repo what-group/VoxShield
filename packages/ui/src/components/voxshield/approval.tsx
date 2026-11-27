@@ -2,22 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/approval"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --approval-face: Card surface; default: bg-card.
-   --approval-accent: Risk accent (icon tile, risk label); default: muted-foreground (low), foreground (medium), destructive (high).
-   --approval-success: Approved answer; default: payoff green oklch(0.62 0.16 150).
-   --approval-radius: Card corners; default: rounded-[14px].
-   --approval-font: Description size; default: text-[13px].
-   --approval-title-font: Title size; default: text-[14px].
-   --approval-inset: Card padding; default: 14px.
-*/
-
-/* Styled approval: the animated primitive plus the VoxShield look. A card on the card surface: a
-   shield tile tinted by the risk, the title, what the agent would press, and a footer band with
-   "Always allow", Deny and Approve (VoxShield's checkbox and buttons, hidden from agents). High
-   risk turns the accent destructive, styles Approve as destructive and gives Deny the default
-   focus. Once answered the card closes to its header and the answer sits where the risk was. */
-
 import * as React from "react"
 
 import { Badge } from "@workspace/ui/components/voxshield/badge"
@@ -44,7 +28,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -53,24 +36,15 @@ const riskWords: Record<ApprovalRiskLevel, string> = { low: "Low risk", medium: 
 
 type ApprovalProps = Omit<React.ComponentProps<typeof ApprovalRoot>, "title" | "children"> &
   SpeedProps & {
-    /** What the agent wants to do, like "Issue a refund". */
     title?: React.ReactNode
-    /** A sentence on what it changes, like "£84.00 back to Priya Shah's Visa ending 4242". */
     description?: React.ReactNode
-    /** The control it would use, like "Press “Refund order #1048”". */
     target?: React.ReactNode
-    /** Show "Always allow this action". */
     allowAlways?: boolean
-    /** Focus the default button when the card arrives: Approve, or Deny at high risk. */
     autoFocus?: boolean
-    /** A request from `createApprovals()`: binds title, description, target, risk, status and the answer. */
     request?: ApprovalRequest
-    /** Details shown above the buttons: a diff, the arguments, a summary. */
     children?: React.ReactNode
   }
 
-/* With no `children` it shows title, description and target; `children` adds details (a diff, the
-   arguments) above the buttons. */
 function Approval({
   speed,
   className,
@@ -150,7 +124,6 @@ function Approval({
   )
 }
 
-/* A shield in a tile tinted by the risk. */
 function ApprovalIcon({ className, children, ...props }: React.ComponentProps<typeof ApprovalIconPrimitive>) {
   return (
     <ApprovalIconPrimitive
@@ -196,7 +169,6 @@ function ApprovalDescription({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* What the agent would press: a quiet chip with a pointer, so it reads as a control, not prose. */
 function ApprovalTarget({ className, children, ...props }: Omit<React.ComponentProps<typeof ApprovalTargetPrimitive>, "children"> & { children?: React.ReactNode }) {
   return (
     <ApprovalTargetPrimitive
@@ -218,7 +190,6 @@ function ApprovalDetails({ className, ...props }: React.ComponentProps<typeof Ap
   return <ApprovalDetailsPrimitive className={withClass("min-w-0 text-[12.5px] text-muted-foreground", className)} {...props} />
 }
 
-/* The risk as a small badge; destructive at high risk. */
 function ApprovalRisk({ className, children, ...props }: React.ComponentProps<typeof ApprovalRiskPrimitive>) {
   return (
     <ApprovalRiskPrimitive className={withClass("inline-flex", className)} {...props}>
@@ -231,7 +202,6 @@ function ApprovalRisk({ className, children, ...props }: React.ComponentProps<ty
   )
 }
 
-/* "Approved · 2s ago" in the payoff green, or "Denied" in muted ink. */
 function ApprovalSummary({ className, ...props }: React.ComponentProps<typeof ApprovalSummaryPrimitive>) {
   return (
     <ApprovalSummaryPrimitive
@@ -248,11 +218,8 @@ function ApprovalSummary({ className, ...props }: React.ComponentProps<typeof Ap
   )
 }
 
-/* The body: details and buttons. Closes once the card is answered. */
 const ApprovalBody = ApprovalBodyPrimitive
 
-/* The footer band: "Always allow" on the left, Deny and Approve on the right. With `askReason` on
-   the card, Deny first opens a field for the reason. Hidden from agents (from the core). */
 function ApprovalActions({
   className,
   allowAlways = false,
@@ -308,10 +275,8 @@ function ActionsContent({
 }) {
   const high = state.risk === "high"
   const asking = state.stage === "reason"
-  /* The default button takes focus when the card arrives (if asked), and the reason field when it opens. */
   React.useEffect(() => {
     if (autoFocus && state.status === "pending") (high ? refs.denyRef : refs.approveRef).current?.focus({ preventScroll: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   React.useEffect(() => {
     if (asking) refs.reasonRef.current?.focus({ preventScroll: true })

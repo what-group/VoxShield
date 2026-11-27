@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/waterfall`: same parts, same props. Swap the import and keep your
-   code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   WaterfallAxis as WaterfallAxisPart,
   WaterfallBar as WaterfallBarPart,
@@ -17,24 +14,16 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/waterfall"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Keyframes rather than transitions: a row has no earlier state when it mounts, or when a collapsed
-   span opens and its hidden rows show again. Both replay the animation. */
 const keyframes = [
   "@keyframes vs-waterfall-row{from{opacity:0;translate:0 6px;filter:blur(3px)}}",
   "@keyframes vs-waterfall-bar{from{scale:0 1}}",
   "@keyframes vs-waterfall-mark{from{opacity:0;clip-path:inset(0 0 100% 0)}}",
 ].join("")
 
-/* Cascade: each row rises in a little after the one before it among its siblings, so opening a
-   span cascades its children from the first one. The place comes from the row's own
-   `aria-posinset`; where a browser can't read it, every row simply arrives at once. The cascade,
-   the bar's grow-in and the mark's draw-down scale with --vs-flourish; the glides on a range
-   change stay. */
 function WaterfallRow({ className, ...props }: React.ComponentProps<typeof WaterfallRowPart>) {
   return (
     <>
@@ -57,10 +46,6 @@ function WaterfallRow({ className, ...props }: React.ComponentProps<typeof Water
   )
 }
 
-/* The bar grows left to right from where its span starts, on a spring, just after its row arrives.
-   When the range changes (a zoom, or new timings) it glides to its new place and length. It is
-   drawn by `::before`, placed by `--waterfall-start` and `--waterfall-size`, with a neutral
-   default surface you can restyle with `before:` classes. */
 function WaterfallBar({ className, ...props }: React.ComponentProps<typeof WaterfallBarPart>) {
   return (
     <WaterfallBarPart
@@ -82,7 +67,6 @@ function WaterfallBar({ className, ...props }: React.ComponentProps<typeof Water
   )
 }
 
-/* The chevron turns on a spring as its span opens. */
 function WaterfallIndicator({ className, ...props }: React.ComponentProps<typeof WaterfallIndicatorPart>) {
   return (
     <WaterfallIndicatorPart
@@ -98,8 +82,6 @@ function WaterfallIndicator({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* The mark glides to its new moment when the time changes or the range moves, draws down when it
-   first appears, and fades while its moment is outside the range. */
 function WaterfallMark({ className, ...props }: React.ComponentProps<typeof WaterfallMarkPart>) {
   return (
     <WaterfallMarkPart
@@ -117,7 +99,6 @@ function WaterfallMark({ className, ...props }: React.ComponentProps<typeof Wate
   )
 }
 
-/* Ticks sit at their time on the axis and glide when the range moves. */
 function WaterfallTick({ className, ...props }: React.ComponentProps<typeof WaterfallTickPart>) {
   return (
     <WaterfallTickPart
@@ -133,7 +114,6 @@ function WaterfallTick({ className, ...props }: React.ComponentProps<typeof Wate
   )
 }
 
-/* Same as UI SDK's axis, but its default ticks are the gliding ones above. */
 function WaterfallAxis({ children, ...props }: React.ComponentProps<typeof WaterfallAxisPart>) {
   return (
     <WaterfallAxisPart {...props}>

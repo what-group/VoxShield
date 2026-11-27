@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/input-group"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --input-group-face: Field surface; default: bg-background.
-   --input-group-ink: Field text; default: text-foreground.
-   --input-group-muted: Addon text; default: text-muted-foreground.
-   --input-group-radius: Field corners; default: rounded-[10px].
-   --input-group-font: Input size; default: text-[13px].
-   --input-group-height: Input height; default: h-9.
-   --input-group-inset-x: Side padding; default: px-3.
-*/
-
-/* Styled input group: the animated primitive plus the VoxShield look. The group is the field: the
-   hairline, the ring and the background belong to it, and the VoxShield Input or Textarea inside gives
-   up its own. Addons sit on either side of an input, or above and below a textarea. */
-
 import * as React from "react"
 
 import {
@@ -30,7 +16,6 @@ import { Textarea } from "@workspace/ui/components/voxshield/textarea"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -50,7 +35,6 @@ function InputGroup({ speed, className, ...props }: React.ComponentProps<typeof 
             "data-focus-visible:[--field-line:var(--ring)] dark:data-focus-visible:[--field-line:var(--ring)]",
             "data-invalid:outline-destructive data-invalid:data-focus-visible:outline-destructive/30 data-invalid:[--field-line:var(--destructive)] dark:data-invalid:[--field-line:var(--destructive)]",
             "data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:[--field-line:rgb(0_0_0/0.06)] dark:data-disabled:[--field-line:rgb(255_255_255/0.06)]",
-            /* The control gives up its own field look to the group. */
             "*:data-[slot=input]:h-[var(--input-group-height,2.25rem)] *:data-[slot=input]:flex-1 *:data-[slot=input]:self-stretch *:data-[slot=input]:rounded-none! *:data-[slot=input]:bg-transparent! *:data-[slot=input]:[box-shadow:none]! *:data-[slot=input]:outline-0!",
             "*:data-[slot=textarea]:w-full *:data-[slot=textarea]:min-h-[64px] *:data-[slot=textarea]:rounded-none! *:data-[slot=textarea]:bg-transparent! *:data-[slot=textarea]:py-2.5 *:data-[slot=textarea]:[box-shadow:none]! *:data-[slot=textarea]:outline-0!",
             "has-[>[data-align=inline-start]]:*:data-[slot=input]:ps-1.5 has-[>[data-align=inline-end]]:*:data-[slot=input]:pe-1.5",
@@ -108,12 +92,10 @@ function InputGroupCount({ className, ...props }: React.ComponentProps<typeof In
   )
 }
 
-/* VoxShield's Input, for a group. */
 function InputGroupInput({ className, ...props }: React.ComponentProps<typeof Input>) {
   return <Input className={withClass("min-w-0 text-[length:var(--input-group-font,var(--input-font,13px))] text-[color:var(--input-group-ink,var(--input-ink,var(--foreground)))]", className)} {...props} />
 }
 
-/* VoxShield's Textarea, for a group. It still grows with its text. */
 function InputGroupTextarea({ className, ...props }: React.ComponentProps<typeof Textarea>) {
   return <Textarea className={withClass("resize-none text-[length:var(--input-group-font,var(--textarea-font,13px))] text-[color:var(--input-group-ink,var(--textarea-ink,var(--foreground)))]", className)} {...props} />
 }
@@ -127,7 +109,6 @@ const buttonSizes: Record<InputGroupButtonSize, { size: "sm" | "icon-sm"; classN
   "icon-sm": { size: "icon-sm", className: "" },
 }
 
-/* VoxShield's Button, sized for a group: `xs` (24px) by default, ghost unless you pick a variant. */
 function InputGroupButton({
   size = "xs",
   variant = "ghost",

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/scroll-area"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --scroll-area-thumb: Thumb pigment (30%, 45% hover, 60% drag) (default: --foreground)
-   --scroll-area-key: Jump button surface (default: --background, --accent in dark)
-   --scroll-area-ink: Jump button text (default: --foreground)
-   --scroll-area-focus: Viewport focus ring (default: --ring)
-   --scroll-area-thickness: Full thumb thickness (default: 0.5rem)
-   --scroll-area-scrollbar-size: Scrollbar hit area (default: 0.875rem)
-   --scroll-area-fade: Maximum edge fade (default: 24px)
-   --scroll-area-radius: Thumb and jump button corners (default: 9999px)
-*/
-
-/* Styled scroll area: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -30,12 +17,10 @@ export { createScrollAreaController } from "@workspace/ui/components/voxshield/p
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Give it a size. The focus ring of the viewport is drawn here, outside the fades. */
 function ScrollArea({
   speed,
   className,
@@ -58,8 +43,6 @@ function ScrollArea({
   )
 }
 
-/* The scroller. Its edges fade as far as the content reaches past them, up to 24px:
-   UI SDK writes those distances on the root and the viewport takes them with `inherit`. */
 function ScrollAreaViewport({
   className,
   ...props
@@ -89,7 +72,6 @@ function ScrollAreaContent({
   return <ScrollAreaContentPart className={className} {...props} />
 }
 
-/* Hidden until the pointer is over the area or it scrolls. */
 function ScrollAreaScrollbar({
   className,
   ...props
@@ -109,8 +91,6 @@ function ScrollAreaScrollbar({
   )
 }
 
-/* A pill, drawn here at its full thickness. The primitive keeps it slim until the pointer is
-   on its track or it is dragged. */
 function ScrollAreaThumb({
   className,
   ...props
@@ -137,7 +117,6 @@ function ScrollAreaCorner({
   return <ScrollAreaCornerPart className={withClass("z-10", className)} {...props} />
 }
 
-/* "Jump to latest": a small key that rises from the bottom edge once the view leaves the end. */
 function ScrollAreaScrollToEnd({
   className,
   ...props

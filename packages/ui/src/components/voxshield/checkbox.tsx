@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/checkbox"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --checkbox-size: Checkbox size (default: 18px).
-   --checkbox-radius: Box corners (default: 5px).
-   --checkbox-face: Unchecked box surface (default: --background; dark --accent 40%).
-   --checkbox-accent: Checked box surface and hover mix (default: --primary).
-   --checkbox-ink: Check and dash (default: --primary-foreground).
-   --checkbox-gap: Group spacing (default: 0.625rem).
- */
-
-/* Styled checkbox: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -23,7 +12,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -40,7 +28,6 @@ function Checkbox({
         className={withClass(
           cn(
             "relative inline-grid size-[var(--checkbox-size,18px)] shrink-0 cursor-pointer place-items-center rounded-[var(--checkbox-radius,5px)] outline-none select-none",
-            /* Unchecked: a small field. The primary key is the indicator, which pops in on top. */
             "bg-[var(--checkbox-face,var(--background))] shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.05)]",
             "dark:bg-[var(--checkbox-face,color-mix(in_oklab,var(--accent)_40%,transparent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]",
             "not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.24),0_1px_2px_rgb(0_0_0/0.06)]",
@@ -59,8 +46,6 @@ function Checkbox({
   )
 }
 
-/* The primary key with a check, or a dash while mixed. A new mark mounts each time the state
-   changes, so going from mixed to checked draws the check too. */
 function CheckboxIndicator({
   className,
   children,
@@ -115,5 +100,4 @@ function CheckboxGroup({
 
 export { Checkbox, CheckboxGroup, CheckboxIndicator }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createCheckboxController, createCheckboxGroupController } from "@workspace/ui/components/voxshield/primitives/checkbox"

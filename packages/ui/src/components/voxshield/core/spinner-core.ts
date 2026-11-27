@@ -3,9 +3,7 @@ import { definePrimitive } from "@ui-sdk/core"
 type SpinnerVariant = "ring" | "spokes"
 
 type SpinnerOptions = {
-  /** What a screen reader hears. @defaultValue "Loading" */
   label?: string
-  /** The drawing: `"ring"`, an arc that turns and stretches, or `"spokes"`, eight spokes fading round. @defaultValue "ring" */
   variant?: SpinnerVariant
 }
 
@@ -23,7 +21,6 @@ const spinner = definePrimitive({
       attrs: (state) => ({ "aria-label": state.label, "data-variant": state.variant }),
     }),
   }),
-  /* Agents read the loading status; the spinner itself has no actions. */
   agent: { actions: [] },
 })
 

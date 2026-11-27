@@ -1,6 +1,5 @@
 import { announce, css, definePrimitive } from "@ui-sdk/core"
 
-/** What a piece of a line is, for colouring it. */
 type CodeTokenKind =
   | "keyword"
   | "string"
@@ -16,7 +15,6 @@ type CodeTokenKind =
 
 type CodeToken = { text: string; kind?: CodeTokenKind }
 
-/** The languages the tokenizer knows. Anything else shows as plain text. */
 type CodeBlockLanguage = "ts" | "tsx" | "js" | "jsx" | "json" | "css" | "html" | "bash" | "text"
 
 type Rule = [RegExp, CodeTokenKind | ((match: string, rest: string) => CodeTokenKind | undefined) | undefined]
@@ -82,8 +80,6 @@ const rules: Record<Exclude<CodeBlockLanguage, "text">, Rule[]> = {
   ],
 }
 
-/* Splits code into lines of tokens. Multi-line comments and strings keep their kind on every line
-   they cross. */
 function tokenize(code: string, language: CodeBlockLanguage): CodeToken[][] {
   const source = code.replace(/\n$/, "")
   const list = language === "text" ? undefined : rules[language]
@@ -120,8 +116,6 @@ function tokenize(code: string, language: CodeBlockLanguage): CodeToken[][] {
   return lines
 }
 
-/* Options arrive on every render: tokenize again only when the code or language changed, so the
-   state keeps the same lines and nothing re-renders for nothing. */
 let lastTokens: { code: string; language: CodeBlockLanguage; lines: CodeToken[][] } | undefined
 function linesOf(code: string, language: CodeBlockLanguage) {
   if (lastTokens?.code !== code || lastTokens.language !== language) lastTokens = { code, language, lines: tokenize(code, language) }
@@ -129,23 +123,14 @@ function linesOf(code: string, language: CodeBlockLanguage) {
 }
 
 type CodeBlockOptions = {
-  /** The code to show and to copy. A trailing newline is ignored. */
   code?: string
-  /** Which tokenizer colours it: "ts", "tsx", "js", "jsx", "json", "css", "html", "bash" or "text". */
   language?: CodeBlockLanguage
-  /** Numbers each line. */
   lineNumbers?: boolean
-  /** The number of the first line. */
   startLine?: number
-  /** Line numbers (counting from `startLine`) to mark as highlighted. */
   highlight?: number[]
-  /** Line numbers to mark as added, for a diff. */
   added?: number[]
-  /** Line numbers to mark as removed, for a diff. */
   removed?: number[]
-  /** Wraps long lines instead of scrolling them. */
   wrap?: boolean
-  /** Called after the copy button copied the code. */
   onCopy?: (code: string) => void
 }
 
@@ -209,7 +194,6 @@ const codeBlock = definePrimitive({
     let timer: ReturnType<typeof setTimeout> | undefined
     context.onDestroy(() => clearTimeout(timer))
 
-    /* New code clears an earlier "Copied". */
     let code = context.options().code
     context.onOptions((options) => {
       if (options.code === code) return
@@ -222,7 +206,6 @@ const codeBlock = definePrimitive({
       try {
         await navigator.clipboard.writeText(text)
       } catch {
-        /* No clipboard permission (an insecure page, an embedded frame): the old way still works. */
         const area = document.createElement("textarea")
         area.value = text
         area.setAttribute("readonly", "")
@@ -236,7 +219,6 @@ const codeBlock = definePrimitive({
     }
 
     return {
-      /** Copies the code, shows "Copied" for two seconds and tells screen readers. */
       async copy() {
         const text = context.store.get().code
         await write(text)
@@ -248,7 +230,6 @@ const codeBlock = definePrimitive({
         const speed = (el && parseFloat(getComputedStyle(el).getPropertyValue("--vs-speed"))) || 1
         timer = setTimeout(() => context.store.set({ copied: false }), 2000 * speed)
       },
-      /** The numbers of the lines, as keys for the line parts. */
       numbers(state: CodeBlockState) {
         return state.lines.map((_, index) => String(state.startLine + index))
       },
@@ -306,7 +287,6 @@ const codeBlock = definePrimitive({
           "data-variant": variant,
           "data-highlighted": variant === "highlighted" ? "" : undefined,
           "data-line": part.key,
-          /* Its place among the lines, for a stagger. */
           style: css({ "--code-line-index": number - state.startLine }),
         }
       },

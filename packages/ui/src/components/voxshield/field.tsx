@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/field"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --field-height: Native control height (default: 2.25rem).
-   --field-radius: Native control corners (default: 10px).
-   --field-face: Native control surface (default: --background).
-   --field-ink: Labels, legends and native control text (default: --foreground).
-   --field-muted: Descriptions and placeholders (default: --muted-foreground, placeholders 70%).
-   --field-error: Errors and invalid control hairline (default: --destructive).
-   --field-gap: Label, control and message spacing (default: 0.375rem).
- */
-
-/* Styled field: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -30,14 +18,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The field look, for a native control rendered through FieldControl. The hairline's
-   colour is one variable, so hover, focus and invalid each change a single value. The ring
-   is the outline; the primitive makes it close in on a spring. */
 const fieldBox =
   "h-[var(--field-height,2.25rem)] w-full min-w-0 rounded-[var(--field-radius,10px)] bg-[var(--field-face,var(--background))] px-3 text-[13px] text-[color:var(--field-ink,var(--foreground))] placeholder:text-[color:color-mix(in_oklab,var(--field-muted,var(--muted-foreground))_70%,transparent)] " +
   "outline-0 outline-ring aria-invalid:outline-destructive focus-visible:outline-[3px] focus-visible:outline-ring/30 aria-invalid:focus-visible:outline-destructive/30 " +
@@ -93,8 +77,6 @@ function FieldDescription({
   )
 }
 
-/* The primitive opens its height and lifts it in; it also starts with the field's gap taken
-   back, so nothing below jumps. */
 function FieldError({ className, ...props }: React.ComponentProps<typeof FieldErrorPrimitive>) {
   return (
     <FieldErrorPrimitive
@@ -110,7 +92,6 @@ function FieldSet({ className, ...props }: React.ComponentProps<typeof FieldSetP
       className={withClass(
         cn(
           "m-0 flex min-w-0 flex-col gap-4 border-0 p-0",
-          /* A description right under the legend sits close to it. */
           "*:data-[slot=field-description]:-mt-2.5 *:data-[slot=field-description]:text-[13px] *:data-[slot=field-description]:leading-5",
         ),
         className,
@@ -125,7 +106,6 @@ function FieldLegend({ className, ...props }: React.ComponentProps<typeof FieldL
     <FieldLegendPart
       className={withClass(
         cn(
-          /* Floated, a legend lays out like any other child, so the set's gap applies to it. */
           "float-left w-full p-0 text-[15px] leading-5 font-semibold tracking-tight text-[color:var(--field-ink,var(--foreground))]",
           "transition-opacity duration-[calc(150ms*var(--vs-speed,1))] data-disabled:opacity-50 motion-reduce:transition-none!",
         ),

@@ -2,26 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/stat"
 
-/* Styled stats: the animated primitive plus the VoxShield look. A stat is a quiet card: a muted
-   label with an optional icon in a small well, one big number, the delta as a tinted pill with an
-   arrow, the comparison beside it, and room for a sparkline under them. In a StatGroup the stats
-   share one surface, split by hairlines: four across on a wide container, two, then one, by
-   container queries.
-
-   The delta's colour means status: green for good news, the destructive colour for bad, muted for
-   flat. `downIsGood` turns it round. Its arrow turns to the new direction on a spring.
-
-   Theming: set these CSS variables on a stat, a group or anything around them. Each falls back to
-   the theme's own token, so it looks the same until you set one.
-     --stat-surface      the card                       (default: --background, --card in dark)
-     --stat-divider      the hairlines in a group       (default: --border)
-     --stat-label        the label                      (default: --muted-foreground)
-     --stat-positive     good news                      (default: green oklch(0.55 0.15 150), lighter in dark)
-     --stat-negative     bad news                       (default: --destructive)
-     --stat-value-size   the number's size              (default: 28px)
-     --stat-radius       the corners                    (default: 16px)
-     --stat-padding      the inset                      (default: 1.25rem) */
-
 import { ArrowUpRight } from "lucide-react"
 import * as React from "react"
 
@@ -39,12 +19,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* A placeholder at the part's own size while loading: the ink goes, a soft block stays. */
 const placeholder =
   "data-loading:rounded-[6px] data-loading:text-transparent! data-loading:bg-[color-mix(in_oklab,var(--foreground)_7%,transparent)]! data-loading:shadow-none! dark:data-loading:bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)]!"
 
@@ -54,7 +32,6 @@ const surface = cn(
   "dark:bg-[var(--stat-surface,var(--card))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07)]",
 )
 
-/* Tone colours, as variables the delta and the chart both read. */
 const tones = cn(
   "[--stat-tone:var(--muted-foreground)]",
   "data-[tone=positive]:[--stat-tone:var(--stat-positive,oklch(0.55_0.15_150))] dark:data-[tone=positive]:[--stat-tone:var(--stat-positive,oklch(0.74_0.16_150))]",
@@ -92,7 +69,6 @@ function StatLabel({ className, ...props }: React.ComponentProps<typeof StatLabe
   )
 }
 
-/* A small well beside the label. Put a lucide icon in it. */
 function StatIcon({ className, ...props }: React.ComponentProps<typeof StatIconPrimitive>) {
   return (
     <StatIconPrimitive
@@ -125,8 +101,6 @@ function StatValue({ className, ...props }: React.ComponentProps<typeof StatValu
   )
 }
 
-/* A tinted pill: the arrow turns to the direction on a spring, the number Rolls, the colour
-   crossfades when the news changes. */
 function StatDelta({ className, children, ...props }: React.ComponentProps<typeof StatDeltaPrimitive>) {
   return (
     <StatDeltaPrimitive
@@ -135,7 +109,6 @@ function StatDelta({ className, children, ...props }: React.ComponentProps<typeo
           "mt-2.5 inline-flex h-5 shrink-0 items-center gap-0.5 rounded-full pr-1.5 pl-1 text-[12px] leading-none font-medium tabular-nums",
           "bg-[color-mix(in_oklch,var(--stat-tone)_12%,transparent)] text-[color:var(--stat-tone)]",
           "data-[tone=neutral]:bg-[color-mix(in_oklch,var(--foreground)_6%,transparent)]",
-          /* Status colour switches at once (a crossfade from red to green passes through brown); the arrow's turn carries the change. */
           "[transition-property:opacity,filter]",
           "[&>svg]:transition-[rotate] [&>svg]:duration-[calc(560ms*var(--vs-speed,1))] [&>svg]:ease-spring motion-reduce:[&>svg]:transition-none",
           "data-[trend=down]:[&>svg]:rotate-90 data-[trend=flat]:[&>svg]:rotate-45",
@@ -168,7 +141,6 @@ function StatComparison({ className, ...props }: React.ComponentProps<typeof Sta
   )
 }
 
-/* Room for a sparkline under the numbers. A Sparkline inside takes the delta's colour. */
 function StatChart({ className, ...props }: React.ComponentProps<typeof StatChartPrimitive>) {
   return (
     <StatChartPrimitive
@@ -187,8 +159,6 @@ function StatChart({ className, ...props }: React.ComponentProps<typeof StatChar
   )
 }
 
-/* One surface; the stats inside drop their own and are split by hairlines, which each stat draws on
-   its left and top edge and the grid clips at its own edges, so any column count works. */
 function StatGroup({ className, gridClassName, ...props }: React.ComponentProps<typeof StatGroupPrimitive>) {
   return (
     <StatGroupPrimitive

@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated badge, on UI SDK's core. UI SDK ships no badge, so the behaviour is defined in
-   `@/components/core/badge` with `definePrimitive` and rendered here with shadcn's part name: swap
-   the import and keep your markup. This file adds motion only. Colours, radii and spacing stay yours.
-
-   - The badge pops in when it mounts.
-   - Roll: a `count` is drawn as one column of digits per place that slides to its value on a spring,
-     so it rolls up when it grows and down when it shrinks.
-   - `dot`: the status dot pops and sends out one ring each time what the badge says changes
-     (`data-pulse` on the dot). Nothing pulses on the first render.
-   The pop-in, the roll and the ping are flourish: their durations scale with --vs-flourish, so at 0
-   the badge, its digits and its dot are simply there. */
-
 import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
@@ -21,23 +9,18 @@ import { cn } from "@workspace/ui/lib/utils"
 
 type BadgeRootState = StateOf<typeof badge, "root">
 
-/* Two copies of each keyframe, one per `data-pulse` value: switching the animation name restarts it. */
 const keyframes =
   "@keyframes vs-badge-in{from{opacity:0;scale:.6}}" +
   "@keyframes vs-badge-in-b{from{opacity:0;scale:.6}}" +
   "@keyframes vs-badge-ping{from{opacity:.55;scale:1}to{opacity:0;scale:3.4}}" +
   "@keyframes vs-badge-ping-b{from{opacity:.55;scale:1}to{opacity:0;scale:3.4}}"
 
-/* A class name that may be a function of the part's state, merged after ours. */
 function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
   return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
 }
 
 const { Root: RollRoot, Digit: RollDigit } = createParts(roll, { root: "span", digit: "span" })
 
-/* Roll: each digit is a column of 0 to 9 that slides to its value on a spring. Columns are keyed
-   from the right, so a new leading digit rises in from below instead of every digit shifting.
-   Exported for other numbers. */
 function Roll({ text, className }: { text: string; className?: string }) {
   return (
     <RollRoot
@@ -74,8 +57,6 @@ function Roll({ text, className }: { text: string; className?: string }) {
   )
 }
 
-/* The status dot: a solid core (`before`) and a ring (`after`) that spreads and fades. Both play
-   on each change, keyed on `data-pulse`. */
 function BadgeDot({ className, ...props }: PartProps<"span", StateOf<typeof badge, "dot">>) {
   return usePart(
     badge,
@@ -113,11 +94,8 @@ function Badge({
   children,
   ...props
 }: Omit<PartProps<"span", BadgeRootState>, "children"> & {
-  /** Renders the number as rolling digits that roll up or down when it changes. */
   count?: number
-  /** Above this, shows `max+`. */
   max?: number
-  /** A leading status dot that pulses once whenever the badge's value (count or text) changes. */
   dot?: boolean
   children?: React.ReactNode | ((state: BadgeRootState) => React.ReactNode)
 }) {

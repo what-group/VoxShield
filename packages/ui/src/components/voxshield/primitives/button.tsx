@@ -1,26 +1,16 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/button`: same part, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-   - Press: the button gives under the pointer and springs back with a small pop on release.
-   - Direction: while its action runs, the label rises out and a spinner rises in from below.
-   - Nudge: a `ButtonArrow` inside slides forward and grows its stem on hover.
-   The press depth, the extra rise and blur of the pending swap and the arrow's nudge scale with
-   --vs-flourish; at 0 the press is colour only, the swap a short fade and the arrow stays still. */
-
 import { Button as ButtonPart } from "@ui-sdk/react/button"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/button"
 
-/* Old content leaves fast and flat; new content arrives on a spring. */
 const swap =
   "transition-[opacity,translate,filter] duration-[calc(460ms*var(--vs-speed,1))] ease-spring motion-reduce:transition-none!"
 
@@ -46,7 +36,6 @@ function Button({
   pendingIndicator,
   ...props
 }: React.ComponentProps<typeof ButtonPart> & {
-  /** What rises in while the button is pending. Defaults to a spinner; pass `null` for none. */
   pendingIndicator?: React.ReactNode
 }) {
   return (
@@ -54,7 +43,6 @@ function Button({
       className={withClass(
         cn(
           "group/vs-button relative",
-          /* Colours and shadows ease as the pointer arrives; the press springs back with a pop. */
           "[transition:color_calc(150ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(150ms*var(--vs-speed,1))_var(--ease-house),box-shadow_calc(150ms*var(--vs-speed,1))_var(--ease-house),opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(260ms*var(--vs-speed,1))_var(--ease-pop)]",
           "not-data-disabled:not-data-pending:active:scale-[calc(1-0.04*var(--vs-flourish,1))] not-data-disabled:not-data-pending:active:[transition-duration:calc(150ms*var(--vs-speed,1)),calc(150ms*var(--vs-speed,1)),calc(150ms*var(--vs-speed,1)),calc(150ms*var(--vs-speed,1)),calc(90ms*var(--vs-speed,1))]",
           "not-data-disabled:hover:[--vs-nudge:1] not-data-disabled:data-hovered:[--vs-nudge:1] focus-visible:[--vs-nudge:1]",
@@ -78,10 +66,6 @@ function Button({
             {typeof children === "function" ? children(state) : children}
           </span>
           {pendingIndicator !== null && (
-            /* The indicator waits below the label until the button is pending. It rises inside a
-               frame clipped to the button, so the waiting indicator never reaches past the button:
-               in the last row of a table or at the foot of a dialog it would otherwise make the
-               surrounding box scroll by a few pixels and swallow the first turn of the wheel. */
             <span aria-hidden data-slot="button-pending" className="pointer-events-none absolute inset-0 overflow-clip">
               <span
                 className={cn(
@@ -102,8 +86,6 @@ function Button({
   )
 }
 
-/* A trailing arrow for "go on" buttons. At rest it is a chevron; on hover (or keyboard focus)
-   it slides forward and its stem draws in behind it. */
 function ButtonArrow({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <svg

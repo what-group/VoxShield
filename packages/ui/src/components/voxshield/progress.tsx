@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/progress"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --progress-fill: In-progress fill (default: --primary)
-   --progress-track: Track surface (default: --muted)
-   --progress-ink: Label and completed value (default: --foreground)
-   --progress-value-ink: Value text (default: --muted-foreground)
-   --progress-complete: Completed fill (default: oklch(0.62 0.16 150))
-   --progress-height: Track height (default: 0.375rem)
-   --progress-radius: Track and fill corners (default: 9999px)
-   --progress-gap: Label to track gap (default: 0.5rem)
-*/
-
-/* Styled progress: the animated primitive plus the VoxShield look. */
-
 import {
   Progress as ProgressRoot,
   ProgressIndicator as ProgressIndicatorPart,
@@ -27,12 +14,10 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Label and value share the first row; the track spans the row below. */
 function Progress({ speed, className, ...props }: React.ComponentProps<typeof ProgressRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -68,7 +53,6 @@ function ProgressValue({ className, ...props }: React.ComponentProps<typeof Prog
   )
 }
 
-/* The track is a thin pill well. */
 function ProgressTrack({ className, ...props }: React.ComponentProps<typeof ProgressTrackPart>) {
   return (
     <ProgressTrackPart
@@ -85,8 +69,6 @@ function ProgressTrack({ className, ...props }: React.ComponentProps<typeof Prog
   )
 }
 
-/* The fill springs to each new width and the indeterminate bar slides (from the primitive).
-   When the task finishes it turns green once. */
 function ProgressIndicator({
   className,
   ...props

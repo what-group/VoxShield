@@ -1,21 +1,11 @@
 "use client"
 
-/* An animated chat message, on UI SDK's core. UI SDK ships no message, so the behaviour is defined in
-   `@/components/core/message` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours (style `data-align`).
-
-   - Rise: a new message's header, content and footer rise into place one after another
-     (Cascade), the header first and the footer, with its "Read" or time, last.
-   - The avatar pops in with `ease-pop` as the first line lands.
-   Bubbles inside a message pop by themselves (see `@/components/primitives/bubble`). */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { message, messageGroup } from "@workspace/ui/components/voxshield/core/message-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -29,9 +19,6 @@ const {
 } = createParts(message, { root: "div", avatar: "div", content: "div", header: "div", footer: "div" })
 const { Root: MessageGroupRoot } = createParts(messageGroup, { root: "div" })
 
-/* Rise: what each line does while its message has `data-starting-style`. Only opacity, translate
-   and filter transition, and nothing transitions during that first frame. The blur, the stagger and
-   all but 8px of the rise scale with --vs-flourish; at 0 a new message fades up 8px as one. */
 const rise = cn(
   "transition-[opacity,translate,filter] duration-[calc(460ms*var(--vs-speed,1))] ease-spring",
   "group-data-starting-style/message:translate-y-[calc(8px+4px*var(--vs-flourish,1))] group-data-starting-style/message:opacity-0 group-data-starting-style/message:blur-[calc(4px*var(--vs-flourish,1))]",

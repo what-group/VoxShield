@@ -7,11 +7,6 @@ import turboPlugin from "eslint-plugin-turbo"
 
 const require = createRequire(import.meta.url)
 
-/**
- * A shared ESLint configuration for the repository.
- *
- * @type {import("eslint").Linter.Config[]}
- */
 export const config = [
   js.configs.recommended,
   eslintConfigPrettier,

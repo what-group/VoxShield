@@ -2,30 +2,16 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/textarea"
 
-/* Styled textarea: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --textarea-face: Field surface (default: --background; --muted at 50% when read-only; --muted when disabled).
-   --textarea-ink: Field text and placeholder (default: --foreground; --muted-foreground at 70% for placeholder).
-   --textarea-ring: Focus ring and focused hairline (default: --ring).
-   --textarea-radius: Field corners (default: 10px).
-   --textarea-min-height: Minimum field height (default: 76px).
-   --textarea-max-height: Maximum field height (default: 220px).
- */
-
 import * as React from "react"
 
 import { Textarea as TextareaPrimitive, createInputController } from "@workspace/ui/components/voxshield/primitives/textarea"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The field look, with room for a few lines. It grows with its text between
-   min-height and max-height, then scrolls. Pass autoResize={false} for a fixed box. */
 function Textarea({
   speed,
   className,

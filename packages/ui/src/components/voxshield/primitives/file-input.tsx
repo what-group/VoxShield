@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/file-input`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   FileInputDropzone as FileInputDropzonePart,
   FileInputItem as FileInputItemPart,
@@ -13,15 +10,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/file-input"
 
-/* While files are over it, the zone lifts toward them on a spring. The lift scales with --vs-flourish;
-   the colour change stays. */
 function FileInputDropzone({
   className,
   ...props
@@ -56,9 +50,6 @@ function FileInputTrigger({ className, ...props }: React.ComponentProps<typeof F
   )
 }
 
-/* Cascade: rows rise in out of a blur, each one 32ms after the row above it. Only opacity,
-   translate and filter transition here, so the delay never slows anything else. The rise, blur and
-   stagger scale with --vs-flourish; the fade stays. */
 function FileInputItem({ className, ...props }: React.ComponentProps<typeof FileInputItemPart>) {
   return (
     <FileInputItemPart

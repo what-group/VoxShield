@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/item"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --item-face: Muted row surface; default: bg-muted/60.
-   --item-ink: Row text; default: text-foreground.
-   --item-muted: Row details; default: text-muted-foreground.
-   --item-radius: Row corners; default: rounded-[12px].
-   --item-font: Title size; default: text-[13.5px].
-   --item-gap: Row gap; default: gap-3.5.
-   --item-padding: Row padding; default: p-3.5.
-*/
-
-/* Styled items: the animated primitive plus the VoxShield look. A row of content that can stay
-   plain, sit on a hairline (`outline`) or a soft fill (`muted`), or become a link with `render`.
-   In a group the rows share one highlight that glides between them. */
-
 import * as React from "react"
 
 import {
@@ -33,7 +19,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -48,8 +33,6 @@ function Item({ speed, className, ...props }: React.ComponentProps<typeof ItemPr
             "data-[size=default]:gap-[var(--item-gap,0.875rem)] data-[size=default]:p-[var(--item-padding,0.875rem)] data-[size=sm]:gap-3 data-[size=sm]:px-3 data-[size=sm]:py-2.5",
             "data-[variant=outline]:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.04)] dark:data-[variant=outline]:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]",
             "data-[variant=muted]:bg-[var(--item-face,color-mix(in_oklab,var(--muted)_60%,transparent))] data-[variant=default]:bg-[var(--item-face,transparent)] data-[variant=outline]:bg-[var(--item-face,transparent)]",
-            /* A row that is a link or a button. Alone it lights up under the pointer; in a group the
-               group's gliding highlight does that instead. */
             "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:text-left [&:is(a,button)]:data-hovered:bg-foreground/[0.035]",
             "in-data-[slot=item-group]:[&:is(a,button)]:data-hovered:bg-[var(--item-face,transparent)]",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -82,7 +65,6 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Item
   return <ItemSeparatorPrimitive className={withClass("mx-3.5 h-px shrink-0 bg-border", className)} {...props} />
 }
 
-/* Media sits level with the title; with a description under the title it rides up to the top. */
 function ItemMedia({ className, ...props }: React.ComponentProps<typeof ItemMediaPrimitive>) {
   return (
     <ItemMediaPrimitive

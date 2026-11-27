@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/command"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --command-face: Palette surface (default: --popover).
-   --command-ink: Palette and search text (default: --popover-foreground / --foreground).
-   --command-accent: Highlighted command (default: --accent).
-   --command-radius: Palette corners (default: 14px).
-   --command-row-height: Command row height (default: 2.25rem).
-   --command-gap: Search and command icon spacing (default: 0.625rem).
- */
-
-/* Styled command palette: the animated primitive plus the VoxShield look. */
-
 import {
   Command as CommandRoot,
   type CommandData,
@@ -35,12 +24,10 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The palette is a sheet: the search row on top, the commands below. */
 function Command({ speed, className, ...props }: React.ComponentProps<typeof CommandRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -59,7 +46,6 @@ function Command({ speed, className, ...props }: React.ComponentProps<typeof Com
   )
 }
 
-/* The search row: a leading svg, the input, and anything after it, over a hairline. */
 function CommandSearch({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -74,8 +60,6 @@ function CommandSearch({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* Bare text in the search row: the sheet is the field, so focus shows on the row's icon
-   and the caret, not as a ring around the whole palette. */
 function CommandInput({
   className,
   ...props
@@ -95,7 +79,6 @@ function CommandInput({
   )
 }
 
-/* With no children it renders the commands passed to `<Command items>` as styled rows. */
 function CommandList({
   className,
   children,
@@ -107,7 +90,6 @@ function CommandList({
         cn(
           "max-h-[320px] scroll-py-1.5 overflow-y-auto overscroll-contain p-1.5 outline-none",
           "group-has-[[data-slot=command-empty][data-empty]]/command:hidden",
-          /* The gliding highlight, in the row's shape and colour. */
           "before:rounded-[8px] before:bg-[var(--command-accent,var(--accent))]",
         ),
         className,
@@ -119,7 +101,6 @@ function CommandList({
   )
 }
 
-/* Renders no element. Its commands arrive by the primitive's cascade. */
 function CommandPage(props: React.ComponentProps<typeof CommandPagePart>) {
   return <CommandPagePart {...props} />
 }
@@ -156,7 +137,6 @@ function CommandItemIcon({
   )
 }
 
-/* The matched part reads stronger; the rest steps back. */
 function CommandItemText({
   className,
   ...props
@@ -242,7 +222,6 @@ function CommandStatus({
   )
 }
 
-/* A quiet strip under the list for hints such as which keys do what. */
 function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -256,8 +235,6 @@ function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* Renders commands written as data with the styled parts above: plain strings, commands, groups
-   and separators. A command with `items` opens a page of its own, as in UI SDK. */
 function CommandItems({ items }: { items: CommandData }) {
   return items.map((entry, index) => {
     if (typeof entry !== "string" && "type" in entry) {

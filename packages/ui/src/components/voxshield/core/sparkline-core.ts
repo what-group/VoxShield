@@ -1,42 +1,26 @@
 import { type ChangeDetails, createChange, createRovingFocus, css, definePrimitive } from "@ui-sdk/core"
 
-/* ---------------------------------------------------------------- types */
-
 type SparklineType = "line" | "area" | "bar"
 type SparklineCurve = "smooth" | "linear"
 type SparklineTrend = "up" | "down" | "flat"
-/** Whether the trend is good news: `positive`, `negative`, or `neutral` when it is flat. */
 type SparklineTone = "positive" | "negative" | "neutral"
 type SparklineValueFormatter = (value: number) => string
 
 type ActiveReason = "item-hover" | "item-press" | "list-navigation" | "focus-in" | "focus-out" | "escape-key" | "pointer-leave"
 
 type SparklineOptions = {
-  /** The numbers, oldest first. */
   data?: number[]
-  /** A name for each point, like "Nov 12", for the readout and the point names. */
   labels?: string[]
-  /** `line` (the default), `area` or `bar`. */
   type?: SparklineType
-  /** `smooth` (the default, never overshooting a point) or `linear`. */
   curve?: SparklineCurve
-  /** What it measures, like "Revenue". Starts the accessible summary. */
   label?: string
-  /** The span it covers, like "last 14 days". Goes in the accessible summary. */
   period?: string
-  /** Formats a value for the readout and the point names. */
   formatValue?: SparklineValueFormatter
-  /** A fall is good news (refunds, churn, response time): the tone turns round. */
   downIsGood?: boolean
-  /** A change smaller than this share of the first value counts as flat. Defaults to 0.01 (1%). */
   flatThreshold?: number
-  /** A value to draw a dashed line at: a target, a budget, last period's average. */
   reference?: number | null
-  /** Marks the highest and the lowest point. */
   extremes?: boolean
-  /** Keeps zero in the value range. Defaults to true for bars, false for lines and areas. */
   includeZero?: boolean
-  /** The point (index) under the pointer or the keyboard, controlled. `null` for none. */
   activeIndex?: number | null
   defaultActiveIndex?: number | null
   onActiveIndexChange?: (index: number | null, details: ChangeDetails<ActiveReason>) => void
@@ -65,31 +49,23 @@ type SparklineLayout = {
   line: string
   area: string
   bars: SparklineBar[]
-  /** The baseline (bars and areas grow from it), in percent from the top. */
   base: number
-  /** The reference line, in percent from the top, or null. */
   referenceY: number | null
   minIndex: number
   maxIndex: number
-  /** Each point's band across the plot, in percent: where the pointer picks it. */
   bands: { start: number; size: number }[]
 }
 
 type SparklineState = Inputs & {
   activeIndex: number | null
-  /** The point that was active last: the readout fades out where it was. */
   lastIndex: number | null
   focused: string | null
   trend: SparklineTrend
-  /** The change from the first point to the last, as a share of the first: 0.12 is up 12%. */
   change: number
   tone: SparklineTone
-  /** "Revenue, last 14 days, up 12%". */
   summary: string
   layout: SparklineLayout
 }
-
-/* ---------------------------------------------------------------- defaults */
 
 const groupFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 })
 const defaultFormat: SparklineValueFormatter = (value) => groupFormat.format(value)
@@ -118,14 +94,10 @@ function inputsOf(options: SparklineOptions): Inputs {
   }
 }
 
-/* ---------------------------------------------------------------- math */
-
-/** The number of cubic segments every path is built from, so any two paths tween. */
 const SEGMENTS = 96
 
 type Cubic = [Point, Point, Point, Point]
 
-/* Monotone tangents (Fritsch–Carlson, as d3's curveMonotoneX), so a value never looks higher than it was. */
 function tangents(points: Point[]) {
   const n = points.length
   const t = new Array<number>(n).fill(0)
@@ -166,7 +138,6 @@ function cubicsOf(points: Point[], curve: SparklineCurve): Cubic[] {
 
 const lerp = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
 
-/** Splits a cubic at `t` into two that draw exactly the same curve (de Casteljau). */
 function split([p0, p1, p2, p3]: Cubic, t: number): [Cubic, Cubic] {
   const a = lerp(p0, p1, t)
   const b = lerp(p1, p2, t)
@@ -180,7 +151,6 @@ function split([p0, p1, p2, p3]: Cubic, t: number): [Cubic, Cubic] {
   ]
 }
 
-/** The same curve as `cubics`, cut into exactly `count` segments when it has no more than that. */
 function resample(cubics: Cubic[], count: number): Cubic[] {
   if (!cubics.length || cubics.length >= count) return cubics
   const each = Math.floor(count / cubics.length)
@@ -200,7 +170,6 @@ function resample(cubics: Cubic[], count: number): Cubic[] {
 
 const pt = (p: Point) => `${round(p.x)},${round(p.y)}`
 
-/** The line through the points as an SVG path of `M` and 96 `C`s (more when there are more points). */
 function sparklinePath(points: Point[], curve: SparklineCurve) {
   if (!points.length) return ""
   const through = points.length === 1 ? [{ x: 0, y: points[0].y }, { x: 100, y: points[0].y }] : points
@@ -208,7 +177,6 @@ function sparklinePath(points: Point[], curve: SparklineCurve) {
   return `M${pt(cubics[0][0])}` + cubics.map((c) => `C${pt(c[1])},${pt(c[2])},${pt(c[3])}`).join("")
 }
 
-/** The change from the first value to the last, as a share of the first, and what it means. */
 function trendOf(values: number[], flatThreshold: number, downIsGood: boolean) {
   const first = values[0] ?? 0
   const last = values.at(-1) ?? 0
@@ -218,7 +186,6 @@ function trendOf(values: number[], flatThreshold: number, downIsGood: boolean) {
   return { change, trend, tone }
 }
 
-/** "12%", or "4.2%" under ten. */
 function percent(share: number) {
   const value = Math.abs(share) * 100
   return `${value < 10 ? Math.round(value * 10) / 10 : Math.round(value)}%`
@@ -249,9 +216,7 @@ function sparklineLayout(input: Inputs): SparklineLayout {
     hi += 1
     lo -= 1
   }
-  /* A line keeps some air under its lowest point, so it never runs along the floor. */
   if (type !== "bar" && !input.includeZero) lo -= (hi - lo) * 0.18
-  /* y in percent from the top. */
   const y = (value: number) => round(100 - ((value - lo) / (hi - lo)) * 100)
   const base = input.includeZero ? y(0) : 100
 
@@ -287,8 +252,6 @@ function derived(input: Inputs) {
   return { change: Number(change.toFixed(4)), trend, tone, summary: summaryOf(input, trend, change), layout: sparklineLayout(input) }
 }
 
-/* ---------------------------------------------------------------- the primitive */
-
 const keyOf = (index: number) => String(index)
 
 const sparkline = definePrimitive({
@@ -310,7 +273,6 @@ const sparkline = definePrimitive({
     defaultActiveIndex: "value",
     onActiveIndexChange: "callback",
   },
-  /* The values, trend, change and summary are read-only: an agent can read them, not set them. */
   controlled: ["activeIndex", "values", "trend", "change", "summary"],
   state: (options: SparklineOptions): SparklineState => {
     const inputs = inputsOf(options)
@@ -361,11 +323,8 @@ const sparkline = definePrimitive({
 
     return {
       roving,
-      /** Shows the value of a point, by index, as if it were hovered. `null` lets go. */
       selectIndex: (index: number | null) => setActive(index, "item-press"),
-      /** Shows the last point's value. */
       selectLast: () => setActive(store.get().values.length - 1, "item-press"),
-      /** Lets go of the shown point. */
       clearActive: () => setActive(null, "item-press"),
       pointer(event: PointerEvent, el: HTMLElement) {
         const rect = el.getBoundingClientRect()
@@ -408,7 +367,6 @@ const sparkline = definePrimitive({
     const pointStyle = (point: Point | undefined) => (point ? css({ "--sparkline-x": point.x, "--sparkline-y": point.y }) : undefined)
 
     return {
-      /* A figure named by its summary, unless you name it yourself with `aria-label`. */
       root: slot<{}, { type: SparklineType; trend: SparklineTrend; tone: SparklineTone; change: number; summary: string; active: boolean; empty: boolean }>({
         role: "figure",
         state: (state) => ({
@@ -430,7 +388,6 @@ const sparkline = definePrimitive({
         }),
       }),
 
-      /* The marks' box. It hears the pointer: the point under it shows its value. */
       plot: slot<{}, { type: SparklineType; count: number }>({
         state: (state) => ({ type: state.type, count: state.values.length }),
         attrs: (state) => ({ "data-type": state.type }),
@@ -442,7 +399,6 @@ const sparkline = definePrimitive({
         },
       }),
 
-      /* The drawing surface for the line and area: a 0–100 box stretched to the plot. */
       svg: slot({
         present: (state) => state.type !== "bar",
         attrs: () => ({ "aria-hidden": "true", viewBox: "0 0 100 100", preserveAspectRatio: "none", focusable: "false" }),
@@ -451,12 +407,10 @@ const sparkline = definePrimitive({
         present: (state) => state.type !== "bar",
         attrs: (state) => ({ d: state.layout.line, style: css({ "--sparkline-path": `path('${state.layout.line}')` }) }),
       }),
-      /* The fill under the line. Give it a `fill` (a gradient's url) of your own. */
       area: slot({
         present: (state) => state.type === "area",
         attrs: (state) => ({ d: state.layout.area, style: css({ "--sparkline-path": `path('${state.layout.area}')` }) }),
       }),
-      /* One bar, keyed by its index. */
       bar: slot<{ value: string }>({
         props: { value: "string" },
         attrs: (state, part) => {
@@ -473,12 +427,10 @@ const sparkline = definePrimitive({
           }
         },
       }),
-      /* The dashed line at `reference`. */
       reference: slot({
         present: (state) => state.layout.referenceY !== null,
         attrs: (state) => ({ "aria-hidden": "true", style: css({ "--sparkline-y": state.layout.referenceY ?? 0 }) }),
       }),
-      /* The highest ("max") and lowest ("min") point, shown by `extremes`. */
       extreme: slot<{ value: string }>({
         props: { value: "string" },
         present: (state) => state.extremes && state.values.length > 1,
@@ -487,19 +439,16 @@ const sparkline = definePrimitive({
           return { "aria-hidden": "true", "data-kind": part.key, style: pointStyle(state.layout.points[index]) }
         },
       }),
-      /* The last point's mark. */
       end: slot({
         present: (state) => state.values.length > 0,
         attrs: (state) => ({ "aria-hidden": "true", "data-type": state.type, style: pointStyle(state.layout.points.at(-1)) }),
       }),
-      /* The hairline at the point being read. */
       cursor: slot({
         attrs: (state) => {
           const index = shownIndex(state)
           return { "aria-hidden": "true", "data-open": state.activeIndex !== null ? "" : undefined, style: pointStyle(index === null ? undefined : state.layout.points[index]) }
         },
       }),
-      /* The dot that rides to the point being read. */
       marker: slot({
         present: (state) => state.type !== "bar",
         attrs: (state) => {
@@ -507,7 +456,6 @@ const sparkline = definePrimitive({
           return { "aria-hidden": "true", "data-open": state.activeIndex !== null ? "" : undefined, style: pointStyle(index === null ? undefined : state.layout.points[index]) }
         },
       }),
-      /* The value under the pointer. Words for the eye; the points carry them for screen readers. */
       readout: slot<{}, { open: boolean; label: string; text: string; value: number | null }>({
         state: (state) => {
           const index = shownIndex(state)
@@ -531,7 +479,6 @@ const sparkline = definePrimitive({
         },
       }),
 
-      /* The points, one tab stop with arrow keys between them, each named with its value. */
       points: slot<{}, { keys: string[] }>({
         role: "listbox",
         keys: { none: "Each point moves focus with the arrow keys itself, through roving focus." },

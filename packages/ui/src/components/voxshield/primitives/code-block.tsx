@@ -1,17 +1,5 @@
 "use client"
 
-/* Animated code block, on UI SDK's core. UI SDK ships no code block, so the behaviour is defined in
-   `@/components/core/code-block` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours (style `data-token`, `data-variant` and `data-copied`).
-
-   - Cascade: the lines arrive one after another from the left when the block mounts or the code changes.
-   - Draw: a highlighted line's band sweeps in from the left; when the highlight moves, the old bands
-     shrink back and the new ones sweep in, top to bottom.
-   - Pop and Draw: on copy, the copy icon blurs away, the tick pops in and draws itself, and the button
-     sinks under the press.
-   - The cascade, the band's stagger, the tick's draw and the icons' shrink, blur and press scale with
-     --vs-flourish; at 0 the lines are simply there and the icons cross-fade. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { createParts, type PartProps, usePart } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -22,7 +10,6 @@ import { cn } from "@workspace/ui/lib/utils"
 const parts = createParts(codeBlock, { root: "div", header: "div", title: "div", actions: "div", footer: "div" })
 
 type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: ClassName<S>) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -57,8 +44,6 @@ function CopyIcon({ className }: { className?: string }) {
   )
 }
 
-/* The two icons share one cell. Copied: the copy icon shrinks into a blur, the tick pops in from 60%
-   and its stroke draws. Back: the tick fades, the copy icon returns. */
 const swapIn = "transition-[opacity,scale,filter] duration-[calc(420ms*var(--vs-speed,1))] ease-pop motion-reduce:transition-none!"
 const swapOut = "transition-[opacity,scale,filter] duration-[calc(160ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!"
 
@@ -109,7 +94,6 @@ function CodeBlockCopyButton({
   )
 }
 
-/* One line. With no children it renders its tokens, each a span with `data-token` set to its kind. */
 function CodeBlockLine({
   value,
   className,
@@ -125,10 +109,8 @@ function CodeBlockLine({
       className: withClass(
         cn(
           "relative block",
-          /* Cascade: each line a beat after the one above it, the first 16 staggered. */
           "animate-[vs-code-line_calc(460ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-spring)_backwards]",
           "[animation-delay:calc((min(var(--code-line-index,0),16)*calc(22ms*var(--vs-speed,1))+calc(60ms*var(--vs-speed,1)))*var(--vs-flourish,1))]",
-          /* Draw: the band sweeps in from the left. Its surface follows the text colour; restyle it with before:. */
           "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:content-['']",
           "before:bg-[color-mix(in_oklch,currentColor_7%,transparent)]",
           "before:transition-[scale] before:duration-[calc(180ms*var(--vs-speed,1))] before:ease-house",
@@ -164,7 +146,6 @@ function CodeBlockLine({
   )
 }
 
-/* The scrolling `pre`. With no children it renders a line part for every line of `code`. */
 function CodeBlockContent({
   className,
   children,

@@ -1,15 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/autocomplete`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Content: Unfold from the field (scale 0.86, 6px blur, 8px toward the field, spring in, quick out).
-     The fade, 8px slide and 0.95 scale are feedback; the deeper scale and the blur scale with --vs-flourish.
-   - Cascade, press and the clear button's pop scale with --vs-flourish.
-   - Items: Cascade in one after another as the suggestions open.
-   - List: Glide, one highlight that springs from row to row (CSS anchor positioning).
-   - Clear button: pops in. Trigger and clear: Press. */
-
 import {
   AutocompleteClear as AutocompleteClearPart,
   AutocompleteContent as AutocompleteContentPart,
@@ -21,7 +11,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -40,7 +29,6 @@ function AutocompleteContent({ className, ...props }: React.ComponentProps<typeo
           "data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
           "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
           "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          /* As a sheet it slides up from the bottom edge instead, so no unfold, blur or nudge toward a trigger. */
           "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))] data-ending-style:duration-[calc(150ms*var(--vs-speed,1))] data-ending-style:ease-house",
           "motion-reduce:transition-none!",
@@ -52,8 +40,6 @@ function AutocompleteContent({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* The list carries the highlight: a `::before` that follows whichever suggestion is highlighted.
-   Its neutral surface follows the text colour; give `before:bg-…` in className to change it. */
 function AutocompleteList({ className, ...props }: React.ComponentProps<typeof AutocompleteListPart>) {
   return (
     <AutocompleteListPart
@@ -73,8 +59,6 @@ function AutocompleteList({ className, ...props }: React.ComponentProps<typeof A
   )
 }
 
-/* Suggestions cascade while the content has its starting style, and anchor the highlight.
-   Only opacity, translate and filter carry the delay, so hovering is never slowed. */
 function AutocompleteItem({ className, ...props }: React.ComponentProps<typeof AutocompleteItemPart>) {
   return (
     <AutocompleteItemPart
@@ -109,7 +93,6 @@ function AutocompleteTrigger({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* Only in the page while there is text, so it pops in from its starting style. */
 function AutocompleteClear({ className, ...props }: React.ComponentProps<typeof AutocompleteClearPart>) {
   return (
     <AutocompleteClearPart

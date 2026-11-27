@@ -3,20 +3,15 @@ import { animateIn, animateOut, createChange, definePrimitive } from "@ui-sdk/co
 type AlertVariant = "default" | "destructive"
 
 type AlertOptions = {
-  /** How it reads: `"default"` for information, `"destructive"` for a problem. @defaultValue "default" */
   variant?: AlertVariant
-  /** Whether the alert is shown. Set it to control the alert yourself. */
   open?: boolean
-  /** Whether the alert starts shown, when you don't control it. @defaultValue true */
   defaultOpen?: boolean
-  /** Runs when the alert is dismissed, with `details.reason` `"close-press"`. */
   onOpenChange?: (open: boolean, details: import("@ui-sdk/core").ChangeDetails<"close-press">) => void
 }
 
 type AlertState = {
   variant: AlertVariant
   open: boolean
-  /** True while the alert is in the page: from when it opens until its exit has played. */
   shown: boolean
   hasTitle: boolean
   hasDescription: boolean
@@ -40,11 +35,9 @@ const alert = definePrimitive({
   api: (context) => {
     const change = createChange(context)
     return {
-      /** Dismisses the alert: it plays its exit, then leaves the page. */
       dismiss(event?: MouseEvent | KeyboardEvent) {
         change("open", false, { reason: "close-press", event })
       },
-      /** Shows the alert again after it was dismissed. */
       show() {
         context.store.set({ open: true })
       },
@@ -53,8 +46,6 @@ const alert = definePrimitive({
   slots: (slot) => ({
     root: slot<{}, { variant: AlertVariant; open: boolean }>({
       role: "alert",
-      /* `shown` only turns false once the exit has played, so closing never removes it early,
-         whichever way `open` changes (a press, or the app's own state). */
       present: (state) => state.open || state.shown,
       state: (state) => ({ variant: state.variant, open: state.open }),
       attrs: (state, part) => ({
@@ -62,7 +53,6 @@ const alert = definePrimitive({
         "aria-labelledby": state.hasTitle ? `${part.id}-title` : undefined,
         "aria-describedby": state.hasDescription ? `${part.id}-description` : undefined,
       }),
-      /* Arrive now; leave when `open` turns false, staying present until the exit has played. */
       bind: (el, part) => {
         let stop = animateIn(el)
         if (!part.store.get().shown) part.store.set({ shown: true })
@@ -103,7 +93,6 @@ const alert = definePrimitive({
       press: ({ api }, event) => api.dismiss(event as MouseEvent | KeyboardEvent | undefined),
     }),
   }),
-  /* An agent reads the alert by its title, and may dismiss it. It drops out once dismissed. */
   agent: { actions: ["dismiss"], shown: (state) => state.open },
 })
 

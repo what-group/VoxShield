@@ -1,14 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/listbox`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Glide: one highlight springs from row to row (CSS anchor positioning): to the row under the
-     pointer, or to the focused row while the list has focus. Its neutral surface follows the text
-     colour; give `before:bg-…` and `before:rounded-…` to restyle it.
-   - Draw: a chosen row's check draws itself, and its indicator pops in (`ease-pop`, 0.6 to 1). The draw and
-     the pop scale with --vs-flourish; at 0 the check is simply there. */
-
 import {
   Listbox as ListboxPart,
   ListboxItem as ListboxItemPart,
@@ -19,7 +10,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -32,7 +22,6 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
   className,
   ...props
 }: ListboxProps<T, Multiple>) {
-  /* Hold the pop until after the first paint, so chosen rows don't pop on load. */
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
     const timer = setTimeout(() => setReady(true), 150)
@@ -64,7 +53,6 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
   )
 }
 
-/* The highlight follows the pointer; without one, the focused row. */
 function ListboxItem<T = string>({ className, ...props }: React.ComponentProps<typeof ListboxItemPart<T>>) {
   return (
     <ListboxItemPart<T>
@@ -80,8 +68,6 @@ function ListboxItem<T = string>({ className, ...props }: React.ComponentProps<t
   )
 }
 
-/* Draw: the check's stroke draws in as its row is chosen, and the indicator pops.
-   Works with any check path up to 24 units long. */
 function ListboxItemIndicator({ className, ...props }: React.ComponentProps<typeof ListboxItemIndicatorPart>) {
   return (
     <ListboxItemIndicatorPart

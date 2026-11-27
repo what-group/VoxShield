@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/message"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --message-face: Incoming bubble surface; default: --muted.
-   --message-muted: Sender and receipt; default: text-muted-foreground.
-   --message-font: Sender size; default: text-[12px].
-   --message-gap: Avatar gap; default: gap-2.5.
-   --message-turn-gap: Turn spacing; default: gap-4.
-   --message-content-gap: Bubble spacing; default: gap-1.
-   --message-avatar-size: Avatar size; default: size-8.
-*/
-
-/* A styled chat message: the animated primitive plus the VoxShield look. The avatar sits at the
-   foot of the turn, level with the last bubble; your own messages mirror to the other side. */
-
 import * as React from "react"
 
 import {
@@ -28,7 +15,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -52,8 +38,6 @@ function Message({ speed, className, ...props }: React.ComponentProps<typeof Mes
   )
 }
 
-/* A round picture at the foot of the turn. With a footer under the bubbles it rises to stay level
-   with the last one. */
 function MessageAvatar({ className, ...props }: React.ComponentProps<typeof MessageAvatarPrimitive>) {
   return (
     <MessageAvatarPrimitive
@@ -86,7 +70,6 @@ function MessageContent({ className, ...props }: React.ComponentProps<typeof Mes
   )
 }
 
-/* The sender and the time, small, above the first bubble. */
 function MessageHeader({ className, ...props }: React.ComponentProps<typeof MessageHeaderPrimitive>) {
   return (
     <MessageHeaderPrimitive
@@ -103,7 +86,6 @@ function MessageHeader({ className, ...props }: React.ComponentProps<typeof Mess
   )
 }
 
-/* Read receipts, "Edited", a time: under the last bubble. */
 function MessageFooter({ className, ...props }: React.ComponentProps<typeof MessageFooterPrimitive>) {
   return (
     <MessageFooterPrimitive

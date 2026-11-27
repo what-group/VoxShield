@@ -1,20 +1,15 @@
 import { animateIn, type ChangeDetails, createChange, css, definePrimitive, elements } from "@ui-sdk/core"
 
-/** What the scroller reads from the scroll area it follows: UI SDK's scroll-area controller. */
 type MessageScrollerScroller = {
   scrollToEnd(options?: { behavior?: "instant" | "smooth" }): void
   isAtEnd(): boolean
   isSticking(): boolean
 }
 
-/* None of these is in the shared vocabulary: a message arrived while the reader was away, the
-   reader asked for the end, the reader scrolled back down by themselves. */
 type MessageScrollerUnreadReason = "item-arrived" | "scroll-to-end" | "scroll"
 
 type MessageScrollerOptions = {
-  /** The scroll area's controller, from `createScrollAreaController()`. */
   scroller?: MessageScrollerScroller
-  /** How many messages arrived while the reader was away from the end. */
   unread?: number
   defaultUnread?: number
   onUnreadChange?: (unread: number, details: ChangeDetails<MessageScrollerUnreadReason>) => void
@@ -22,18 +17,12 @@ type MessageScrollerOptions = {
 
 type MessageScrollerState = {
   unread: number
-  /** False until the first frame after the scroller binds: what is there by then is history. */
   ready: boolean
-  /** The items that were there when the scroller first showed. */
   history: string[]
 }
 
-/* Elements that have played their entrance. A binding can run again for the same element (React's
-   strict mode, a re-render with new part props), and the entrance must not replay. */
 const entered = new WeakSet<HTMLElement>()
 
-/** Plays a part's entrance (`data-starting-style` for its first frame) once per element, unless it
-    sits in a message that was already there when its message scroller first showed. */
 function enter(el: HTMLElement) {
   if (entered.has(el)) return
   entered.add(el)
@@ -53,26 +42,18 @@ const messageScroller = definePrimitive({
   sync: (options) => (options.unread === undefined ? {} : { unread: options.unread }),
   api: (context) => {
     const change = createChange(context)
-    /* Items already counted or followed, so a binding that runs twice (React's strict mode, a
-       remount) never counts a message twice. */
     const arrived = new Set<string>()
     const scroller = () => context.options().scroller
-    /* With `stickToEnd` the view follows growth after it happens, so "at the end" right after a
-       message is added reads as sticking, not as the scroll position. */
     const following = () => {
       const s = scroller()
       return s ? s.isSticking() || s.isAtEnd() : true
     }
 
     return {
-      /** Brings the view down to the newest message and clears the unread count. */
       scrollToEnd(event?: Event) {
         scroller()?.scrollToEnd({ behavior: "smooth" })
         if (context.store.get().unread) change("unread", 0, { reason: "scroll-to-end", event })
       },
-      /** The root's binding: marks the history once the first frame is out, and clears the count
-          when the reader scrolls back to the end. Scroll events do not bubble, so it listens in
-          the capture phase. */
       watch(el: HTMLElement) {
         const frame = requestAnimationFrame(() => {
           context.store.set({ ready: true, history: elements(context, "item").map((item) => item.key) })
@@ -86,11 +67,8 @@ const messageScroller = definePrimitive({
           el.removeEventListener("scroll", onScroll, { capture: true })
         }
       },
-      /** An item's binding: a message that arrives after the first frame plays its entrance, counts
-          as unread while the reader is away, or brings the view down when it is the person's own. */
       arrive(el: HTMLElement, key: string, follow: boolean | undefined) {
         if (!context.store.get().ready) {
-          /* History: remembered, so a later binding of the same item never counts it. */
           arrived.add(key)
           entered.add(el)
         } else if (!arrived.has(key)) {
@@ -100,7 +78,6 @@ const messageScroller = definePrimitive({
         }
         enter(el)
         return () => {
-          /* Forget it once it has really left, so the same message can arrive again later. */
           requestAnimationFrame(() => {
             if (!el.isConnected) arrived.delete(key)
           })
@@ -125,13 +102,11 @@ const messageScroller = definePrimitive({
       }),
       bind: (el, part) => part.api.arrive(el, part.key, part.props.follow),
     }),
-    /* The words on the jump-to-latest button. */
     label: slot<{}, { unread: number }>({
       state: (state) => ({ unread: state.unread }),
       attrs: (state) => ({ "data-unread": state.unread ? String(state.unread) : undefined }),
     }),
   }),
-  /* Keep the unread count readable even at zero; an agent can bring the view to the end. */
   agent: { actions: ["scrollToEnd"] },
 })
 

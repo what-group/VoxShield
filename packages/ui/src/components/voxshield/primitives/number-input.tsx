@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/number-input`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   NumberInputControl as NumberInputControlPart,
   NumberInputDecrement as NumberInputDecrementPart,
@@ -13,16 +10,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/number-input"
 
-/* The group is usually the field's box: its focus ring is the outline, which closes in from
-   10px out on a spring, easing from its resting colour to its focus colour. Give it width and colour with `has-[input:focus-visible]:outline-…`.
-   The 10px close-in scales with --vs-flourish; at 0 the ring fades in where it sits. */
 function NumberInputGroup({ className, ...props }: React.ComponentProps<typeof NumberInputGroupPart>) {
   return (
     <NumberInputGroupPart
@@ -39,7 +32,6 @@ function NumberInputGroup({ className, ...props }: React.ComponentProps<typeof N
   )
 }
 
-/* While a stepper is held, the value leans 3px toward it, and springs back on release (scales with --vs-flourish). */
 function NumberInputControl({
   className,
   ...props
@@ -59,7 +51,6 @@ function NumberInputControl({
   )
 }
 
-/* Steppers press deep and spring back with a pop. The press scales with --vs-flourish. */
 const stepperMotion =
   "[transition:scale_calc(280ms*var(--vs-speed,1))_var(--ease-pop),translate_calc(280ms*var(--vs-speed,1))_var(--ease-pop),box-shadow_calc(120ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(120ms*var(--vs-speed,1))_var(--ease-house),color_calc(120ms*var(--vs-speed,1))_var(--ease-house),opacity_calc(120ms*var(--vs-speed,1))_var(--ease-house)] " +
   "active:scale-[calc(1-0.16*var(--vs-flourish,1))] data-disabled:active:scale-100 motion-reduce:[transition:none]!"

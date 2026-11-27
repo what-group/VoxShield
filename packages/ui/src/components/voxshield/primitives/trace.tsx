@@ -1,19 +1,5 @@
 "use client"
 
-/* Animated trace, on UI SDK's core. UI SDK ships no trace, so its lines are defined in
-   `@/components/core/trace` with `definePrimitive` and rendered here; a line that expands is UI SDK's
-   collapsible (through VoxShield's animated collapsible primitive). This file adds motion only.
-   Colours, radii and spacing stay yours (style `data-status`).
-
-   - Cascade: lines rise in one after another as they arrive.
-   - Shimmer: a running line's title has a light passing through it; it stops for reduced motion.
-   - Draw and Pop: with no icon given, the mark follows the status: a spinner while running, and a
-     tick that pops in and draws itself when the step is done.
-   - Height and Cascade: a row opens to its real height and its detail rises in; the chevron turns
-     on a spring.
-   The cascade, the tick's pop and draw and the press depth scale with --vs-flourish; the shimmer and
-   the spinner say "working" and always run. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
@@ -39,7 +25,6 @@ const keyframes = [
   "@keyframes vs-trace-pop{from{scale:0.4;opacity:0}}",
 ].join("")
 
-/* Each direct child (a line, a link, a row that expands) rises in a beat after the one above it. */
 function Trace({ className, ...props }: React.ComponentProps<typeof parts.Root>) {
   return (
     <>
@@ -65,8 +50,6 @@ function TraceLine({ className, ...props }: React.ComponentProps<typeof parts.Li
   return <parts.Line className={withClass("group/trace-line", className)} {...props} />
 }
 
-/* The light runs across the text of a running title. Its colour is the text's own, so it works on
-   any theme. */
 function TraceTitle({ className, ...props }: React.ComponentProps<typeof parts.Title>) {
   return (
     <parts.Title
@@ -86,9 +69,6 @@ function TraceTitle({ className, ...props }: React.ComponentProps<typeof parts.T
 
 const TraceDescription = parts.Description
 
-/* The mark for each status, when the icon is given no children. All four are there; the line's
-   `data-status` shows one. A mark that starts showing replays its animation, so the tick pops in and
-   draws itself the moment a step finishes. */
 const pop = "animate-[vs-trace-pop_calc(380ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] motion-reduce:animate-none"
 
 function StatusMarks() {
@@ -117,15 +97,12 @@ function StatusMarks() {
   )
 }
 
-/* Decorative. With no children it shows its line's status; pass your own icon to name the action. */
 function TraceIcon({ children, ...props }: React.ComponentProps<typeof parts.Icon>) {
   return <parts.Icon {...props}>{children ?? <StatusMarks />}</parts.Icon>
 }
 
-/* A row that expands: UI SDK's collapsible. */
 const TraceCollapsible = CollapsibleRoot
 
-/* The button around a line. It adds a chevron after the line that turns down on a spring as the row opens. */
 function TraceCollapsibleTrigger({
   className,
   children,
@@ -154,8 +131,6 @@ function TraceCollapsibleTrigger({
   )
 }
 
-/* The detail: opens to its real height, and its children rise in one after another (from the
-   collapsible primitive). */
 const TraceCollapsibleContent = CollapsiblePanelPart
 
 export {

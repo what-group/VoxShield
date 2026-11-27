@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/drawer"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --drawer-face: Drawer sheet and overscroll strip (default: --popover).
-   --drawer-ink: Drawer body text (default: --popover-foreground).
-   --drawer-accent: Primary action and hover mix (default: --primary).
-   --drawer-width: Sheet maximum width (default: 480px top/bottom; 380px left/right).
-   --drawer-radius: Free-edge corners (default: 18px).
-   --drawer-gap: Footer key spacing (default: 0.5rem).
- */
-
-/* Styled drawer: the animated primitive plus the VoxShield look. */
-
 import {
   Drawer as DrawerRoot,
   DrawerBackdrop as DrawerBackdropPart,
@@ -30,7 +19,6 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -39,7 +27,6 @@ type DrawerCloseVariant = "default" | "primary"
 
 const keyBase = cn(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 leading-none font-medium whitespace-nowrap outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  /* The primitive presses the key; colour and shadow ride the same 200ms pop. */
   "transition-[color,background-color,box-shadow,opacity,scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70",
@@ -66,8 +53,6 @@ const primarySurface = cn(
   "not-data-disabled:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.3)]",
 )
 
-/* The pill you grab. While the sheet is dragged it stretches wide and darkens on a spring,
-   and closes up again when let go. */
 const grip = cn(
   "mx-auto block h-1 w-9 shrink-0 rounded-full bg-foreground/15",
   "transition-[width,background-color] duration-[calc(380ms*var(--vs-speed,1))] ease-spring",
@@ -84,7 +69,6 @@ function Drawer({ speed, ...props }: React.ComponentProps<typeof DrawerRoot> & S
   )
 }
 
-/* A key by default. Pass `render` to use a button of your own instead. */
 function DrawerTrigger({
   className,
   ...props
@@ -103,8 +87,6 @@ function DrawerTrigger({
   )
 }
 
-/* The drawer sets this layer's opacity from how far the sheet is open, so the dim and the
-   blur behind it follow a drag frame by frame. Only its colour and blur are set here. */
 function DrawerBackdrop({
   className,
   style,
@@ -124,8 +106,6 @@ function DrawerBackdrop({
   )
 }
 
-/* The sheet. The drawer owns its position and translate; this gives it a size, a surface
-   and corners for whichever edge it comes from. */
 function DrawerContent({
   className,
   children,
@@ -139,14 +119,11 @@ function DrawerContent({
           "group/drawer flex flex-col border-0 bg-[var(--drawer-face,var(--popover))] text-[color:var(--drawer-ink,var(--popover-foreground))] outline-none",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_-8px_32px_-8px_rgb(0_0_0/0.18)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_-8px_32px_-8px_rgb(0_0_0/0.7)]",
-          /* Bottom and top: a centred sheet, rounded on its free edge. A strip below the edge
-             covers the gap when it is pulled past its rest. */
           "data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[calc(100dvh-48px)] data-[side=bottom]:w-full data-[side=bottom]:max-w-[var(--drawer-width,480px)] data-[side=bottom]:rounded-t-[var(--drawer-radius,18px)] data-[side=bottom]:pb-[max(20px,env(safe-area-inset-bottom))]",
           "data-[side=bottom]:after:absolute data-[side=bottom]:after:inset-x-0 data-[side=bottom]:after:top-full data-[side=bottom]:after:h-24 data-[side=bottom]:after:bg-[var(--drawer-face,var(--popover))]",
           "data-[side=top]:mx-auto data-[side=top]:max-h-[calc(100dvh-48px)] data-[side=top]:w-full data-[side=top]:max-w-[var(--drawer-width,480px)] data-[side=top]:rounded-b-[var(--drawer-radius,18px)]",
           "data-[side=left]:h-full data-[side=left]:w-[min(var(--drawer-width,380px),calc(100vw-48px))] data-[side=left]:rounded-r-[var(--drawer-radius,18px)]",
           "data-[side=right]:h-full data-[side=right]:w-[min(var(--drawer-width,380px),calc(100vw-48px))] data-[side=right]:rounded-l-[var(--drawer-radius,18px)]",
-          /* A sheet opened from this one rises over it: this one steps back. */
           "origin-top scale-[calc(1-var(--drawer-stack,0)*0.04)]",
           "data-dragging:cursor-grabbing",
         ),
@@ -159,7 +136,6 @@ function DrawerContent({
   )
 }
 
-/* A decorative grip for a sheet with one resting point. */
 function DrawerGrip({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="drawer-grip" aria-hidden className={cn("pt-2.5 pb-1", className)} {...props}>
@@ -168,8 +144,6 @@ function DrawerGrip({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* The grip as a button, for sheets with several snap points: a press moves to the next
-   one, arrow keys, Home and End choose one. Give it an aria-label. */
 function DrawerHandle({
   className,
   ...props
@@ -231,7 +205,6 @@ function DrawerDescription({
   )
 }
 
-/* A full-width key by default. Pass `render` for a button of your own. */
 function DrawerClose({
   className,
   variant = "default",
@@ -268,8 +241,6 @@ function DrawerShortcut({
   )
 }
 
-/* Something on the page that follows the sheet, like the app behind it scaling back. Its
-   `keyframes` run from closed to fully open. */
 function DrawerOutlet({
   className,
   ...props
@@ -293,5 +264,4 @@ export {
   DrawerTrigger,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createDrawerController, sheetPhysics } from "@workspace/ui/components/voxshield/primitives/drawer"

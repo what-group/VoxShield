@@ -2,17 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/tree"
 
-/* Styled tree: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --tree-ink: Tree label, selected label and muted details (default: --foreground; --accent-foreground selected; --muted-foreground on indicators).
-   --tree-accent: Row highlights and checked checkbox (default: --accent; --primary on checked boxes; hover at 45% light / 40% dark).
-   --tree-guide: Nested branch guide (default: --border).
-   --tree-height: Row height (default: 1.75rem).
-   --tree-radius: Row and highlight corners (default: 8px).
-   --tree-indent: Branch indentation (default: 22px).
- */
-
 import * as React from "react"
 
 import {
@@ -30,7 +19,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -44,7 +32,6 @@ const icon = {
   strokeLinejoin: "round",
 } as const
 
-/* Lets rows rendered from data know whether the tree has checkboxes. */
 const CheckableContext = React.createContext(false)
 
 function Tree<Mode extends TreeMode = "single">({
@@ -65,7 +52,6 @@ function Tree<Mode extends TreeMode = "single">({
           className={withClass(
             cn(
               "flex min-w-0 flex-col text-[13px] outline-none",
-              /* The two gliding surfaces: a light one under the pointer, the selected row's key. */
               "before:rounded-[var(--tree-radius,8px)] before:bg-[color-mix(in_oklab,var(--tree-accent,var(--accent))_45%,transparent)] dark:before:bg-[color-mix(in_oklab,var(--tree-accent,var(--accent))_40%,transparent)]",
               "after:rounded-[var(--tree-radius,8px)] after:bg-[var(--tree-accent,var(--accent))] dark:after:bg-[var(--tree-accent,var(--accent))]",
             ),
@@ -80,8 +66,6 @@ function Tree<Mode extends TreeMode = "single">({
   )
 }
 
-/* UI SDK calls an item a branch when it finds its own TreeGroup inside. Ours wraps that
-   part, so the item looks for either one and says so itself. */
 function hasGroup(children: React.ReactNode): boolean {
   return React.Children.toArray(children).some(
     (child) =>
@@ -106,7 +90,6 @@ function TreeItem({
       className={withClass(
         cn(
           "outline-none",
-          /* Focus stays on the item, and the ring is drawn on its own row. */
           "[&:focus-visible>[data-slot=tree-label]]:ring-2 [&:focus-visible>[data-slot=tree-label]]:ring-ring",
           "[&:focus-visible>[data-slot=tree-label]]:ring-offset-2 [&:focus-visible>[data-slot=tree-label]]:ring-offset-background",
         ),
@@ -119,7 +102,6 @@ function TreeItem({
   )
 }
 
-/* The row. A leaf is padded by one chevron so it lines up with the branches beside it. */
 function TreeItemLabel({
   className,
   ...props
@@ -142,7 +124,6 @@ function TreeItemLabel({
   )
 }
 
-/* The chevron. It turns as the branch opens, and gives way to a spinner while children load. */
 function TreeItemIndicator({
   className,
   children,
@@ -177,8 +158,6 @@ function TreeItemIndicator({
   )
 }
 
-/* The check draws itself. A branch with only some of its items checked shows a dash. The draw
-   scales with --vs-flourish; at 0 the check and the fill just appear. */
 function TreeItemCheckbox({
   className,
   children,
@@ -225,8 +204,6 @@ function TreeItemCheckbox({
   )
 }
 
-/* A branch's children, behind a hairline guide that drops from the chevron above.
-   The clip reaches 4px past the box, so a focus ring on a row inside is never cut. */
 function TreeGroup({
   className,
   ...props
@@ -245,7 +222,6 @@ function TreeGroup({
   )
 }
 
-/* Rows from data: what `<Tree items={...} />` renders when it has no children. */
 function TreeItems({ items }: { items: TreeItemData[] }) {
   const checkable = React.useContext(CheckableContext)
   return items.map((item) => (
@@ -279,5 +255,4 @@ export {
   TreeItems,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createTreeController, toggleTreeChecked, treeCheckedStates, treeFromPaths, visibleTreeRows } from "@workspace/ui/components/voxshield/primitives/tree"

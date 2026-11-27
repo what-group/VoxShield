@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/tabs"
 
-/* Styled tabs: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --tabs-track: Tab list well (default: --muted).
-   --tabs-key: Selected tab surface (default: --background; --accent in dark).
-   --tabs-ink: Unselected labels (default: --muted-foreground).
-   --tabs-selected-ink: Selected labels (default: --foreground).
-   --tabs-height: Tab height (default: 2rem).
-   --tabs-radius: List corners (default: 12px).
-   --tabs-key-radius: Tab key corners (default: 9px).
-   --tabs-gap: Space between tabs (default: 0.125rem).
- */
-
 import * as React from "react"
 
 import {
@@ -29,12 +16,10 @@ import {
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* One box shared by the real tab and its copy inside the key, so both lay out identically. */
 const tabBox =
   "inline-flex h-[var(--tabs-height,2rem)] shrink-0 items-center justify-center gap-1.5 rounded-[var(--tabs-key-radius,9px)] px-3 text-[13px] leading-none font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"
 
@@ -73,10 +58,9 @@ function TabsList({
       {mapChildren(children, (content) => (
         <>
           {content}
-          {/* The key: a raised surface that stretches toward the tab you pick. */}
+          {}
           <TabsIndicator>
-            {/* A copy of the labels in the selected colour, clipped to the key. It is offset by the
-                key's own moving edges, so it stays still while the key passes over it. */}
+            {}
             <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
               <span
                 className={cn(
@@ -102,8 +86,6 @@ function TabsList({
   )
 }
 
-/* The key on its own. TabsList already renders one, so add this only to a list you build from the
-   primitive parts yourself. */
 function TabsIndicator({ className, ...props }: React.ComponentProps<typeof TabsIndicatorPrimitive>) {
   return (
     <TabsIndicatorPrimitive
@@ -139,7 +121,6 @@ function TabsTab({ className, ...props }: React.ComponentProps<typeof TabsTabPri
   )
 }
 
-/* An icon inside a tab. A tab with only an icon needs an `aria-label`. */
 function TabsTabIcon({ className, ...props }: React.ComponentProps<typeof TabsTabIconPrimitive>) {
   return <TabsTabIconPrimitive className={withClass("inline-flex shrink-0 items-center justify-center [&_svg]:size-3.5", className)} {...props} />
 }
@@ -165,5 +146,4 @@ function TabsPanel({ className, ...props }: React.ComponentProps<typeof TabsPane
 
 export { Tabs, TabsIndicator, TabsList, TabsPanel, TabsPanels, TabsTab, TabsTabIcon }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createTabsController } from "@workspace/ui/components/voxshield/primitives/tabs"

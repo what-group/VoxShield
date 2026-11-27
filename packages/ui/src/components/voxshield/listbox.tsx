@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/listbox"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --listbox-surface: List frame (default: --background)
-   --listbox-ink: Option text and check (default: --foreground)
-   --listbox-highlight: Gliding highlight (default: --accent)
-   --listbox-selected: Multiple-selection box (default: --primary)
-   --listbox-radius: Frame corners (default: 12px)
-   --listbox-item-radius: Option corners (default: 8px)
-   --listbox-row-height: Minimum option height (default: 2rem)
-*/
-
-/* Styled listbox: the animated primitive plus the VoxShield look. */
-
 import {
   createListboxController,
   type ListData,
@@ -31,7 +19,6 @@ import * as React from "react"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -44,8 +31,6 @@ function CheckIcon() {
   )
 }
 
-/* The frame is a field that holds rows. It takes the field's focus ring while a row inside
-   has keyboard focus. */
 function Listbox<T = string, Multiple extends boolean | undefined = false>({
   speed,
   className,
@@ -56,7 +41,6 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
       <ListboxRoot<T, Multiple>
         {...({
           ...props,
-          /* With no children, the root's `items` render as styled rows. */
           children:
             props.children ??
             (props.items ? (state: { items?: ListData<unknown> }) => <ListboxItems items={state.items} /> : undefined),
@@ -81,7 +65,6 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
   )
 }
 
-/* A row. No background of its own: the primitive's highlight glides under it. */
 function ListboxItem<T = string>({
   className,
   ...props
@@ -102,8 +85,6 @@ function ListboxItem<T = string>({
   )
 }
 
-/* The selection mark. A single list shows a check; a multiple list a small box that fills.
-   The primitive draws the check and pops the mark in. */
 function ListboxItemIndicator({
   className,
   children,
@@ -116,7 +97,6 @@ function ListboxItemIndicator({
       className={withClass(
         cn(
           "ms-auto grid size-4 shrink-0 place-items-center text-[color:var(--listbox-ink,var(--foreground))] [&_svg]:size-4",
-          /* Multiple: a small box, empty until chosen. */
           "group-aria-multiselectable/listbox:rounded-[5px] group-aria-multiselectable/listbox:text-primary-foreground group-aria-multiselectable/listbox:[&_svg]:size-3",
           "group-aria-multiselectable/listbox:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.18)] dark:group-aria-multiselectable/listbox:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]",
           "group-aria-multiselectable/listbox:transition-[background-color,box-shadow] group-aria-multiselectable/listbox:duration-[calc(150ms*var(--vs-speed,1))]",
@@ -196,7 +176,6 @@ function ListboxSeparator({
   )
 }
 
-/* Renders items passed as data with the styled parts above. */
 function ListboxItems({ items }: { items?: ListData<unknown> }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") {

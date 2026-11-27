@@ -1,27 +1,16 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/collapsible`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { CollapsiblePanel as CollapsiblePanelPart } from "@ui-sdk/react/collapsible"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/collapsible"
 
-/* Height: the panel grows to its measured height over 380ms. Cascade: each direct child
-   rises 8px out of a 4px blur, 32ms after the one before, so the content arrives as the space
-   opens (the children jump to their start while the panel has data-starting-style, otherwise
-   their own delay would hold them visible through that first frame). On close everything
-   leaves together, quickly. Only opacity, translate and filter
-   transition on the children, so the stagger never slows their own hover states. The rise, blur and
-   stagger scale with --vs-flourish; at 0 the content only fades in as the height opens. */
 function CollapsiblePanel({ className, ...props }: React.ComponentProps<typeof CollapsiblePanelPart>) {
   return (
     <CollapsiblePanelPart

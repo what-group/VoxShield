@@ -1,20 +1,5 @@
 "use client"
 
-/* Animated diff viewer, on UI SDK's core. UI SDK ships no diff viewer, so the behaviour is defined in
-   `@/components/core/diff-viewer` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours (style `data-kind`, `data-changed`, `data-decision`,
-   `data-view` and the `data-slot` names).
-
-   Feedback (at every flourish):
-   - Direction: switching unified and split, the new layout fades in from the side of its button,
-     a few pixels, and the switch's key slides across.
-   - Height: an opened fold grows from the fold row's height to its lines, which fade in.
-   - A rejected hunk dims; the decision label rises in where the buttons were.
-   Flourish (scaled by --vs-flourish; at 0 it is simply there):
-   - Cascade: on mount, hunks rise in one after another with a little blur.
-   - Roll: the +added and −removed counts roll up to their values.
-   - Press depth on the buttons, the extra slide and blur of the view switch, the copy tick's draw. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { createParts, type PartProps, usePart } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -26,7 +11,6 @@ import { cn } from "@workspace/ui/lib/utils"
 const parts = createParts(diffViewer, { root: "div", header: "div", title: "div", actions: "div" })
 
 type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: ClassName<S>) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -37,8 +21,6 @@ const keyframes = [
   "@keyframes vs-diff-tick{from{stroke-dashoffset:1}}",
 ].join("")
 
-/* Hunks (and the row above each) rise in on mount, a beat apart. Not again after a view switch:
-   then the whole body arrives by the switch. */
 const cascade = cn(
   "animate-[vs-diff-in_calc(480ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-spring)_both]",
   "[animation-delay:calc(var(--diff-hunk-index,0)*calc(70ms*var(--vs-speed,1))*var(--vs-flourish,1)+calc(80ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
@@ -60,9 +42,6 @@ const DiffViewerHeader = parts.Header
 const DiffViewerTitle = parts.Title
 const DiffViewerActions = parts.Actions
 
-/* ---------- Counts ---------- */
-
-/* Each digit is a column of 0 to 9; the count rolls up to its value on mount and when it changes. */
 function Roll({ value }: { value: number }) {
   return (
     <span aria-hidden className="inline-flex h-[1em] overflow-hidden leading-none tabular-nums">
@@ -114,9 +93,6 @@ function DiffViewerStats({ className, children, ...props }: PartProps<"div", Sta
   )
 }
 
-/* ---------- View switch ---------- */
-
-/* The key slides between the two halves. Its surface follows the text colour; restyle it with before:. */
 function DiffViewerViewSwitch({ className, children, ...props }: PartProps<"div", StateOf<typeof diffViewer, "view-switch">>) {
   return usePart(
     diffViewer,
@@ -168,8 +144,6 @@ function DiffViewerViewOption({
     "button",
   )
 }
-
-/* ---------- Copy ---------- */
 
 function CopyIcon({ className }: { className?: string }) {
   return (
@@ -224,12 +198,9 @@ function DiffViewerCopyButton({ className, children, ...props }: PartProps<"butt
   )
 }
 
-/* ---------- Lines ---------- */
-
 const signs = { added: "+", removed: "−", context: " " } as const
 const spoken = { added: "Added: ", removed: "Removed: ", context: "" } as const
 
-/* A line's text, cut into coloured tokens; changed words carry `data-changed`. */
 const LineText = React.memo(function LineText({ line, language, words }: { line: DiffLine; language: CodeBlockLanguage; words: boolean }) {
   const segments = segmentsOf(line, language, words)
   return (
@@ -250,11 +221,7 @@ const firstPaint = 240
 
 type LinesProps = { lines: DiffLine[]; view: DiffView; language: CodeBlockLanguage; words: boolean }
 
-/* The rows of one hunk or fold, in either view. Memoised: they re-render only when their lines,
-   the view, the language or word marking change. */
 const DiffViewerLines = React.memo(function DiffViewerLines({ lines: all, view, language, words }: LinesProps) {
-  /* A very long run (a rewritten file) paints its first rows at once and the rest in a transition,
-     which React renders in slices, so the page never stops answering. */
   const [ready, setReady] = React.useState<DiffLine[] | null>(all.length > firstPaint ? null : all)
   React.useEffect(() => {
     if (ready !== all) React.startTransition(() => setReady(all))
@@ -265,7 +232,6 @@ const DiffViewerLines = React.memo(function DiffViewerLines({ lines: all, view, 
       ? splitOf(lines).map((row, i) => <SplitLine key={i} row={row} language={language} words={words} />)
       : lines.map((line, i) => <UnifiedLine key={i} line={line} language={language} words={words} />)
   if (rows.length <= chunk * 2) return rows
-  /* Long runs go in chunks the browser skips styling and laying out while they are off screen. */
   const chunks: React.ReactNode[] = []
   for (let i = 0; i < rows.length; i += chunk)
     chunks.push(
@@ -324,8 +290,6 @@ const SplitLine = React.memo(function SplitLine({ row, language, words }: { row:
     </div>
   )
 })
-
-/* ---------- Hunks and folds ---------- */
 
 function DiffViewerHunk({ value, className, ...props }: { value: string } & Omit<PartProps<"div", StateOf<typeof diffViewer, "hunk">>, "value">) {
   return usePart(
@@ -386,7 +350,6 @@ function DiffViewerFold({ value, className, children, ...props }: { value: strin
   )
 }
 
-/* An opened fold: grows from the fold row's height (`--diff-fold-height`) to its lines, which fade in. */
 function DiffViewerExpanded({ value, className, children, ...props }: { value: string } & Omit<PartProps<"div", StateOf<typeof diffViewer, "expanded">>, "value">) {
   return usePart(
     diffViewer,
@@ -413,8 +376,6 @@ function DiffViewerExpanded({ value, className, children, ...props }: { value: s
     "div",
   )
 }
-
-/* ---------- Review ---------- */
 
 const press =
   "transition-[color,background-color,box-shadow,scale] duration-[calc(160ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.05*var(--vs-flourish,1))] motion-reduce:transition-none"
@@ -466,9 +427,6 @@ function DiffViewerUndo({ value, className, children, ...props }: { value: strin
   return usePart(diffViewer, "undo", { value }, { ...props, className: withClass(cn(press, arrive), className), children: children ?? "Undo" }, "button")
 }
 
-/* ---------- Content ---------- */
-
-/* The review actions for one hunk: Reject and Accept, or the decision and Undo. */
 function Review({ value }: { value: string }) {
   return (
     <span data-slot="diff-viewer-review">
@@ -482,7 +440,6 @@ function Review({ value }: { value: string }) {
 
 type BlocksProps = { blocks: DiffBlock[]; view: DiffView; expanded: string[]; review: boolean; language: CodeBlockLanguage; words: boolean }
 
-/* Every block of the diff: folds, opened folds, hunk headers and hunks. */
 const DiffViewerBlocks = React.memo(function DiffViewerBlocks({ blocks, view, expanded, review, language, words }: BlocksProps) {
   return blocks.map((block) => {
     const gap = block.gap
@@ -522,8 +479,6 @@ const DiffViewerBlocks = React.memo(function DiffViewerBlocks({ blocks, view, ex
   })
 })
 
-/* The scrolling body. With no children it renders the whole diff. Switching views remounts the body,
-   which arrives from the side of the view chosen (split from the right, unified from the left). */
 function DiffViewerContent({ className, children, ...props }: PartProps<"div", StateOf<typeof diffViewer, "content">>) {
   return usePart(
     diffViewer,

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/toast"
 
-/* Styled toast: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --toast-face: Toast sheet and action surfaces (default: --popover; --background on action; --accent on action in dark).
-   --toast-ink: Title and description text (default: --foreground; --muted-foreground for description; --popover-foreground on sheet).
-   --toast-accent: Status icon colour (default: success green; --destructive for error; --foreground for info/warning).
-   --toast-radius: Toast corners (default: 14px).
-   --toast-padding: Toast padding (default: 0.75rem).
-   --toast-gap: Space between toast contents (default: 0.75rem).
-   --toast-width: Region width (default: 360px).
-   --toast-action-height: Action button height (default: 1.75rem).
- */
-
 import {
   Toast as ToastPrimitive,
   ToastAction as ToastActionPart,
@@ -32,12 +19,10 @@ import * as React from "react"
 import { type SpeedProps, withSpeed } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Every toast renders this unless the region is given children of its own. */
 function defaultRenderToast(item: ToastData<React.ReactNode>) {
   return (
     <Toast>
@@ -52,7 +37,6 @@ function defaultRenderToast(item: ToastData<React.ReactNode>) {
   )
 }
 
-/* The region: the primitive pins it and sizes it for the stack; this adds a focus ring. */
 function ToastRegion({
   speed,
   style,
@@ -77,7 +61,6 @@ function ToastRegion({
   )
 }
 
-/* A toast is a sheet. The primitive stacks it, brings it in on a spring and swipes it away. */
 function Toast({ className, ...props }: React.ComponentProps<typeof ToastPrimitive>) {
   return (
     <ToastPrimitive
@@ -116,7 +99,6 @@ function ToastDescription({
   )
 }
 
-/* The action is a small key, like Undo. */
 function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastActionPart>) {
   return (
     <ToastActionPart
@@ -166,8 +148,6 @@ function ToastClose({
   )
 }
 
-/* A small mark by type. As the toast arrives its tile pops in and its mark draws itself. The pop and
-   the drawing scale with --vs-flourish: at 0 the mark is simply there. */
 const draw =
   "[stroke-dasharray:1] [stroke-dashoffset:0] transition-[stroke-dashoffset] delay-[calc(260ms*var(--vs-speed,1)*var(--vs-flourish,1))] duration-[calc(260ms*var(--vs-speed,1)*var(--vs-flourish,1))] ease-house group-data-starting-style/toast:[stroke-dashoffset:1] group-data-starting-style/toast:transition-none motion-reduce:transition-none!"
 

@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/collapsible"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --collapsible-height: Trigger height (default: 2.25rem).
-   --collapsible-gap: Label and chevron gap (default: 0.75rem).
-   --collapsible-radius: Trigger corners (default: 9px).
-   --collapsible-font: Trigger label size (default: 13px).
-   --collapsible-face: Trigger surface (default: transparent; hover --foreground 4.5%; pressed --foreground 7%).
-   --collapsible-muted: Resting trigger text (default: --muted-foreground).
-   --collapsible-ink: Open and hovered trigger text (default: --foreground).
- */
-
-/* Styled collapsible: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -24,7 +12,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -37,7 +24,6 @@ function Collapsible({ speed, className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* A quiet row: muted text that wakes up on hover, with a chevron that turns when the panel opens. */
 function CollapsibleTrigger({
   className,
   children,
@@ -82,12 +68,10 @@ function CollapsibleTrigger({
   )
 }
 
-/* Height and the cascade of the content come from the primitive: put rows straight inside. */
 function CollapsiblePanel({ className, ...props }: React.ComponentProps<typeof CollapsiblePanelPart>) {
   return <CollapsiblePanelPart className={className} {...props} />
 }
 
 export { Collapsible, CollapsiblePanel, CollapsibleTrigger }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createCollapsibleController } from "@workspace/ui/components/voxshield/primitives/collapsible"

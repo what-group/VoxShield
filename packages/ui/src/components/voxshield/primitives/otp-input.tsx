@@ -1,14 +1,10 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/otp-input`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { OTPInput as OTPInputRoot, OTPInputSlot as OTPInputSlotPart } from "@ui-sdk/react/otp-input"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -18,10 +14,6 @@ export * from "@ui-sdk/react/otp-input"
 const keyframes =
   "@keyframes vs-otp-wave{0%{translate:0 0;scale:1}35%{translate:0 -5px;scale:1.07}100%{translate:0 0;scale:1}}"
 
-/* Glide: one ring, drawn by the root, glides from slot to slot under CSS anchors instead of
-   each slot lighting up. Its default look is neutral and follows the text colour; restyle it
-   with `before:` classes (radius, shadow). It fades out when the input loses focus. Its grow-in
-   scales with --vs-flourish; the glide and the fade stay. */
 function OTPInput({ className, ...props }: React.ComponentProps<typeof OTPInputRoot>) {
   return (
     <>
@@ -47,9 +39,6 @@ function OTPInput({ className, ...props }: React.ComponentProps<typeof OTPInputR
   )
 }
 
-/* Each typed character rises 12px into place from half size on `ease-pop`. When the code is
-   complete, the slots pulse once, left to right. The rise, the blur and the wave scale with
-   --vs-flourish; at 0 a character fades in and the wave doesn't play. */
 function OTPInputSlot({
   className,
   children,

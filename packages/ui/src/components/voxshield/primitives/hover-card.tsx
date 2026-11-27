@@ -1,28 +1,18 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/hover-card`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { HoverCardContent as HoverCardContentPart } from "@ui-sdk/react/hover-card"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/hover-card"
 
-/* Cascade: each direct child of the card rises in out of a blur a little after the one before it.
-   A keyframe animation, since the children have no earlier style to transition from when the card
-   first appears. The arrow is left out. */
 const cascadeKeyframes = "@keyframes vs-cascade{from{opacity:0;translate:0 8px;filter:blur(4px)}}@media (prefers-reduced-motion:reduce){@keyframes vs-cascade{from{opacity:0}}}"
 
-/* Unfold: the card grows out of its link from 0.86, 8px closer to it and out of a 6px blur,
-   settling on a spring; then its sections cascade in. It leaves in 150ms, shrinking only a little.
-   The scale below 0.95, the blur and the cascade scale with --vs-flourish. */
 function HoverCardContent<Payload = unknown>({
   className,
   ...props

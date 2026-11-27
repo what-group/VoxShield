@@ -1,18 +1,5 @@
 "use client"
 
-/* Animated file attachments, on UI SDK's core. UI SDK ships no attachment, so the behaviour is
-   defined in `@/components/core/attachment` with `definePrimitive` and rendered here; the actions
-   are UI SDK buttons. This file adds motion only. Colours, radii, shadows and spacing stay yours
-   (style `data-status`, `data-size` and `data-orientation`).
-
-   - Pop: a new attachment grows in from 80% with a blur that clears, settling with `ease-pop`.
-     The growth from below 95% and the blur scale with --vs-flourish; the fade and the gap closing stay.
-   - Leave: `remove()` shrinks and fades it, then closes the gap it leaves, so the attachments
-     after it slide over instead of jumping. Give the group's gap as `--attachment-gap`; in a
-     column, set `--attachment-collapse-x: 0` and `--attachment-collapse-y: 1` so it closes upward.
-   - The upload line fills on a spring as `progress` rises, and fades once the upload is done.
-   - An image sits dimmed and soft while it uploads and clears when it is done. */
-
 import { createParts, type PartProps } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
@@ -20,7 +7,6 @@ import { attachment, attachmentGroup } from "@workspace/ui/components/voxshield/
 import { Button } from "@workspace/ui/components/voxshield/primitives/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -54,7 +40,6 @@ function Attachment({ className, ...props }: React.ComponentProps<typeof Attachm
           "group/attachment origin-center",
           "[transition:scale_calc(520ms*var(--vs-speed,1))_var(--ease-pop),translate_calc(520ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(220ms*var(--vs-speed,1))_var(--ease-house),filter_calc(300ms*var(--vs-speed,1))_var(--ease-house)]",
           "data-starting-style:scale-[calc(0.95-0.15*var(--vs-flourish,1))] data-starting-style:translate-y-1.5 data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))] data-starting-style:transition-none",
-          /* Leave: shrink and fade, then give its room back. */
           "data-ending-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-ending-style:opacity-0 data-ending-style:blur-[calc(4px*var(--vs-flourish,1))]",
           "data-ending-style:[margin-inline-end:calc((var(--attachment-width,0px)+var(--attachment-gap,0px))*-1*var(--attachment-collapse-x,1))]",
           "data-ending-style:[margin-block-end:calc((var(--attachment-height,0px)+var(--attachment-gap,0px))*-1*var(--attachment-collapse-y,0))]",
@@ -68,7 +53,6 @@ function Attachment({ className, ...props }: React.ComponentProps<typeof Attachm
   )
 }
 
-/* An image dims and softens while its file uploads, and clears when it is done. */
 function AttachmentMedia({ className, ...props }: React.ComponentProps<typeof AttachmentMediaPart>) {
   return (
     <AttachmentMediaPart
@@ -98,7 +82,6 @@ function AttachmentDescription(props: React.ComponentProps<typeof AttachmentDesc
   return <AttachmentDescriptionPart {...props} />
 }
 
-/* The upload line: fills on a spring to `progress`, fades once the upload is over. */
 function AttachmentProgress({ className, ...props }: React.ComponentProps<typeof AttachmentProgressPart>) {
   return (
     <AttachmentProgressPart
@@ -120,8 +103,6 @@ function AttachmentActions(props: React.ComponentProps<typeof AttachmentActionsP
   return <AttachmentActionsPart {...props} />
 }
 
-/* One action: a UI SDK button. Mark it `data-action="remove"` to remove the attachment with it,
-   or use `AttachmentRemove`. */
 function AttachmentAction(props: React.ComponentProps<typeof Button>) {
   return <Button data-slot="attachment-action" {...props} />
 }
@@ -134,7 +115,6 @@ function XIcon() {
   )
 }
 
-/* The remove action: plays the attachment's exit, then calls its `onRemove`. */
 function AttachmentRemove({ children, ...props }: React.ComponentProps<typeof Button>) {
   return (
     <AttachmentAction data-action="remove" aria-label="Remove" {...props}>

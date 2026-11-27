@@ -2,34 +2,25 @@ import { type ChangeDetails, createChange, definePrimitive, isRTL } from "@ui-sd
 
 type Dir = "ltr" | "rtl"
 
-// "toggle-press" isn't in UI SDK's shared vocabulary.
 type DirChangeReason = "toggle-press" | "imperative"
 
 type DirectionOptions = {
-  /** The reading direction of the content inside, when you control it. */
   dir?: Dir
-  /** The reading direction to start with, when the part keeps it. Defaults to `"ltr"`. */
   defaultDir?: Dir
-  /** Called when the direction is asked to change. */
   onDirChange?: (dir: Dir, details: ChangeDetails<DirChangeReason>) => void
-  /** The language of the content inside, written as `lang` beside `dir`. */
   lang?: string
 }
 
 type DirectionState = {
   dir: Dir
   lang: string | undefined
-  /** How many times the direction has changed since the part mounted. */
   flips: number
 }
 
-/** The direction an element is laid out in, from its computed style. */
 function directionOf(el: Element | null | undefined): Dir {
   return isRTL(el) ? "rtl" : "ltr"
 }
 
-/** Calls `onChange` whenever a `dir` attribute anywhere in the page changes the direction `el` is
-    laid out in. Returns the function that stops watching. */
 function watchDirection(el: Element, onChange: (dir: Dir) => void) {
   let current = directionOf(el)
   const observer = new MutationObserver(() => {
@@ -56,8 +47,6 @@ const direction = definePrimitive({
   sync: (options) => ({ ...(options.dir === undefined ? {} : { dir: options.dir }), lang: options.lang }),
   api: (context) => {
     const change = createChange(context)
-    /* Count every change of direction, controlled or not, so the content can play its move only
-       after one (never on first load). */
     let last = context.store.get().dir
     context.onDestroy(
       context.store.subscribe(() => {
@@ -68,9 +57,7 @@ const direction = definePrimitive({
       }),
     )
     return {
-      /** Sets the reading direction. */
       setDir: (dir: Dir, event?: Event) => change("dir", dir, { reason: "imperative", event }),
-      /** Switches between left to right and right to left. */
       toggle: (event?: Event) =>
         change("dir", context.store.get().dir === "rtl" ? "ltr" : "rtl", { reason: "toggle-press", event }),
     }
@@ -85,7 +72,6 @@ const direction = definePrimitive({
         "data-flipped": state.flips > 0 ? "" : undefined,
       }),
     }),
-    /* A button that flips the direction. Pressed while the content reads right to left. */
     toggle: slot<{}, { dir: Dir }>({
       role: "button",
       focus: "native",

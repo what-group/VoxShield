@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/accordion"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --accordion-border: Row dividers (default: --border).
-   --accordion-radius: Trigger corners (default: 8px).
-   --accordion-padding: Trigger vertical padding (default: 0.875rem).
-   --accordion-ink: Trigger and active icon text (default: --foreground).
-   --accordion-muted: Panel and resting icon text (default: --muted-foreground).
- */
-
-/* Styled accordion: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -24,7 +14,6 @@ import {
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -37,7 +26,6 @@ function Accordion({ speed, className, ...props }: React.ComponentProps<typeof A
   )
 }
 
-/* Rows are separated by one hairline; the last row has none. */
 function AccordionItem({
   className,
   ...props
@@ -79,8 +67,7 @@ function AccordionTrigger({
           <span className="min-w-0 flex-1">
             {typeof children === "function" ? children(state) : children}
           </span>
-          {/* The chevron sits on a small disc that answers hover and press, and turns half a circle when the row opens.
-              The press scales with --vs-flourish; the turn shows the state and always runs. */}
+          {}
           <span
             aria-hidden
             className={cn(
@@ -111,8 +98,6 @@ function AccordionTrigger({
   )
 }
 
-/* Runs of plain text become one paragraph, so `Fill in your {step} here.` (three strings to React) reads as
-   one sentence; elements pass through as they are. */
 function asParagraphs(content: React.ReactNode) {
   const out: React.ReactNode[] = []
   let run: string[] = []
@@ -131,9 +116,6 @@ function asParagraphs(content: React.ReactNode) {
   return out
 }
 
-/* The motion (height and the cascade of the content) comes from the primitive. Plain text is
-   wrapped in a paragraph so it has an element to cascade; the padding sits on the children so
-   the panel can close to zero. */
 function AccordionPanel({
   className,
   children,
@@ -151,5 +133,4 @@ function AccordionPanel({
 
 export { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createAccordionController } from "@workspace/ui/components/voxshield/primitives/accordion"

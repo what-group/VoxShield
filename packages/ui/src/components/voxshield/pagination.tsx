@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/pagination"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --pagination-track: Pagination well (default: --muted)
-   --pagination-key: Current page key (default: --background, --accent in dark)
-   --pagination-ink: Page labels (default: --muted-foreground)
-   --pagination-selected-ink: Current and hovered page (default: --foreground)
-   --pagination-size: Page height and least width (default: 2rem)
-   --pagination-radius: Well corners (default: 12px)
-   --pagination-key-radius: Page corners (default: 9px)
-   --pagination-gap: Page gap (default: 0.125rem)
-*/
-
-/* Styled pagination: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -34,21 +21,17 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Every button in the row shares one box. */
 const pageBox =
   "relative inline-flex h-[var(--pagination-size,2rem)] min-w-[var(--pagination-size,2rem)] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[var(--pagination-key-radius,9px)] px-2 text-[13px] leading-none font-medium text-[color:var(--pagination-ink,var(--muted-foreground))] tabular-nums whitespace-nowrap outline-none select-none [&_svg]:size-4 [&_svg]:shrink-0"
 
-/* The primitive springs a pressed button back; this colours the hover. */
 const press =
   "transition-[color,background-color,scale] duration-[calc(200ms*var(--vs-speed,1))] hover:text-[color:var(--pagination-selected-ink,var(--foreground))] " +
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted motion-reduce:transition-none!"
 
-/* A step that has reached its end stays focusable but reads as unavailable. */
 const step = cn(
   pageBox,
   press,
@@ -95,8 +78,6 @@ function Pagination({ speed, className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/* The row is a well, and the current-page key the primitive glides along it is a raised key.
-   Without children it lays out Previous, the pages with their gaps, and Next. */
 function PaginationList({
   className,
   children,
@@ -140,7 +121,6 @@ function PaginationItem({ className, ...props }: React.ComponentProps<typeof Pag
   return <PaginationItemPart className={withClass("flex", className)} {...props} />
 }
 
-/* A page. The current one sits on the key the list glides under it, so it only darkens its number. */
 function PaginationLink({ className, ...props }: React.ComponentProps<typeof PaginationLinkPart>) {
   return (
     <PaginationLinkPart
@@ -221,7 +201,6 @@ function PaginationLast({
   )
 }
 
-/* The gap: three quiet dots in a page-sized box. */
 function PaginationEllipsis({
   className,
   children,

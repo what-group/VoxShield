@@ -4,7 +4,6 @@ import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-
 
 const isApple = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
 
-/* Names a combo takes, how they show, and how the keyboard reports the modifiers. */
 const named: Record<string, { label: string | ((apple: boolean) => string); test?: (event: KeyboardEvent) => boolean }> = {
   mod: { label: (apple) => (apple ? "⌘" : "Ctrl"), test: (event) => (isApple() ? event.metaKey : event.ctrlKey) },
   meta: { label: "⌘", test: (event) => event.metaKey },
@@ -25,7 +24,6 @@ const named: Record<string, { label: string | ((apple: boolean) => string); test
   right: { label: "→" },
 }
 
-/* `KeyboardEvent.key`, lower case, for each name that isn't a modifier. */
 const eventKey: Record<string, string> = {
   enter: "enter",
   escape: "escape",
@@ -39,7 +37,6 @@ const eventKey: Record<string, string> = {
   right: "arrowright",
 }
 
-/** What a key is called on the keycap: "mod" is ⌘ on Apple platforms and Ctrl elsewhere. */
 function keyLabel(key: string, apple = isApple()) {
   const entry = named[key.toLowerCase()]
   if (!entry) return key.length === 1 ? key.toUpperCase() : key
@@ -47,7 +44,6 @@ function keyLabel(key: string, apple = isApple()) {
 }
 
 type KbdOptions = {
-  /** Draws the key pressed in. */
   pressed?: boolean
 }
 
@@ -65,16 +61,12 @@ const kbd = definePrimitive({
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
     }),
   }),
-  /* The keycap reports its pressed state without offering a keyboard action. */
   agent: { actions: [] },
 })
 
 type KbdComboOptions = {
-  /** The keys, in order: names like "mod", "shift", "alt", "enter", "escape", or a character. */
   keys?: string[]
-  /** Sinks every key, one after another. */
   pressed?: boolean
-  /** Sinks each key while it is held on the real keyboard. */
   listen?: boolean
 }
 
@@ -82,9 +74,7 @@ type KbdComboState = {
   content: string
   keys: string[]
   pressed: boolean
-  /** The names in `keys` the keyboard is holding now. */
   held: string[]
-  /** False on the server and for the first client render, so the page hydrates without a mismatch. */
   apple: boolean
 }
 
@@ -115,7 +105,6 @@ const kbdCombo = definePrimitive({
         }),
       )
     return {
-      /** Follows the keyboard while `listen` is on. Returns the function that stops it. */
       watch() {
         context.store.set({ apple: isApple() })
         const onDown = (event: KeyboardEvent) => {
@@ -126,7 +115,6 @@ const kbdCombo = definePrimitive({
         const onUp = (event: KeyboardEvent) => {
           if (!context.options().listen) return
           down.delete(event.key.toLowerCase())
-          /* With Command held, browsers send no keyup for the other keys: let go of them with it. */
           if (event.key === "Meta") down.clear()
           read(event)
         }

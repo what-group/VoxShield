@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/context-menu"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --context-menu-face: Menu sheet surface (default: --popover).
-   --context-menu-ink: Menu text (default: --popover-foreground).
-   --context-menu-accent: Row highlight (default: --accent).
-   --context-menu-danger: Destructive row text and highlight (default: --destructive).
-   --context-menu-radius: Sheet corners (default: 14px).
-   --context-menu-item-radius: Row corners (default: 8px).
-   --context-menu-row-height: Minimum row height (default: 2rem).
- */
-
-/* Styled context menu: the styled menu (same sheet, rows, highlight and checks) with the
-   context-menu unfold from `@/components/primitives/context-menu`. */
-
 import * as React from "react"
 
 import { contextMenuMotion } from "@workspace/ui/components/voxshield/primitives/context-menu"
@@ -40,7 +27,6 @@ import {
 import { useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -51,7 +37,6 @@ function ContextMenuSubContent<Payload = unknown>({ className, ...props }: React
   return <MenuSubContent<Payload> className={withClass(contextTheme, className)} {...props} />
 }
 
-/* Supply our sheet for the shared menu's data shorthand as well as composed content. */
 function ContextMenu({ children, ...props }: React.ComponentProps<typeof Menu>) {
   const hasContent = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && (child.type === ContextMenuContent || child.type === MenuContent),
@@ -66,7 +51,6 @@ function ContextMenu({ children, ...props }: React.ComponentProps<typeof Menu>) 
   )
 }
 
-/* Opens right at the pointer, so only a hair of offset. */
 function ContextMenuContent<Payload = unknown>({
   className,
   sideOffset = 2,

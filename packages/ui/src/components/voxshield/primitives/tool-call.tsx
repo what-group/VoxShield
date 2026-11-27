@@ -1,21 +1,5 @@
 "use client"
 
-/* Animated tool call, on UI SDK's core. UI SDK ships no tool call, so its parts are defined in
-   `@/components/core/tool-call` with `definePrimitive` and rendered here; the body that opens is UI
-   SDK's collapsible (through VoxShield's animated collapsible primitive), controlled by the tool
-   call's own `open`, so the card is one component to an agent. This file adds motion only.
-   Colours, radii and spacing stay yours (style `data-status`).
-
-   Feedback (runs at any --vs-flourish):
-   - Spinner: a running call's mark turns; a running title has a light passing through it.
-   - Height: the body opens to its real height; the chevron turns.
-   - Fade: a status label that changes fades in.
-   Flourish (scaled by --vs-flourish, gone at 0):
-   - Rise: the card rises in when it arrives.
-   - Draw and Pop: the done tick pops in and draws itself; the failed and denied marks pop.
-   - Direction: a new status label rises into place; the body's sections cascade in.
-   - Press depth on the header. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { type PartProps, usePart, usePrimitive, type PrimitiveHandle } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -41,9 +25,7 @@ const keyframes = [
   "@keyframes vs-tool-call-label{from{opacity:0;translate:0 calc(6px*var(--vs-flourish,1));filter:blur(calc(3px*var(--vs-flourish,1)))}}",
 ].join("")
 
-/* The instance, for the parts that hand changes back to it (the collapsible's open). */
 const HandleContext = React.createContext<PrimitiveHandle<typeof toolCall> | null>(null)
-/** The tool call around this part: its `state` and `api` (`setOpen`, `toggle`). */
 function useToolCall() {
   const handle = React.use(HandleContext)
   if (!handle) throw new Error("Tool call parts must be inside <ToolCall>.")
@@ -52,8 +34,6 @@ function useToolCall() {
 
 type RootProps = ToolCallOptions & Omit<PartProps<"div", StateOf<typeof toolCall, "root">>, "title">
 
-/* The card rises in when it arrives. Its body is UI SDK's collapsible, controlled by the tool
-   call's `open`: an agent's `setOpen` on the collapsible comes back here through `onOpenChange`. */
 function ToolCall({
   name,
   title,
@@ -103,7 +83,6 @@ function ToolCall({
   )
 }
 
-/* The header: a button that opens the body, with a chevron after it that turns as it opens. */
 function ToolCallTrigger({ className, children, ...props }: React.ComponentProps<typeof CollapsibleTriggerPart>) {
   return (
     <CollapsibleTriggerPart
@@ -131,12 +110,8 @@ function ToolCallTrigger({ className, children, ...props }: React.ComponentProps
   )
 }
 
-/* The body: opens to its real height, its sections rising in one after another. */
 const ToolCallContent = CollapsiblePanelPart
 
-/* The mark for each status, when the icon is given no children. All six are there; the card's
-   `data-status` shows one. A mark that starts showing replays its animation, so the tick pops in
-   and draws itself the moment the call finishes. */
 const pop = "animate-[vs-tool-call-pop_calc(380ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] motion-reduce:animate-none"
 
 function StatusMarks() {
@@ -173,12 +148,10 @@ function StatusMarks() {
   )
 }
 
-/* Decorative. With no children it shows the call's status; pass your own icon to name the tool. */
 function ToolCallIcon({ children, ...props }: PartProps<"span", StateOf<typeof toolCall, "icon">>) {
   return usePart(toolCall, "icon", {}, { ...props, children: children ?? <StatusMarks /> }, "span")
 }
 
-/* The light runs across a running title. Its colour is the text's own, so it works on any theme. */
 function ToolCallTitle({ className, ...props }: PartProps<"span", StateOf<typeof toolCall, "title">>) {
   return usePart(
     toolCall,
@@ -204,8 +177,6 @@ function ToolCallName(props: PartProps<"code", StateOf<typeof toolCall, "name">>
   return usePart(toolCall, "name", {}, props, "code")
 }
 
-/* The status in words. With no children it says the status ("Running", "Needs approval"); a new
-   label rises into place. */
 function ToolCallStatusText({ className, children, ...props }: PartProps<"span", StateOf<typeof toolCall, "status">>) {
   return usePart(
     toolCall,
@@ -231,7 +202,6 @@ function ToolCallDuration(props: PartProps<"span", StateOf<typeof toolCall, "dur
   return usePart(toolCall, "duration", {}, props, "span")
 }
 
-/* "Input", "Output" or "Error": a label and its value. */
 function ToolCallSection({ kind, ...props }: PartProps<"div", StateOf<typeof toolCall, "section">> & { kind?: "input" | "output" | "error" }) {
   return usePart(toolCall, "section", { kind }, props, "div")
 }

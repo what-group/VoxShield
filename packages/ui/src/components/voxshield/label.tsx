@@ -2,31 +2,16 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/label"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --label-ink: Resting label text (default: --muted-foreground)
-   --label-focus: Focused label and marker text (default: --foreground)
-   --label-invalid: Invalid label and marker text (default: --destructive)
-   --label-marker: Marker surface (default: --muted)
-   --label-marker-ink: Resting marker text (default: --muted-foreground)
-   --label-font: Label text size (default: 13px)
-   --label-gap: Label to marker gap (default: 0.375rem)
-   --label-marker-radius: Marker corners (default: 9999px)
-*/
-
-/* Styled label: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import { Label as LabelPrimitive, LabelMarker as LabelMarkerPrimitive } from "@workspace/ui/components/voxshield/primitives/label"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Quiet at rest, full ink while its control has focus, destructive while the control is invalid. */
 function Label({ speed, className, ...props }: React.ComponentProps<typeof LabelPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -45,13 +30,11 @@ function Label({ speed, className, ...props }: React.ComponentProps<typeof Label
   )
 }
 
-/* A small pill for "Required" or "Optional" that pops when the control is focused or invalid. */
 function LabelMarker({ className, ...props }: React.ComponentProps<typeof LabelMarkerPrimitive>) {
   return (
     <LabelMarkerPrimitive
       className={cn(
         "rounded-[var(--label-marker-radius,9999px)] bg-[var(--label-marker,var(--muted))] px-1.5 py-[3px] text-[10.5px] leading-none font-medium text-[color:var(--label-marker-ink,var(--muted-foreground))]",
-        /* The pop stays on scale, opacity and lift; the colours shift on the house ease. */
         "[transition:scale_calc(420ms*var(--vs-speed,1))_var(--ease-pop),opacity_calc(420ms*var(--vs-speed,1))_var(--ease-pop),translate_calc(420ms*var(--vs-speed,1))_var(--ease-pop),color_calc(180ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(180ms*var(--vs-speed,1))_var(--ease-house)]",
         "motion-reduce:[transition:none]!",
         "group-data-focused/vs-label:bg-[color-mix(in_oklab,var(--label-marker,var(--foreground))_7%,transparent)] group-data-focused/vs-label:text-[color:var(--label-focus,var(--foreground))]",

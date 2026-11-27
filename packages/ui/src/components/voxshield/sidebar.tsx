@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/sidebar"
 
-/* Styled sidebar: the animated primitive plus the VoxShield look. A group can fold away with the
-   collapsible's height and cascade: pass `collapsible` (and `defaultOpen`) to SidebarGroup. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --sidebar-face: Sidebar surface (default: --muted at 45%; --card in dark).
-   --sidebar-ink: Labels and text (default: --muted-foreground; --foreground for active text).
-   --sidebar-key: Selected page surface (default: --background; --accent in dark).
-   --sidebar-radius: Menu key corners (default: 9px).
-   --sidebar-height: Menu item height (default: 2rem).
-   --sidebar-width: Expanded sidebar width (default: 15rem).
-   --sidebar-width-collapsed: Collapsed rail width (default: 3.5rem).
-   --sidebar-width-mobile: Mobile sheet width (default: 17rem).
- */
-
 import * as React from "react"
 
 import {
@@ -44,7 +30,6 @@ import {
 import { type SpeedProps, withSpeed } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* Adds the look to a `className` that may be a function of the part's state. */
 function look<S>(className: string | ((state: S) => string | undefined) | undefined, ...base: string[]) {
   return typeof className === "function" ? (state: S) => cn(...base, className(state)) : cn(...base, className)
 }
@@ -61,7 +46,6 @@ function Sidebar({ className, ...props }: React.ComponentProps<typeof SidebarRoo
       className={look(
         className,
         "bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,transparent))] text-[color:var(--sidebar-ink,var(--foreground))] shadow-[inset_-1px_0_0_rgb(0_0_0/0.07)] dark:bg-[var(--sidebar-face,var(--card))] dark:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07)]",
-        /* As a sheet over the page it is the same tone, made opaque, and lifts off with a shadow. */
         "data-mobile:bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,var(--background)))] data-mobile:shadow-[inset_-1px_0_0_rgb(0_0_0/0.07),16px_0_40px_-16px_rgb(0_0_0/0.3)] dark:data-mobile:bg-card dark:data-mobile:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07),16px_0_40px_-12px_rgb(0_0_0/0.7)]",
       )}
       {...props}
@@ -73,7 +57,6 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<typeof Side
   return <SidebarHeaderPart className={look(className, "flex h-12 shrink-0 items-center gap-2 px-2")} {...props} />
 }
 
-/* The key is the same surface as a selected tab: it lifts off the sidebar's well. */
 function SidebarContent({ className, ...props }: React.ComponentProps<typeof SidebarContentPart>) {
   return (
     <SidebarContentPart
@@ -96,7 +79,6 @@ function SidebarGroup({
   onOpenChange,
   ...props
 }: React.ComponentProps<typeof SidebarGroupPart> & {
-  /** The label becomes a trigger that folds the group away. */
   collapsible?: boolean
   defaultOpen?: boolean
   open?: boolean
@@ -161,7 +143,6 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<typeof Sideba
   return <SidebarMenuPart className={look(className, "flex flex-col gap-px")} {...props} />
 }
 
-/* 40px wide on the rail with the icon centred, so nothing moves sideways as the labels fold. */
 function SidebarMenuButton({ className, ...props }: React.ComponentProps<typeof SidebarMenuButtonPart>) {
   return (
     <SidebarMenuButtonPart

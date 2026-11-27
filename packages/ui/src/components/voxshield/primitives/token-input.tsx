@@ -1,12 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/token-input`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Token: pops in when added (scale 0.4 to 1 on `ease-pop`, with a short blur).
-   - Token remove: Press.
-   - The blur, the press and all but a 0.95 start of the pop scale with --vs-flourish. */
-
 import {
   TokenInputToken as TokenInputTokenPart,
   TokenInputTokenRemove as TokenInputTokenRemovePart,
@@ -15,7 +8,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }

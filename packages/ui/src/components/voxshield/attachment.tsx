@@ -2,22 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/attachment"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --attachment-face: File surface; default: bg-background.
-   --attachment-ink: File text; default: text-foreground.
-   --attachment-muted: File details; default: text-muted-foreground.
-   --attachment-radius: File corners; default: rounded-[12px].
-   --attachment-font: Filename size; default: text-[13px].
-   --attachment-media-size: Preview size; default: size-10.
-   --attachment-gap: File gap; default: gap-2.5.
-   --attachment-padding: File padding; default: p-1.5.
-*/
-
-/* Styled file attachments: the animated primitive plus the VoxShield look. A file sits on a small
-   sheet with its picture or icon in a well; not sent yet, the hairline is dashed; uploading, a thin
-   line fills along the foot; on error the hairline and icon turn destructive. The actions are
-   VoxShield buttons, so an attachment sits well beside a file input. */
-
 import * as React from "react"
 
 import {
@@ -35,7 +19,6 @@ import { Button } from "@workspace/ui/components/voxshield/button"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -50,10 +33,8 @@ function Attachment({ speed, className, children, ...props }: React.ComponentPro
             "shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.05)] dark:bg-[var(--attachment-face,color-mix(in_oklab,var(--accent)_40%,transparent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]",
             "has-[>[data-slot=attachment-trigger]:hover]:bg-[color-mix(in_oklab,var(--background),var(--foreground)_3%)]",
             "has-[>[data-slot=attachment-trigger]:focus-visible]:ring-2 has-[>[data-slot=attachment-trigger]:focus-visible]:ring-ring has-[>[data-slot=attachment-trigger]:focus-visible]:ring-offset-2 has-[>[data-slot=attachment-trigger]:focus-visible]:ring-offset-background",
-            /* Not sent yet: a dashed line instead of the hairline. */
             "data-[status=idle]:bg-transparent data-[status=idle]:shadow-none data-[status=idle]:outline data-[status=idle]:outline-1 data-[status=idle]:-outline-offset-1 data-[status=idle]:outline-dashed data-[status=idle]:outline-foreground/20",
             "data-[status=error]:shadow-[0_0_0_1px_color-mix(in_oklab,var(--destructive)_45%,transparent),0_1px_2px_rgb(0_0_0/0.05)]",
-            /* Sizes and the two shapes. */
             "data-[orientation=horizontal]:min-w-44 data-[orientation=horizontal]:items-center",
             "data-[orientation=horizontal]:data-[size=default]:gap-[var(--attachment-gap,0.625rem)] data-[orientation=horizontal]:data-[size=default]:p-[var(--attachment-padding,0.375rem)] data-[orientation=horizontal]:data-[size=default]:pe-2",
             "data-[orientation=horizontal]:data-[size=sm]:gap-2 data-[orientation=horizontal]:data-[size=sm]:p-1 data-[orientation=horizontal]:data-[size=sm]:pe-1.5",
@@ -70,7 +51,6 @@ function Attachment({ speed, className, children, ...props }: React.ComponentPro
   )
 }
 
-/* The picture or the file-type icon, in a well. */
 function AttachmentMedia({ className, ...props }: React.ComponentProps<typeof AttachmentMediaPrimitive>) {
   return (
     <AttachmentMediaPrimitive
@@ -131,7 +111,6 @@ function AttachmentDescription({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-/* The upload line along the foot. Put it anywhere inside the attachment. */
 function AttachmentProgress({ className, ...props }: React.ComponentProps<typeof AttachmentProgressPrimitive>) {
   return (
     <AttachmentProgressPrimitive
@@ -156,8 +135,6 @@ function AttachmentActions({ className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/* A VoxShield button, ghost and small unless you say otherwise. On a picture tile it sits on a
-   key so it reads over the image. */
 function AttachmentAction({
   variant,
   size = "icon-sm",
@@ -191,7 +168,6 @@ function XIcon() {
   )
 }
 
-/* The remove action: the attachment leaves, then calls its `onRemove`. */
 function AttachmentRemove({ children, ...props }: React.ComponentProps<typeof AttachmentAction>) {
   return (
     <AttachmentAction data-action="remove" aria-label="Remove" {...props}>
@@ -200,12 +176,10 @@ function AttachmentRemove({ children, ...props }: React.ComponentProps<typeof At
   )
 }
 
-/* A button over the whole attachment, to open or preview the file. */
 function AttachmentTrigger({ className, ...props }: React.ComponentProps<typeof AttachmentTriggerPrimitive>) {
   return <AttachmentTriggerPrimitive className={withClass("absolute inset-0 z-10 cursor-pointer rounded-[inherit] outline-none", className)} {...props} />
 }
 
-/* A row that scrolls sideways when the files do not fit. */
 function AttachmentGroup({ speed, className, ...props }: React.ComponentProps<typeof AttachmentGroupPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>

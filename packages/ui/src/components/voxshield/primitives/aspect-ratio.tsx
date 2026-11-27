@@ -1,16 +1,5 @@
 "use client"
 
-/* Animated aspect ratio, on UI SDK's core. UI SDK ships no aspect ratio, so the frame is defined
-   in `@/components/core/aspect-ratio` with `definePrimitive` and rendered here. The image inside
-   is UI SDK's own avatar primitive (`@ui-sdk/react/avatar`), which already knows when an image
-   has loaded or failed, under a name that fits a photo. This file adds motion only. Colours,
-   radii and shadows stay yours.
-
-   - A new `ratio` is reached on a spring: the frame reshapes instead of snapping.
-   - `AspectRatioImage` fades up out of an 18px blur and a 1.08 zoom once it has loaded, so a
-     photo never paints in strips. A new `src` plays it again. Until then, its children (a
-     placeholder) show. The blur, zoom and rise scale with --vs-flourish; the fade always plays. */
-
 import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar"
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -18,7 +7,6 @@ import * as React from "react"
 import { aspectRatio } from "@workspace/ui/components/voxshield/core/aspect-ratio-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
@@ -46,14 +34,10 @@ function AspectRatioImage({
   onLoadingStatusChange,
   ...props
 }: Omit<React.ComponentProps<typeof AvatarImage>, "children"> & {
-  /** Shown until the image has loaded, and if it fails: a colour, a blurred thumbnail, a caption. */
   children?: React.ReactNode
-  /** Runs when the image starts loading, loads or fails. */
   onLoadingStatusChange?: AvatarProps["onLoadingStatusChange"]
 }) {
   return (
-    /* Keyed by the source, so each new photo gets its own entrance. The frame is the image for
-       screen readers and agents: it carries the description, and is hidden when there is none. */
     <Avatar
       key={typeof src === "string" ? src : undefined}
       onLoadingStatusChange={onLoadingStatusChange}

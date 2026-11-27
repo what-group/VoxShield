@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/autocomplete"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --autocomplete-face: Input and popup surfaces (default: --background / --popover).
-   --autocomplete-ink: Input, label, matched and popup text (default: --foreground / --popover-foreground).
-   --autocomplete-accent: Highlighted suggestion surface (default: --accent).
-   --autocomplete-radius: Popup corners (default: 14px).
-   --autocomplete-height: Input height (default: 2.25rem).
- */
-
-/* Styled autocomplete: the animated primitive plus the VoxShield look. */
-
 import {
   Autocomplete as AutocompleteRoot,
   AutocompleteArrow as AutocompleteArrowPart,
@@ -37,7 +27,6 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -58,9 +47,6 @@ function XIcon() {
   )
 }
 
-/* Renders no element of its own. */
-/* A popover on wide screens and a sheet from the bottom edge on small touch screens (UI SDK's
-   presentation="auto"). Pass presentation="popover" to keep it floating everywhere. */
 function Autocomplete({ speed, presentation = "auto", ...props }: React.ComponentProps<typeof AutocompleteRoot> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -81,8 +67,6 @@ function AutocompleteLabel({
   )
 }
 
-/* The row that holds the input, with the clear button and the trigger laid over its right
-   edge. A leading svg sits over its left edge. */
 function AutocompleteControl({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -116,7 +100,6 @@ function AutocompleteInput({
           "aria-invalid:ring-destructive/25 aria-invalid:[--field-line:var(--destructive)] dark:aria-invalid:[--field-line:var(--destructive)]",
           "data-readonly:bg-muted/50",
           "data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:text-muted-foreground",
-          /* Room for what the control lays over it. */
           "group-has-[>svg]/control:pl-9",
           "group-has-[[data-slot=autocomplete-trigger]]/control:pr-9 group-has-[[data-slot=autocomplete-clear]]/control:pr-9",
           "group-has-[[data-slot=autocomplete-trigger]]/control:group-has-[[data-slot=autocomplete-clear]]/control:pr-16",
@@ -152,7 +135,6 @@ function AutocompleteTrigger({
   )
 }
 
-/* Only in the page while there is text, so it enters from its starting style. */
 function AutocompleteClear({
   className,
   children,
@@ -190,12 +172,8 @@ function AutocompleteContent({
           "[--list-height:var(--available-height)]",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-       the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-       home indicator and shows a grip. */
     "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
     "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-    /* UI SDK moves the input into a header at the top of the sheet; inset it like the list rows. */
     "data-[presentation=sheet]:[&>[data-slot=autocomplete-header]]:px-3 data-[presentation=sheet]:[&>[data-slot=autocomplete-header]]:pb-1",
     "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
         ),
@@ -231,7 +209,6 @@ function AutocompleteList({
         cn(
           "max-h-[min(calc(var(--list-height,100vh)-8px),18rem)] scroll-py-1.5 overflow-y-auto overscroll-contain rounded-[var(--autocomplete-radius,14px)] p-1.5 outline-none",
           "group-has-[[data-slot=autocomplete-empty][data-empty]]/content:hidden",
-          /* The gliding highlight, in the row's shape and colour. */
           "before:rounded-[8px] before:bg-[var(--autocomplete-accent,var(--accent))]",
         ),
         className,
@@ -262,7 +239,6 @@ function AutocompleteItem({
   )
 }
 
-/* The matched part of the suggestion reads stronger; the rest steps back slightly. */
 function AutocompleteItemText({
   className,
   ...props
@@ -348,7 +324,6 @@ function AutocompleteStatus({
   )
 }
 
-/* Renders suggestions passed as data with the styled parts above. */
 function AutocompleteItems({ items }: { items?: ListData<string> }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") {

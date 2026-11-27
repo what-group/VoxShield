@@ -1,14 +1,5 @@
 "use client"
 
-/* Animated skeleton, on UI SDK's core. UI SDK ships no skeleton, so the behaviour is defined in
-   `@/components/core/skeleton` with `definePrimitive` and rendered here with shadcn's part name
-   (Skeleton) plus SkeletonSwap. This file adds motion only. Colours, radii and sizes stay yours.
-
-   - Shimmer: a soft band of light sweeps across each block, then rests a moment (`data-shimmer`).
-   - Swap: when `loading` ends, the placeholders fade out and each direct child of the content rises
-     out of a light blur, one after another. Both layers share one grid cell, so nothing jumps.
-   The shimmer and the cross-fade are feedback. The rise, blur and stagger scale with --vs-flourish. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
@@ -16,10 +7,8 @@ import * as React from "react"
 import { skeleton, skeletonSwap } from "@workspace/ui/components/voxshield/core/skeleton-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* The sweep crosses, then rests a moment before the next one. */
 const keyframes = "@keyframes vs-shimmer{0%{translate:-100% 0}62%,100%{translate:100% 0}}"
 
-/* A class name that may be a function of the part's state, merged after ours. */
 function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
   return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
 }
@@ -27,8 +16,6 @@ function withClass<S>(ours: string, theirs: string | ((state: S) => string | und
 const { Root: SkeletonRoot } = createParts(skeleton, { root: "div" })
 const swap = createParts(skeletonSwap, { root: "div", fallback: "div", content: "div" })
 
-/* Shimmer: the band follows the text colour by default; set --vs-shimmer to change it. With reduced
-   motion the block stays still. */
 function Skeleton({ className, ...props }: React.ComponentProps<typeof SkeletonRoot>) {
   return (
     <>
@@ -53,8 +40,6 @@ function Skeleton({ className, ...props }: React.ComponentProps<typeof SkeletonR
 
 type SwapState = StateOf<typeof skeletonSwap, "root">
 
-/* Shows `fallback` (your skeletons) while `loading`, then crossfades to `children`. Content that
-   mounts only once loaded gets the same entrance through @starting-style. */
 function SkeletonSwap({
   loading,
   fallback,
@@ -65,7 +50,6 @@ function SkeletonSwap({
 }: Omit<React.ComponentProps<typeof swap.Root>, "loading" | "children"> & {
   loading: boolean
   fallback: React.ReactNode
-  /** Classes for the content layer, whose direct children cascade in. */
   contentClassName?: string
   children?: React.ReactNode
 }) {

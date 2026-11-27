@@ -1,19 +1,5 @@
 "use client"
 
-/* An animated form, on UI SDK's core and UI SDK's Field. The form's own behaviour (running your
-   `submit`, its status, server errors on the right fields) is defined in `@/components/core/form`
-   with `definePrimitive` and rendered here. The fields are UI SDK's Field, through VoxShield's
-   animated field primitive, under shadcn's names: FormItem (and FormField) is Field, FormLabel is
-   FieldLabel, FormControl is FieldControl, FormDescription is FieldDescription and FormMessage is
-   FieldError. This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - While the form submits, its fields settle back a little and come forward again after.
-   - FormSubmit: Press; its label changes by Direction (up) to the pending label with a spinner,
-     then to the success label as a check draws itself; refused, it comes back down to the start.
-   - FormStatus opens its own height and rises in out of a blur, as a field's error does.
-   Feedback always runs (the fields dimming, the label cross-fade, heights, the spinner). The press,
-   the labels' travel and blur, the drawn check and the status's rise scale with --vs-flourish. */
-
 import { createParts, type PartProps, usePart } from "@ui-sdk/react/primitive"
 import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
@@ -30,7 +16,6 @@ import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: FormRoot } = createParts(form, { root: "form" })
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -51,8 +36,6 @@ function Form({ className, ...props }: React.ComponentProps<typeof FormRoot>) {
   )
 }
 
-/* Each label sits in the same grid cell; the one for the current status is in place, the ones
-   before it have risen out of the top and the ones after wait below. */
 const label = cn(
   "col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]",
   "transition-[opacity,translate,filter] duration-[calc(420ms*var(--vs-speed,1))] ease-spring",
@@ -62,9 +45,7 @@ const label = cn(
 const hidden = "pointer-events-none opacity-0 blur-[calc(3px*var(--vs-flourish,1))]"
 
 type FormSubmitProps = Omit<PartProps<"button", StateOf<typeof form, "submit">>, "type"> & {
-  /** What the button says while the form submits. */
   pendingLabel?: React.ReactNode
-  /** What the button says once the submission succeeds. */
   successLabel?: React.ReactNode
 }
 
@@ -101,7 +82,7 @@ function FormSubmit({ className, children, pendingLabel = "Sending", successLabe
               {pendingLabel}
             </span>
             <span data-label="success" aria-hidden={at !== 2 || undefined} className={cn(label, place(2))}>
-              {/* Draw: the check strokes itself in once the label is in place. */}
+              {}
               <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden>
                 <path
                   d="M3.5 8.5 6.5 11.5 12.5 4.5"
@@ -127,7 +108,6 @@ function FormSubmit({ className, children, pendingLabel = "Sending", successLabe
   )
 }
 
-/* One line about the whole submission. With no children it shows the message `submit` returned. */
 function FormStatus({ className, children, ...props }: PartProps<"p", StateOf<typeof form, "status">>) {
   return usePart(
     form,
@@ -150,8 +130,6 @@ function FormStatus({ className, children, ...props }: PartProps<"p", StateOf<ty
   )
 }
 
-/* shadcn's names for UI SDK's field parts. A field takes `name`, and its control and errors wire
-   themselves; there is no separate controller to render. */
 const FormItem = Field
 const FormField = Field
 const FormLabel = FieldLabel

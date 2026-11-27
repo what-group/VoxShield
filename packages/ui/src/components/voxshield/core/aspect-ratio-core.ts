@@ -1,7 +1,6 @@
 import { css, definePrimitive } from "@ui-sdk/core"
 
 type AspectRatioOptions = {
-  /** Width divided by height, like `16 / 9`. @defaultValue 1 */
   ratio?: number
 }
 
@@ -23,7 +22,6 @@ const aspectRatio = definePrimitive({
       }),
     }),
   }),
-  /* Agents can read the frame ratio; its content owns any actions. */
   agent: { actions: [] },
 })
 

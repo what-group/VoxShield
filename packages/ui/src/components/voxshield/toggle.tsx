@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/toggle"
 
-/* Styled toggle: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --toggle-track: Group well and standalone pressed fill (default: --muted).
-   --toggle-key: Pressed key in a group (default: --background; --accent in dark).
-   --toggle-ink: Toggle text (default: --muted-foreground; --foreground when hovered or pressed).
-   --toggle-radius: Toggle corners (default: 8px small; 9px medium).
-   --toggle-group-radius: Group corners (default: 12px).
-   --toggle-gap: Space between grouped toggles (default: 0.125rem).
-   --toggle-height: Toggle height and icon width (default: 1.75rem small; 2rem medium).
- */
-
 import * as React from "react"
 
 import {
@@ -24,7 +12,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -38,10 +25,6 @@ const sizes: Record<ToggleSize, string> = {
   icon: "size-[var(--toggle-height,2rem)] rounded-[var(--toggle-radius,9px)] [&_svg]:size-4",
 }
 
-/* The pressed surface is the primitive's `before:` layer, which pops in.
-   On its own, a toggle sits flat on the page and sinks into a small well while pressed.
-   Inside a group (which gives its toggles data-orientation), the group is the well and
-   the pressed toggles rise out of it as keys. */
 function Toggle({
   speed,
   className,
@@ -60,12 +43,10 @@ function Toggle({
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "not-data-disabled:hover:text-[color:var(--toggle-ink,var(--foreground))] data-pressed:text-[color:var(--toggle-ink,var(--foreground))]",
             "data-disabled:cursor-not-allowed data-disabled:opacity-45",
-            /* Alone: flat, then sunk. */
             "not-data-orientation:not-data-disabled:not-data-pressed:hover:bg-foreground/[0.03] dark:not-data-orientation:not-data-disabled:not-data-pressed:hover:bg-foreground/[0.035]",
             "not-data-orientation:before:bg-[var(--toggle-track,var(--muted))]",
             "not-data-orientation:before:shadow-[inset_0_1px_2px_rgb(0_0_0/0.13),inset_0_0_0_1px_rgb(0_0_0/0.07)]",
             "dark:not-data-orientation:before:shadow-[inset_0_1px_2px_rgb(0_0_0/0.55),inset_0_0_0_1px_rgb(255_255_255/0.05)]",
-            /* In a group: keys rising out of the well. The hover highlight glides (group). */
             "data-orientation:focus-visible:ring-offset-muted",
             "data-orientation:before:bg-[var(--toggle-key,var(--background))]",
             "data-orientation:before:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
@@ -89,7 +70,6 @@ function ToggleIcon({ className, ...props }: React.ComponentProps<typeof ToggleI
   )
 }
 
-/* The well. */
 function ToggleGroup({ speed, className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -112,5 +92,4 @@ function ToggleGroup({ speed, className, ...props }: React.ComponentProps<typeof
 
 export { Toggle, ToggleGroup, ToggleIcon }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createToggleController, createToggleGroupController } from "@workspace/ui/components/voxshield/primitives/toggle"

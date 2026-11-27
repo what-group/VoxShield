@@ -1,67 +1,44 @@
 import { type ChangeDetails, createChange, createRovingFocus, css, definePrimitive } from "@ui-sdk/core"
 
-/* ---------------------------------------------------------------- types */
-
-/** What the chart draws. `pie` and `donut` are the same ring with a different hole. */
 type ChartType = "bar" | "line" | "area" | "pie" | "donut"
-/** `vertical` bars stand up from the bottom; `horizontal` bars run from the left. Lines and areas are always vertical. */
 type ChartOrientation = "vertical" | "horizontal"
-/** How lines and areas join their points: straight, or a smooth curve that never overshoots a point. */
 type ChartCurve = "linear" | "smooth"
 type ChartDatum = Record<string, unknown>
 
-/** One series, or one slice of a pie: what it is called and its colour. Like shadcn's `ChartConfig`. */
 type ChartSeriesConfig<Icon = unknown> = {
   label?: string
-  /** Any CSS colour. Leave it out to take the next of `--chart-1` … `--chart-5`. */
   color?: string
-  /** An icon your framework renders in the legend and tooltip, like a React component. */
   icon?: Icon
 }
 type ChartConfig<Icon = unknown> = Record<string, ChartSeriesConfig<Icon>>
 
-/** Formats a number for the tooltip, the point names and the data table. */
 type ChartValueFormatter = (value: number, series: string) => string
-/** Formats a number on the value axis. */
 type ChartTickFormatter = (value: number) => string
-/** Formats a category on the category axis, like "January" to "Jan". */
 type ChartCategoryFormatter = (category: string, index: number) => string
 
 type ActiveReason = "item-hover" | "item-press" | "list-navigation" | "focus-in" | "focus-out" | "escape-key" | "pointer-leave"
 type HiddenReason = "item-press"
 
 type ChartOptions = {
-  /** The rows. Each has the category under `categoryKey` and a number under each series' key. */
   data?: ChartDatum[]
-  /** The series, by the key their numbers have in `data`, in the order they stack and list. */
   config?: ChartConfig
-  /** The key that names each row: the category of a bar or line chart, the slice of a pie. */
   categoryKey?: string
   type?: ChartType
-  /** Stacks bars or areas on one another instead of side by side. */
   stacked?: boolean
   orientation?: ChartOrientation
   curve?: ChartCurve
-  /** The share of each category left empty between bar groups, 0 to 0.9. Defaults to 0.3. */
   categoryGap?: number
-  /** The donut's hole as a share of its radius, 0 to 0.9. Defaults to 0.6 for a donut, 0 for a pie. */
   innerRadius?: number
-  /** Degrees of space between slices. Defaults to 1.5. */
   padAngle?: number
-  /** Shows a dot on every point of a line or area, not only the active one. */
   dots?: boolean
   formatValue?: ChartValueFormatter
   formatTick?: ChartTickFormatter
   formatCategory?: ChartCategoryFormatter
-  /** The point (row index) that is active, controlled. `null` for none. */
   activeIndex?: number | null
   defaultActiveIndex?: number | null
-  /** Runs when a point is hovered, focused, pressed or let go. */
   onActiveIndexChange?: (index: number | null, details: ChangeDetails<ActiveReason>) => void
-  /** The series keys (slice categories for a pie) that are hidden, controlled. */
   hiddenSeries?: string[]
   defaultHiddenSeries?: string[]
-  /** Runs when a legend item is pressed. The last visible series can't be hidden. */
   onHiddenSeriesChange?: (hidden: string[], details: ChangeDetails<HiddenReason>) => void
 }
 
@@ -81,21 +58,16 @@ type Inputs = {
   formatTick: ChartTickFormatter
   formatCategory: ChartCategoryFormatter
   hiddenSeries: string[]
-  /** The plot's size in pixels, once it has been measured. 0 on the server. */
   width: number
   height: number
 }
 
 type ChartState = Inputs & {
   activeIndex: number | null
-  /** The row that was active last. The cursor and tooltip fade out where they were, not elsewhere. */
   lastIndex: number | null
-  /** The key of the point with the tab stop. */
   focused: string | null
   layout: ChartLayout
 }
-
-/* ---------------------------------------------------------------- defaults */
 
 const groupFormat = new Intl.NumberFormat("en-US")
 const compactFormat = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 })
@@ -130,15 +102,11 @@ function inputsOf(options: ChartOptions): Omit<Inputs, "hiddenSeries" | "width" 
   }
 }
 
-/* ---------------------------------------------------------------- math */
-
-/** A number from a row, or 0 when it isn't one. */
 function numberOf(row: ChartDatum | undefined, key: string) {
   const value = Number(row?.[key])
   return Number.isFinite(value) ? value : 0
 }
 
-/** A step of 1, 2 or 5 times a power of ten that splits `span` into about `count` parts. */
 function niceStep(span: number, count: number) {
   const raw = span / Math.max(1, count)
   const power = 10 ** Math.floor(Math.log10(raw))
@@ -146,7 +114,6 @@ function niceStep(span: number, count: number) {
   return (unit >= 7.5 ? 10 : unit >= 3.5 ? 5 : unit >= 1.5 ? 2 : 1) * power
 }
 
-/** Round ticks covering `min` to `max`, about `count` of them, and the domain they span. */
 function niceTicks(min: number, max: number, count = 5) {
   if (!(max > min)) max = min + 1
   const step = niceStep(max - min, count)
@@ -157,7 +124,6 @@ function niceTicks(min: number, max: number, count = 5) {
   return { domain: [lo, hi] as [number, number], ticks, step }
 }
 
-/** Maps a value in `domain` to `range`, linearly. */
 function linearScale([d0, d1]: [number, number], [r0, r1]: [number, number]) {
   const span = d1 - d0 || 1
   return (value: number) => r0 + ((value - d0) / span) * (r1 - r0)
@@ -165,14 +131,10 @@ function linearScale([d0, d1]: [number, number], [r0, r1]: [number, number]) {
 
 type Point = { x: number; y: number }
 
-/** A straight line through the points, as an SVG path. */
 function linearPath(points: Point[]) {
   return points.map((p, i) => `${i ? "L" : "M"}${round(p.x)},${round(p.y)}`).join("")
 }
 
-/* Monotone cubic interpolation along x (Fritsch–Carlson, as d3's curveMonotoneX): smooth, and it
-   never overshoots a point, so a value never looks higher than it was. Works for x running either
-   way, which an area's lower edge needs. */
 function slope3(p0: Point, p1: Point, p2: Point) {
   const h0 = p1.x - p0.x
   const h1 = p2.x - p1.x
@@ -186,8 +148,6 @@ function slope2(p0: Point, p1: Point, t: number) {
   return h ? ((3 * (p1.y - p0.y)) / h - t) / 2 : t
 }
 
-/** A smooth line through the points, as an SVG path. Always `M` then one `C` per segment, so two
-    paths with the same number of points tween. */
 function monotonePath(points: Point[], move = true) {
   const n = points.length
   if (n === 0) return ""
@@ -211,7 +171,6 @@ function linePath(points: Point[], curve: ChartCurve) {
   return curve === "smooth" ? monotonePath(points) : linearPath(points)
 }
 
-/** The band between an upper and a lower line, as one closed SVG path. */
 function areaPath(upper: Point[], lower: Point[], curve: ChartCurve) {
   if (!upper.length) return ""
   const back = [...lower].reverse()
@@ -219,8 +178,6 @@ function areaPath(upper: Point[], lower: Point[], curve: ChartCurve) {
   return `${linePath(upper, curve)}${tail}Z`
 }
 
-/** Stacks series on one another: for each row, where each series starts and ends. Positive and
-    negative values stack away from zero separately. Hidden series take no room. */
 function stackSeries(data: ChartDatum[], keys: string[], hidden: (key: string) => boolean = () => false) {
   return data.map((row) => {
     let up = 0
@@ -240,10 +197,8 @@ function stackSeries(data: ChartDatum[], keys: string[], hidden: (key: string) =
   })
 }
 
-/** Where a slice of a ring sits on a circle with `pathLength` 100, starting at the top. */
 type RingSlice = { start: number; length: number }
 
-/** Splits a ring of 100 into slices for the values, with `pad` between them. */
 function ringSlices(values: number[], padAngle: number): RingSlice[] {
   const total = values.reduce((sum, v) => sum + Math.max(0, v), 0)
   const shown = values.filter((v) => v > 0).length
@@ -257,43 +212,32 @@ function ringSlices(values: number[], padAngle: number): RingSlice[] {
   })
 }
 
-/** A point on the ring, in a 0–100 box, `at` percent of the way round from the top. */
 function ringPoint(at: number, radius: number): Point {
   const angle = (at / 100) * Math.PI * 2 - Math.PI / 2
   return { x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) }
 }
 
-/* ---------------------------------------------------------------- layout */
-
 type ChartSeries = { key: string; label: string; color: string; hidden: boolean; index: number }
-/** A bar, in percent of the plot: `x`/`w` across, `y`/`h` up from the bottom (vertical) or `y`/`h`
-    down from the top and `x`/`w` from the left (horizontal). */
-type ChartBar = { series: string; category: string; index: number; x: number; w: number; y: number; h: number; start: boolean; end: boolean; negative: boolean; hidden: boolean; /** Its place in a stack, from the baseline: 0, 1, 2… (0 when not stacked). */ stack: number }
-/** A tick: `pos` in percent along its axis from the start of the value scale (bottom or left) or
-    the category axis (left or top). `zero` marks the baseline. */
+type ChartBar = { series: string; category: string; index: number; x: number; w: number; y: number; h: number; start: boolean; end: boolean; negative: boolean; hidden: boolean; stack: number }
 type ChartTick = { key: string; pos: number; label: string; shown: boolean; zero: boolean }
 type ChartSlice = { category: string; index: number; start: number; length: number; hidden: boolean; color: string; label: string; value: number; share: number; mid: Point }
 
 type ChartLayout = {
   radial: boolean
   categories: string[]
-  /** Category names in full, for the tooltip and the point names. */
   labels: string[]
   series: ChartSeries[]
   categoryTicks: ChartTick[]
   valueTicks: ChartTick[]
-  /** Where each category's band starts and how wide it is, in percent along the category axis. */
   bands: { start: number; size: number; center: number }[]
   bars: Record<string, ChartBar>
   barKeys: string[]
-  /** Each series' points, in a 0–100 box with y down. */
   points: Record<string, Point[]>
   lines: Record<string, string>
   areas: Record<string, string>
   slices: Record<string, ChartSlice>
   sliceKeys: string[]
   ring: { radius: number; width: number }
-  /** Where the tooltip points for each category, in percent of the plot (y down). */
   anchors: Point[]
   total: number
 }
@@ -305,8 +249,6 @@ const pct = (value: number) => round(value)
 function seriesOf(input: Inputs): ChartSeries[] {
   const { data, config, categoryKey } = input
   if (isRadial(input.type)) {
-    /* A pie draws one series; its slices are the rows. Its value is the column the config names or,
-       when the config only labels the slices, the one number each row carries. */
     const numeric = (k: string) => k !== categoryKey && data.some((row) => typeof row[k] === "number")
     const key = Object.keys(config).find(numeric) ?? Object.keys(data[0] ?? {}).find(numeric) ?? "value"
     return [{ key, label: config[key]?.label ?? key, color: `var(--color-${cssName(key)},var(--chart-1))`, hidden: false, index: 0 }]
@@ -322,7 +264,6 @@ function seriesOf(input: Inputs): ChartSeries[] {
     }))
 }
 
-/** Everything the parts draw, from the data, the options, the hidden series and the plot's size. */
 function chartLayout(input: Inputs): ChartLayout {
   const { data, categoryKey, type, stacked, orientation, curve } = input
   const categories = data.map((row, i) => String(row[categoryKey] ?? i))
@@ -365,7 +306,6 @@ function chartLayout(input: Inputs): ChartLayout {
       slices,
       sliceKeys: categories,
       ring: { radius: round(radius), width: round(outer - inner) },
-      /* A ring's tooltip sits just outside its slice, clear of the hole's readout. */
       anchors: categories.map((c) => ringPoint(slices[c].start + slices[c].length / 2, outer + 4)),
       total,
     }
@@ -378,7 +318,6 @@ function chartLayout(input: Inputs): ChartLayout {
   const vertical = orientation === "vertical" || type !== "bar"
   const doStack = stacked && type !== "line"
 
-  /* The value domain always holds zero, so bars and areas rise from a real baseline. */
   let min = 0
   let max = 0
   data.forEach((row, i) => {
@@ -392,10 +331,8 @@ function chartLayout(input: Inputs): ChartLayout {
   const tickCount = valueLength ? clamp(Math.round(valueLength / (vertical ? 52 : 96)), 2, 6) : 5
   const { domain, ticks } = niceTicks(min, max, tickCount)
   const value = linearScale(domain, [0, 100])
-  /* Keyed by place, not value, so a tick glides to its new value when the scale changes. */
   const valueTicks: ChartTick[] = ticks.map((tick, i) => ({ key: `\u001f${i}`, pos: pct(value(tick)), label: input.formatTick(tick), shown: true, zero: tick === 0 }))
 
-  /* Bars sit in bands; lines and areas run edge to edge, with a little room for their dots. */
   const n = data.length
   const pointScale = type !== "bar"
   const inset = n > 1 ? 2.5 : 50
@@ -408,7 +345,6 @@ function chartLayout(input: Inputs): ChartLayout {
     return { start: (i / n) * 100, size: 100 / n, center: ((i + 0.5) / n) * 100 }
   })
 
-  /* Category labels: thin them out until they fit side by side. */
   const categoryLength = vertical ? input.width : input.height
   const formatted = categories.map((c, i) => input.formatCategory(c, i))
   const widest = Math.max(...formatted.map((l) => l.length))
@@ -437,7 +373,6 @@ function chartLayout(input: Inputs): ChartLayout {
       const group = band.size * (1 - input.categoryGap)
       const groupStart = band.center - group / 2
       const slot = doStack ? group : group / Math.max(1, visible.length)
-      /* Which visible series is first and last in this category's stack, for the rounded ends. */
       const filled = visible.filter((s) => numberOf(data[i], s.key) !== 0)
       let before = 0
       let reach = base
@@ -470,7 +405,6 @@ function chartLayout(input: Inputs): ChartLayout {
       anchors.push(vertical ? { x: band.center, y: 100 - reach } : { x: reach, y: band.center })
     })
     if (!vertical) {
-      /* Horizontal: the first category sits at the top. Bands run down, values run right. */
       for (const key of barKeys) {
         const bar = bars[key]
         bars[key] = { ...bar, x: bar.y, w: bar.h, y: bar.x, h: bar.w }
@@ -481,7 +415,6 @@ function chartLayout(input: Inputs): ChartLayout {
     for (const s of series) {
       points[s.key] = data.map((row, i) => {
         const [lo, hi] = doStack ? stacks[i][s.key] : [0, numberOf(row, s.key)]
-        /* A hidden series flattens onto its baseline instead of vanishing. */
         const y = s.hidden ? (doStack ? value(lo) : base) : value(hi)
         return { x: bands[i].center, y: round(100 - y) }
       })
@@ -498,7 +431,6 @@ function chartLayout(input: Inputs): ChartLayout {
   return { ...empty, categoryTicks, valueTicks, bands, bars, barKeys, points, lines, areas, anchors, labels: categories }
 }
 
-/** The row index under a point of the plot, given the plot's size, or null when it is outside. */
 function indexAt(layout: ChartLayout, input: Pick<Inputs, "type" | "orientation">, x: number, y: number, width: number, height: number): number | null {
   const n = layout.categories.length
   if (!n || width <= 0 || height <= 0) return null
@@ -521,8 +453,6 @@ function indexAt(layout: ChartLayout, input: Pick<Inputs, "type" | "orientation"
   for (let i = 1; i < n; i++) if (Math.abs(layout.bands[i].center - along) < Math.abs(layout.bands[best].center - along)) best = i
   return best
 }
-
-/* ---------------------------------------------------------------- the primitive */
 
 const keyCount = (layout: ChartLayout) => layout.categories.length
 
@@ -565,8 +495,6 @@ const chart = definePrimitive({
     const { store } = context
     const change = createChange(context)
 
-    /* The layout is derived from the inputs and the hidden series, which a parent may control.
-       Recompute it whenever any of them is a new value. */
     const inputKeys = ["data", "config", "categoryKey", "type", "stacked", "orientation", "curve", "categoryGap", "innerRadius", "padAngle", "dots", "formatTick", "formatCategory", "hiddenSeries", "width", "height"] as const
     let from = store.get()
     context.onDestroy(
@@ -577,7 +505,6 @@ const chart = definePrimitive({
         const layout = chartLayout(now)
         from = { ...now, layout }
         store.set({ layout })
-        /* A point past the end of new data is no longer there to be active. */
         if (now.activeIndex !== null && now.activeIndex >= keyCount(layout)) store.set({ activeIndex: null })
         if (now.lastIndex !== null && now.lastIndex >= keyCount(layout)) store.set({ lastIndex: null })
       }),
@@ -602,14 +529,12 @@ const chart = definePrimitive({
       return change("activeIndex", next, { reason, event })
     }
 
-    /* Arrow keys move focus first, which would report the change as "focus-in". */
     let navigating = false
 
     const setHidden = (hidden: string[], event?: Event) => {
       const { layout } = store.get()
       const all = layout.radial ? layout.categories : layout.series.map((s) => s.key)
       const next = all.filter((key) => hidden.includes(key))
-      /* Something always stays on the chart. */
       if (all.length && next.length >= all.length) return false
       const now = store.get().hiddenSeries
       if (next.length === now.length && next.every((key, i) => key === now[i])) return false
@@ -618,29 +543,22 @@ const chart = definePrimitive({
 
     return {
       roving,
-      /** Makes a row active, by index, as if it were hovered. `null` lets go. */
       setActiveIndex: (index: number | null, event?: Event) => setActive(index, "item-press", event),
-      /** Makes a row active by its category, like "Mar", or a pie's slice by its name. */
       selectCategory(category: string) {
         return setActive(store.get().layout.categories.indexOf(category), "item-press")
       },
-      /** Lets go of the active point. */
       clearActive: () => setActive(null, "item-press"),
-      /** Hides a series (a slice for a pie) or shows it again. The last one shown stays. */
       toggleSeries(key: string, event?: Event) {
         const now = store.get().hiddenSeries
         return setHidden(now.includes(key) ? now.filter((k) => k !== key) : [...now, key], event)
       },
-      /** Hides exactly these series (slices for a pie). */
       setHiddenSeries: (hidden: string[]) => setHidden(hidden),
-      /** The series an agent can toggle, or a pie's slices. */
       legendItems() {
         const { layout } = store.get()
         return layout.radial
           ? layout.sliceKeys.map((key) => ({ value: key, label: layout.slices[key].label }))
           : layout.series.map((s) => ({ value: s.key, label: s.label }))
       },
-      /** Records the plot's size, which decides how many ticks and labels fit. */
       measure(width: number, height: number) {
         const w = Math.round(width)
         const h = Math.round(height)
@@ -676,7 +594,6 @@ const chart = definePrimitive({
     }
   },
   slots: (slot) => {
-    /* What the tooltip and a point's name say about one row. */
     const readout = (state: ChartState, index: number) => {
       const { layout } = state
       if (layout.radial) {
@@ -694,7 +611,6 @@ const chart = definePrimitive({
           return { key: s.key, label: s.label, value, text: state.formatValue(value, s.key), color: s.color, share: 0 }
         })
     }
-    /* A stack's total, for the tooltip and the point names: stacked bars or areas with more than one series shown. */
     const totalOf = (state: ChartState, index: number) => {
       const rows = readout(state, index)
       if (!state.stacked || state.type === "line" || state.layout.radial || rows.length < 2) return null
@@ -708,7 +624,6 @@ const chart = definePrimitive({
       const total = totalOf(state, index)
       return `${title}: ${parts.join(", ")}${total ? `, total ${total.text}` : ""}`
     }
-    /* Where the cursor, tooltip and markers sit: the active row, or the one they are leaving. */
     const shownIndex = (state: ChartState) => state.activeIndex ?? state.lastIndex
     const gradientId = (id: string, key: string) => `${id.replace(/[^\w-]/g, "")}-fill-${cssName(key)}`
     const cartesian = (state: ChartState) => !isRadial(state.type)
@@ -718,8 +633,6 @@ const chart = definePrimitive({
     const tickOf = (state: ChartState, key: string, axis: string) => axisTicks(state, axis).find((t) => t.key === key)
 
     return {
-      /* A figure. Name it with `aria-label` or `aria-labelledby` on the root. Each series' colour
-         goes out as `--color-<key>`, as shadcn's charts do, so your own CSS can use them too. */
       root: slot<{}, { type: ChartType; orientation: ChartOrientation; stacked: boolean; active: boolean; radial: boolean; series: ChartSeries[] }>({
         role: "figure",
         state: (state) => ({
@@ -731,8 +644,6 @@ const chart = definePrimitive({
           series: state.layout.series,
         }),
         attrs: (state) => {
-          /* The palette goes round in series order (slice order for a pie), so a config entry
-             that only labels the category, like `month: { label: "Month" }`, takes no colour. */
           const colors: Record<string, string> = {}
           const keys = state.layout.radial ? state.layout.sliceKeys : state.layout.series.map((s) => s.key)
           keys.forEach((key, i) => {
@@ -748,8 +659,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* The marks' box. It measures itself, so ticks and labels thin out to fit, and hears the
-         pointer, which makes the row under it active. */
       plot: slot<{}, { radial: boolean }>({
         state: (state) => ({ radial: state.layout.radial }),
         attrs: (state) => ({ "data-type": state.type, "data-orientation": state.orientation }),
@@ -771,7 +680,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* Horizontal rules at the value ticks (vertical ones for horizontal bars). */
       grid: slot<{}, { ticks: string[] }>({
         present: cartesian,
         state: (state) => ({ ticks: state.layout.valueTicks.map((t) => t.key) }),
@@ -782,14 +690,12 @@ const chart = definePrimitive({
         present: cartesian,
         attrs: (state, part) => {
           const tick = state.layout.valueTicks.find((t) => t.key === part.key)
-          /* From the top for horizontal rules, from the left for vertical ones. */
           const across = state.type === "bar" && state.orientation === "horizontal"
           const pos = tick ? (across ? tick.pos : 100 - tick.pos) : 0
           return { "data-zero": tick?.zero ? "" : undefined, style: css({ "--chart-pos": pct(pos) }) }
         },
       }),
 
-      /* The axis along the bottom and the one up the side. Each shows whichever dimension sits there. */
       "x-axis": slot<{}, { ticks: ChartTick[] }>({
         present: cartesian,
         state: (state) => ({ ticks: axisTicks(state, "x") }),
@@ -800,8 +706,6 @@ const chart = definePrimitive({
         state: (state) => ({ ticks: axisTicks(state, "y") }),
         attrs: () => ({ "aria-hidden": "true" }),
       }),
-      /* One label on an axis. `--chart-pos` is its place from the axis' start: the left of the
-         bottom axis, the top of the side axis. */
       tick: slot<{ value: string; axis: string }, { label: string; shown: boolean }>({
         props: { value: "string", axis: "string" },
         state: (state, part) => {
@@ -816,7 +720,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* The band (bars) or hairline (lines and areas) behind the active row. */
       cursor: slot({
         present: cartesian,
         attrs: (state) => {
@@ -830,7 +733,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* The marks: one part per bar, per line, per area, per dot and per slice. */
       marks: slot<{}, { barKeys: string[]; series: ChartSeries[]; sliceKeys: string[]; categories: string[]; dots: boolean; ring: { radius: number; width: number } }>({
         state: (state) => ({
           barKeys: state.type === "bar" ? state.layout.barKeys : [],
@@ -842,8 +744,6 @@ const chart = definePrimitive({
         }),
         attrs: () => ({ "aria-hidden": "true" }),
       }),
-      /* The drawing surface for lines, areas and rings: a 0–100 box. Lines and areas stretch to the
-         plot (their strokes don't); a ring keeps its shape in the middle. */
       svg: slot({
         present: (state) => state.type !== "bar",
         attrs: (state) => ({
@@ -853,7 +753,6 @@ const chart = definePrimitive({
           focusable: "false",
         }),
       }),
-      /* A vertical fade under an area, in the series' colour. */
       gradient: slot<{ value: string }>({
         props: { value: "string" },
         attrs: (state, part) => ({
@@ -914,7 +813,6 @@ const chart = definePrimitive({
           }
         },
       }),
-      /* A dot on a line's point: always there, shown by `dots` or while its row is active. */
       dot: slot<{ value: string }>({
         props: { value: "string" },
         attrs: (state, part) => {
@@ -954,7 +852,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* What a donut shows in its hole: the active slice, or the total. */
       center: slot<{}, { label: string | null; value: number; text: string; share: number | null }>({
         present: (state) => state.layout.radial && state.innerRadius >= 0.4,
         state: (state) => {
@@ -967,8 +864,6 @@ const chart = definePrimitive({
         attrs: (state) => ({ "aria-hidden": "true", "data-active": state.activeIndex !== null ? "" : undefined }),
       }),
 
-      /* The points, one tab stop with arrow keys between them. Each is named with its values,
-         so a screen reader reads the chart point by point. */
       points: slot<{}, { categories: string[] }>({
         role: "listbox",
         keys: { none: "Each point moves focus with the arrow keys itself, through roving focus." },
@@ -1017,7 +912,6 @@ const chart = definePrimitive({
         bind: (el, part) => part.api.roving.bind(el, part),
       }),
 
-      /* Follows the active row. Its words are for the eye; the points carry them for screen readers. */
       tooltip: slot<{}, { open: boolean; title: string; rows: ReturnType<typeof readout>; total: { value: number; text: string } | null }>({
         state: (state) => {
           const index = shownIndex(state)
@@ -1028,9 +922,7 @@ const chart = definePrimitive({
         attrs: (state) => {
           const index = shownIndex(state)
           const anchor = index === null ? undefined : state.layout.anchors[index]
-          /* Away from the centre on a ring; towards the middle near a cartesian chart's right edge. */
           const left = anchor !== undefined && (state.layout.radial ? anchor.x < 50 : anchor.x > 58)
-          /* Beside a bar group's band rather than over it. */
           const band = index !== null && state.type === "bar" && !across(state) ? state.layout.bands[index] : undefined
           const off = band ? ((band.size * (1 - state.categoryGap)) / 2) * (left ? -1 : 1) : 0
           return {
@@ -1042,9 +934,7 @@ const chart = definePrimitive({
         },
       }),
       "tooltip-label": slot({}),
-      /* The stack's total under the rows, when bars or areas are stacked. */
       "tooltip-total": slot({}),
-      /* One row of the tooltip: a series, or a pie's slice. */
       "tooltip-item": slot<{ value: string }>({
         props: { value: "string" },
         attrs: (state, part) => {
@@ -1054,7 +944,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* A dot per series that rides to the active point of a line or area. */
       marker: slot<{ value: string }>({
         props: { value: "string" },
         attrs: (state, part) => {
@@ -1069,7 +958,6 @@ const chart = definePrimitive({
         },
       }),
 
-      /* Toggles for the series (a pie's slices). Pressed means shown. */
       legend: slot<{}, { items: { value: string; label: string }[] }>({
         role: "group",
         state: (state) => ({
@@ -1098,7 +986,6 @@ const chart = definePrimitive({
         press: ({ api, key }, event) => api.toggleSeries(key, event),
       }),
 
-      /* The same numbers as a table, for screen readers. Hide it visually. */
       table: slot<{}, { head: string[]; rows: { key: string; cells: string[] }[] }>({
         state: (state) => {
           const { layout } = state

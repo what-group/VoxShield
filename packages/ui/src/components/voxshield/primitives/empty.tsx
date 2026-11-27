@@ -1,23 +1,11 @@
 "use client"
 
-/* Animated empty state, on UI SDK's core. UI SDK ships no empty state, so the behaviour is defined
-   in `@/components/core/empty` with `definePrimitive` and rendered here. This file adds motion
-   only. Colours, radii, shadows and spacing stay yours.
-
-   Cascade: the parts arrive one after another. The media pops (`ease-pop`, from 0.6) and the
-   strokes of an icon inside it draw; then the title, the description and each action rise 10px out
-   of a 6px blur on a spring. It plays every time the empty state appears (after a search that
-   finds nothing, or when the last item is removed). Under reduced motion they only fade.
-   The cascade scales with --vs-flourish (lengths and delays): at 0 the parts are simply there and only
-   the whole state's short fade remains. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { empty } from "@workspace/ui/components/voxshield/core/empty-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
@@ -62,7 +50,6 @@ function EmptyMedia({ className, ...props }: React.ComponentProps<typeof EmptyMe
     <EmptyMediaPart
       className={withClass(className, "animate-[vs-empty-pop_calc(560ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards]",
         "[&_svg_*]:animate-[vs-empty-draw_calc(720ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_backwards] [&_svg_*]:[animation-delay:calc(160ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
-        /* Pictures in the media (a stack of photos) pop one after another. */
         "[&>img]:animate-[vs-empty-pop_calc(560ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] [&>img]:[animation-delay:calc((min(sibling-index(),6)-1)*70ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
         "motion-reduce:animate-none motion-reduce:[&_svg_*]:animate-none motion-reduce:[&>img]:animate-none")}
       {...props}
@@ -78,7 +65,6 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<typeof E
   return <EmptyDescriptionPart className={withClass(className, rise, "[animation-delay:calc(170ms*var(--vs-speed,1)*var(--vs-flourish,1))]")} {...props} />
 }
 
-/* Each action rises on its own beat after the description. */
 function EmptyContent({ className, ...props }: React.ComponentProps<typeof EmptyContentPart>) {
   return (
     <EmptyContentPart

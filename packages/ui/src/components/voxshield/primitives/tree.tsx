@@ -1,13 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/tree`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-   - Glide: the selected row's key springs from row to row when the selection moves. It is the tree's
-     `::after`; give it a surface with `after:` classes. A lighter hover highlight glides under the
-     pointer and keyboard focus as the tree's `::before`. Both default to a tint of the text colour.
-   - The chevron turns on a spring.
-   - Height and Cascade: a branch opens to its height and its rows fall in one after another. */
-
 import {
   Tree as TreeRoot,
   TreeGroup as TreeGroupPart,
@@ -19,7 +11,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -29,7 +20,6 @@ export * from "@ui-sdk/react/tree"
 const ROW = '[data-slot="tree-label"]'
 const MARK = "data-vs-tree-hl"
 
-/* Moves the hover mark to `row`, or hides the highlight where it is (so it can glide on from there). */
 function mark(root: HTMLElement, row: Element | null) {
   if (!row || row.hasAttribute("data-disabled")) {
     root.setAttribute("data-vs-idle", "")
@@ -41,7 +31,6 @@ function mark(root: HTMLElement, row: Element | null) {
   if (!root.hasAttribute("data-vs-glide")) setTimeout(() => root.setAttribute("data-vs-glide", ""), 40)
 }
 
-/* The row under the pointer, or the row of the focused item (focus stays on the item). */
 function rowFrom(root: HTMLElement, target: EventTarget | null) {
   if (!(target instanceof Element)) return null
   const row =
@@ -58,7 +47,6 @@ function Tree<Mode extends TreeMode = "single">({
   onBlur,
   ...props
 }: TreeProps<Mode>) {
-  /* Hold the selection's glide until the rows are laid out, so the key is simply there on load. */
   const [ready, setReady] = React.useState(false)
   React.useEffect(() => {
     const timer = setTimeout(() => setReady(true), 150)
@@ -72,17 +60,14 @@ function Tree<Mode extends TreeMode = "single">({
       className={withClass(
         cn(
           "relative isolate [anchor-scope:--vs-tree-hl,--vs-tree-sel]",
-          /* Which row each highlight rests on. A row can hold both. */
           "[&_[data-vs-tree-hl]]:[anchor-name:--vs-tree-hl]",
           "[&_[data-slot=tree-label]:is([data-selected],[data-current])]:[anchor-name:--vs-tree-sel]",
           "[&_[data-slot=tree-label][data-vs-tree-hl]:is([data-selected],[data-current])]:[anchor-name:--vs-tree-hl,--vs-tree-sel]",
-          /* Hover highlight. */
           "before:pointer-events-none before:absolute before:-z-10 before:bg-[color-mix(in_oklch,currentColor_6%,transparent)]",
           "before:[position-anchor:--vs-tree-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
           "before:transition-[opacity,scale] before:duration-[calc(200ms*var(--vs-speed,1))] before:ease-house",
           "data-vs-glide:before:[transition:top_calc(360ms*var(--vs-speed,1))_var(--ease-spring),right_calc(360ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(360ms*var(--vs-speed,1))_var(--ease-spring),left_calc(360ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(200ms*var(--vs-speed,1))_var(--ease-house),scale_calc(200ms*var(--vs-speed,1))_var(--ease-house)]",
           "data-vs-idle:before:scale-[0.96] data-vs-idle:before:opacity-0 not-has-[[data-vs-tree-hl]]:before:opacity-0",
-          /* Selection key. It hides while its row is inside a closing branch. */
           "after:pointer-events-none after:absolute after:-z-10 after:bg-[color-mix(in_oklch,currentColor_10%,transparent)]",
           "after:[position-anchor:--vs-tree-sel] after:top-[anchor(top)] after:right-[anchor(right)] after:bottom-[anchor(bottom)] after:left-[anchor(left)]",
           "after:transition-[opacity] after:duration-[calc(200ms*var(--vs-speed,1))] after:ease-house",
@@ -135,8 +120,6 @@ function TreeItemIndicator({ className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/* Opens to its height while its rows cascade in; closes a little faster, all at once. The cascade
-   (stagger, rise, blur) scales with --vs-flourish; the height stays. */
 function TreeGroup({ className, ...props }: React.ComponentProps<typeof TreeGroupPart>) {
   return (
     <TreeGroupPart

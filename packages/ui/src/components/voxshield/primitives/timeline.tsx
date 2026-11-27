@@ -1,15 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/timeline`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Cascade: events rise in one after another, with a blur, when the timeline first appears.
-   - Draw: when a step completes, its marker pops and the strokes of its icon draw themselves. Set
-     `--vs-draw` on the marker to your icon's path length (24 by default, right for a 24px check).
-   - The rail fills: a finished step's connector fills from its marker toward the next one. The fill is
-     the connector's `after:`; give it your own colour with `after:` classes.
-   - Flourish: the cascade, the pop, the draw and the fill's wait scale with --vs-flourish; the fill stays. */
-
 import {
   TimelineConnector as TimelineConnectorPart,
   TimelineItem as TimelineItemPart,
@@ -19,7 +9,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -30,7 +19,6 @@ const keyframes =
   "@keyframes vs-timeline-pop{from{scale:.6}}" +
   "@keyframes vs-timeline-draw{from{stroke-dashoffset:var(--vs-draw,24)}to{stroke-dashoffset:0}}"
 
-/* Only opacity, translate and filter transition here, so the stagger never slows anything else. */
 function TimelineItem({ className, ...props }: React.ComponentProps<typeof TimelineItemPart>) {
   return (
     <TimelineItemPart
@@ -68,7 +56,6 @@ function TimelineMarker({ className, ...props }: React.ComponentProps<typeof Tim
   )
 }
 
-/* The fill grows along the connector once its step is complete, a moment after the check. */
 function TimelineConnector({ className, ...props }: React.ComponentProps<typeof TimelineConnectorPart>) {
   return (
     <TimelineConnectorPart

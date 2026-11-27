@@ -1,31 +1,20 @@
 import { type ChangeDetails, createChange, definePrimitive, elements } from "@ui-sdk/core"
 
-// "input-change" isn't in the shared vocabulary: the browser reports a native pick as a `change` event.
 type NativeSelectValueChangeReason = "input-change" | "imperative"
 
 type NativeSelectOptions = {
-  /** The chosen option's value, for a controlled select. */
   value?: string
-  /** The value it starts with. */
   defaultValue?: string
-  /** Called when the chosen option changes: picked in the browser's menu (`"input-change"`) or set from code (`"imperative"`). `details.cancel()` keeps the old one. */
   onValueChange?: (value: string, details: ChangeDetails<NativeSelectValueChangeReason>) => void
-  /** `"sm"` is 32px tall, `"default"` 36px. */
   size?: "sm" | "default"
-  /** Disables the select. */
   disabled?: boolean
-  /** Marks the value as wrong: the select gets `aria-invalid`. */
   invalid?: boolean
 }
 
 type NativeSelectState = {
-  /** Null until the select is in the page and the browser has said which option it shows. */
   value: string | null
-  /** The chosen option's text. */
   label: string
-  /** The label before the last change, so a value part can show it leaving. */
   previous: string
-  /** Counts changes, so the value part can replay its motion on each one. */
   changes: number
   size: "sm" | "default"
   disabled: boolean
@@ -65,8 +54,6 @@ const nativeSelect = definePrimitive({
     const { store } = context
     const control = () => context.element("control") as HTMLSelectElement | null
 
-    /* The select shows what state says, and state keeps the label of what it shows. A new label
-       after the first one counts as a change, from a pick, from code or from a controlled value. */
     const show = () => {
       const select = control()
       if (!select) return
@@ -82,11 +69,9 @@ const nativeSelect = definePrimitive({
 
     return {
       show,
-      /** Chooses the option with this value. */
       setValue(value: string) {
         return change("value", value, { reason: "imperative" })
       },
-      /** Handles a pick in the browser's menu. A refused or controlled change puts the old option back. */
       pick(event: Event) {
         const select = event.target as HTMLSelectElement
         change("value", select.value, { reason: "input-change", event })
@@ -95,7 +80,6 @@ const nativeSelect = definePrimitive({
       focus() {
         control()?.focus()
       },
-      /** The options on the page, for an agent. */
       items() {
         return elements<{ value: string }>(context, "option").map((option) => ({
           value: option.key,
@@ -150,7 +134,6 @@ const nativeSelect = definePrimitive({
     }),
     optgroup: slot({}),
   }),
-  /* The value is always one of its options. */
   agent: { actions: ["setValue"], closed: true, items: (api) => api.items() },
 })
 

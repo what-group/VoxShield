@@ -2,16 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/combobox"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --combobox-face: Input, chips and popup surfaces (default: --background / --accent (dark chips) / --popover).
-   --combobox-ink: Label, input, checks and popup text (default: --foreground / --popover-foreground).
-   --combobox-accent: Highlighted option surface (default: --accent).
-   --combobox-radius: Popup corners (default: 14px).
-   --combobox-height: Input and chips minimum height (default: 2.25rem).
- */
-
-/* Styled combobox: the animated primitive plus the VoxShield look. */
-
 import {
   Combobox as ComboboxRoot,
   ComboboxArrow as ComboboxArrowPart,
@@ -47,12 +37,10 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* A row in the list. Shared by items, the select-all row and the create row. */
 const row =
   "group/item relative flex min-h-8 cursor-default items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] leading-[1.3] outline-none select-none data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-40"
 
@@ -83,8 +71,6 @@ function CheckIcon() {
   )
 }
 
-/* A popover on wide screens and a sheet from the bottom edge on small touch screens (UI SDK's
-   presentation="auto"). Pass presentation="popover" to keep it floating everywhere. */
 function Combobox<T = string, Multiple extends boolean | undefined = false>(
   { speed, presentation = "auto", ...props }: ComboboxProps<T, Multiple> & SpeedProps,
 ) {
@@ -107,8 +93,6 @@ function ComboboxLabel({
   )
 }
 
-/* The row that holds the input (or the chips) with the clear button and the trigger laid over
-   its right edge. A leading svg sits over its left edge. */
 function ComboboxControl({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -138,11 +122,9 @@ function ComboboxInput({
           "focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:focus-visible:shadow-[0_0_0_1px_var(--ring)]",
           "aria-invalid:shadow-[0_0_0_1px_var(--destructive)] aria-invalid:focus-visible:ring-destructive/25 dark:aria-invalid:shadow-[0_0_0_1px_var(--destructive)]",
           "data-disabled:cursor-not-allowed data-disabled:opacity-50",
-          /* Room for what the control lays over it. */
           "group-has-[>svg]/control:pl-9",
           "group-has-[[data-slot=combobox-trigger]]/control:pr-9 group-has-[[data-slot=combobox-clear]]/control:pr-9",
           "group-has-[[data-slot=combobox-trigger]]/control:group-has-[[data-slot=combobox-clear]]/control:pr-16",
-          /* Inside chips, the chips are the field and the input is bare text. */
           "in-data-[slot=combobox-chips]:h-7 in-data-[slot=combobox-chips]:w-auto in-data-[slot=combobox-chips]:min-w-20 in-data-[slot=combobox-chips]:flex-1 in-data-[slot=combobox-chips]:rounded-none in-data-[slot=combobox-chips]:bg-transparent in-data-[slot=combobox-chips]:px-1.5 in-data-[slot=combobox-chips]:shadow-none! in-data-[slot=combobox-chips]:ring-0! in-data-[slot=combobox-chips]:pr-1.5!",
         ),
         className,
@@ -213,12 +195,8 @@ function ComboboxContent({
           "[--list-height:var(--available-height)]",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    /* As a sheet (presentation="sheet", or "auto" on small touch screens): UI SDK stretches it across
-       the bottom of the screen, so it drops its own width, squares its bottom edge, leaves room for the
-       home indicator and shows a grip. */
     "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
     "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-    /* UI SDK moves the input into a header at the top of the sheet; inset it like the list rows. */
     "data-[presentation=sheet]:[&>[data-slot=combobox-header]]:px-3 data-[presentation=sheet]:[&>[data-slot=combobox-header]]:pb-1",
     "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
         ),
@@ -254,7 +232,6 @@ function ComboboxList({
         cn(
           "max-h-[min(calc(var(--list-height,100vh)-8px),18rem)] scroll-py-1.5 overflow-y-auto overscroll-contain rounded-[var(--combobox-radius,14px)] p-1.5 outline-none",
           "group-has-[[data-slot=combobox-empty][data-empty]]/content:hidden",
-          /* The gliding highlight, in the row's shape and colour. */
           "before:rounded-[8px] before:bg-[var(--combobox-accent,var(--accent))]",
         ),
         className,
@@ -273,7 +250,6 @@ function ComboboxItem<T = string>({
   return <ComboboxItemPart<T> className={withClass(row, className)} {...props} />
 }
 
-/* The matched part of the label reads stronger, the rest steps back. */
 function ComboboxItemText({
   className,
   ...props
@@ -286,8 +262,6 @@ function ComboboxItemText({
   )
 }
 
-/* The check. It stays mounted, so it draws itself when its item is selected and when the
-   list opens on a selected item. */
 function ComboboxItemIndicator({
   className,
   children,
@@ -426,12 +400,10 @@ function ComboboxSelectAll({
   )
 }
 
-/* Renders no element of its own: its children function receives the selected values. */
 function ComboboxValue(props: React.ComponentProps<typeof ComboboxValuePart>) {
   return <ComboboxValuePart {...props} />
 }
 
-/* With `multiple`, the chips and the input share one field. */
 function ComboboxChips({
   className,
   ...props
@@ -455,7 +427,6 @@ function ComboboxChips({
   )
 }
 
-/* A chip is a small key. It scales in when its value is added. */
 function ComboboxChip<T = string>({
   className,
   ...props
@@ -503,7 +474,6 @@ function ComboboxChipsOverflow({
   )
 }
 
-/* Renders items passed as data with the styled parts above. */
 function ComboboxItems({ items }: { items?: ListData<unknown> }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") {

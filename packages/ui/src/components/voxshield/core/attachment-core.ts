@@ -4,21 +4,14 @@ import { enter } from "@workspace/ui/components/voxshield/core/message-scroller-
 
 type AttachmentStatus = "idle" | "uploading" | "processing" | "error" | "done"
 
-/* Not in the shared vocabulary: the person pressed the attachment's remove action. */
 type AttachmentRemoveReason = "remove-press" | "imperative"
 
 type AttachmentOptions = {
-  /** Where the file is: `"idle"` (not sent yet), `"uploading"`, `"processing"`, `"error"` or `"done"`. */
   status?: AttachmentStatus
-  /** How much of the upload is done, from 0 to 100. Drawn while uploading. */
   progress?: number
-  /** `"default"`, `"sm"` or `"xs"`. */
   size?: "default" | "sm" | "xs"
-  /** `"horizontal"`: a chip with the media at the start. `"vertical"`: a tile with the media on top. */
   orientation?: "horizontal" | "vertical"
-  /** What `onRemove` reports, like the file's id. */
   value?: string
-  /** Called once the attachment has left, so the app can drop it. Cancel to keep it. */
   onRemove?: (value: string | undefined, details: { reason: AttachmentRemoveReason; event?: Event; cancel(): void }) => void
 }
 
@@ -60,8 +53,6 @@ const attachment = definePrimitive({
     let stop: (() => void) | undefined
     context.onDestroy(() => stop?.())
 
-    /* When focus is inside the attachment that leaves, hand it to the next one in its group (or
-       the one before), so a keyboard user can keep removing. */
     const recoverFocus = (el: HTMLElement) => {
       if (!el.contains(document.activeElement)) return
       const group = el.closest("[data-slot='attachment-group']")
@@ -74,7 +65,6 @@ const attachment = definePrimitive({
     }
 
     return {
-      /** Plays the exit, then calls `onRemove`. */
       remove(event?: Event) {
         if (context.store.get().removing) return
         const finish = () => {
@@ -107,7 +97,6 @@ const attachment = definePrimitive({
         "data-removing": state.removing ? "" : undefined,
         style: css({ "--attachment-progress": String(Math.min(100, Math.max(0, state.progress)) / 100) }),
       }),
-      /* Entrance, and the size the exit collapses from (so the ones after it slide over). */
       bind: (el) => {
         enter(el)
         const measure = () => {
@@ -133,7 +122,6 @@ const attachment = definePrimitive({
     description: slot({
       attrs: (_state, part) => ({ id: `${part.id}-description` }),
     }),
-    /* The upload line. Screen readers hear `aria-busy` on the group instead. */
     progress: slot({
       attrs: () => ({ "aria-hidden": "true" }),
     }),
@@ -144,7 +132,6 @@ const attachment = definePrimitive({
         },
       },
     }),
-    /* A button over the whole attachment, to open or preview it. */
     trigger: slot({
       attrs: () => ({ type: "button" }),
     }),

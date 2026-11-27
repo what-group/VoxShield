@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/card"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --card-face: Card surface (default: --card).
-   --card-ink: Card text (default: --card-foreground).
-   --card-muted: Description text (default: --muted-foreground).
-   --card-radius: Card corners (default: 16px).
-   --card-padding: Card and section padding (default: 1.25rem).
-   --card-gap: Section gap (default: 1.25rem).
-   --card-light: Pointer spotlight wash (default: currentColor 13%, transparent).
- */
-
-/* Styled card: the animated primitive plus the VoxShield look. Same parts as shadcn/ui's card. */
-
 import * as React from "react"
 
 import {
@@ -28,13 +16,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* A class name that may be a function of the part's state, merged after ours. */
 function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
   return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
 }
 
-/* A sheet that sits on the page: hairline, a short contact shadow and a soft one below.
-   An interactive card's shadow grows as it lifts and tightens again while pressed. */
 const sheet = cn(
   "data-spotlight:before:bg-[radial-gradient(300px_circle_at_var(--vs-x,50%)_var(--vs-y,0%),var(--card-light,var(--vs-spotlight,color-mix(in_oklch,currentColor_13%,transparent))),transparent_70%)]",
   "flex flex-col gap-[var(--card-gap,1.25rem)] rounded-[var(--card-radius,16px)] bg-[var(--card-face,var(--card))] py-[var(--card-padding,1.25rem)] text-[color:var(--card-ink,var(--card-foreground))]",

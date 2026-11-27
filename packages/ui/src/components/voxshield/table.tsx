@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/table"
 
-/* Styled table: the animated primitive plus the VoxShield look. Same parts as shadcn/ui's table,
-   with `sort` and `onSort` (or `defaultSort` and `onSortChange`) on a header and `selected` on a row. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --table-ink: Table text (default: --foreground).
-   --table-muted: Headers and caption text (default: --muted-foreground).
-   --table-border: Row and footer rules (default: --border; 70% on rows).
-   --table-accent: Hover and selection tint (default: --foreground at 3% on hover and 6% when selected).
-   --table-footer: Footer fill (default: --muted at 40%).
-   --table-height: Body cell height (default: 2.75rem).
-   --table-padding: Cell horizontal padding (default: 0.75rem).
-   --table-radius: Sort button corners (default: 7px).
- */
-
 import * as React from "react"
 
 import {
@@ -31,7 +17,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* Adds the look to the caller's classes, which may be a function of the part's state. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -44,7 +29,6 @@ function Table({ speed, className, ...props }: React.ComponentProps<typeof Table
   )
 }
 
-/* Quiet labels over a hairline. */
 function TableHeader({ className, ...props }: React.ComponentProps<typeof TableHeaderPrimitive>) {
   return <TableHeaderPrimitive className={withClass("[&_tr]:border-b [&_tr]:hover:bg-transparent", className)} {...props} />
 }
@@ -77,7 +61,6 @@ function TableRow({ className, ...props }: React.ComponentProps<typeof TableRowP
   )
 }
 
-/* A sortable header's button fills the cell and lights up on hover. Numbers align right. */
 function TableHead({ className, ...props }: React.ComponentProps<typeof TableHeadPrimitive>) {
   return (
     <TableHeadPrimitive

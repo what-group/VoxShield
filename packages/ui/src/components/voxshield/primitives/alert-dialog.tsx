@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/alert-dialog`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   AlertDialogBackdrop as AlertDialogBackdropPart,
   AlertDialogClose as AlertDialogClosePart,
@@ -13,22 +10,15 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/alert-dialog"
 
-/* Press: the key gives under the finger and springs back on release. How far it gives scales with --vs-flourish. */
 const press =
   "transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop not-data-disabled:not-data-pending:active:scale-[calc(1-0.04*var(--vs-flourish,1))] motion-reduce:transition-none!"
 
-/* Cascade: each direct child of the content (a header, a body, a footer) rises in out of a blur a
-   little after the one before it. It is a keyframe animation rather than a transition because the
-   children have no earlier style to transition from when the content first appears. Close buttons
-   and arrows are left out so their own presses stay quick, and nothing on the children transitions,
-   so a hover is never delayed. The cascade's length and delays scale with --vs-flourish: at 0 the sections are simply there. */
 const cascadeKeyframes = "@keyframes vs-cascade{from{opacity:0;translate:0 8px;filter:blur(4px)}}@media (prefers-reduced-motion:reduce){@keyframes vs-cascade{from{opacity:0}}}"
 const cascade = cn(
   "[&>*:not([data-slot$=-close],[data-slot$=-arrow])]:animate-[vs-cascade_calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-spring)_backwards]",
@@ -44,7 +34,6 @@ function AlertDialogClose({ className, ...props }: React.ComponentProps<typeof A
   return <AlertDialogClosePart className={withClass(press, className)} {...props} />
 }
 
-/* The page behind softens into a blur as it dims, and clears faster than it came. */
 function AlertDialogBackdrop({ className, ...props }: React.ComponentProps<typeof AlertDialogBackdropPart>) {
   return (
     <AlertDialogBackdropPart
@@ -62,9 +51,6 @@ function AlertDialogBackdrop({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* Unfold from below: the sheet rises 24px out of a blur, grows from 0.9 and settles on a spring,
-   then its sections cascade in. It leaves quickly, sinking a little. The rise past 8px, the shrink past
-   0.95 and the blur scale with --vs-flourish; at 0 it is a plain fade and small scale. */
 function AlertDialogContent<Payload = unknown>({
   className,
   ...props

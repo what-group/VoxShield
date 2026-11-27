@@ -1,18 +1,5 @@
 "use client"
 
-/* Animated items, on UI SDK's core. UI SDK ships no item, so the behaviour is defined in
-   `@/components/core/item` with `definePrimitive` and rendered here. `ItemSeparator` is UI SDK's
-   own Separator. This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Cascade: items arrive one after another as they mount, rising out of a soft blur.
-   - Glide: in a group, one highlight moves from row to row under the pointer or the keyboard
-     focus, instead of each row lighting up on its own. Only rows that are links or buttons take it.
-   - Press: a row that is a link or a button gives a little when pressed and springs back.
-   - An image in `ItemMedia` clears out of a blur as it arrives; an icon in `ItemActions` nudges
-     toward the reading direction while its row is hovered.
-   The cascade, the line draw, the image clearing, the press depth and the nudge scale with
-   --vs-flourish; at 0 the rows are simply there and the gliding highlight remains. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import { Separator as SeparatorPart } from "@ui-sdk/react/separator"
 import * as React from "react"
@@ -41,7 +28,6 @@ const {
 })
 const { Root: ItemGroupRoot } = createParts(itemGroup, { root: "div" })
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -67,13 +53,10 @@ function Item({ className, ...props }: React.ComponentProps<typeof ItemRoot>) {
         className={withClass(
           cn(
             "group/item",
-            /* Cascade on mount: each row a beat after the one before it. */
             "animate-[vs-item-in_calc(520ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-spring)_backwards]",
             "[animation-delay:calc((min(sibling-index(),10)-1)*calc(45ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
-            /* Press, for a row that does something. */
             "[&:is(a,button)]:transition-[scale,background-color] [&:is(a,button)]:duration-[calc(220ms*var(--vs-speed,1))] [&:is(a,button)]:ease-pop",
             "[&:is(a,button)]:active:scale-[calc(1-0.015*var(--vs-flourish,1))] [&:is(a,button)]:active:duration-[calc(90ms*var(--vs-speed,1))] [&:is(a,button)]:active:ease-house",
-            /* Glide: the hovered or focused row in a group names the anchor the highlight follows. */
             "in-data-[slot=item-group]:[&:is(a,button)]:data-hovered:[anchor-name:--vs-item] in-data-[slot=item-group]:[&:is(a,button)]:focus-visible:[anchor-name:--vs-item]",
             "in-data-[slot=item-group]:first:[anchor-name:--vs-item-rest]",
             "in-data-[slot=item-group]:first:[&:is(a,button)]:data-hovered:[anchor-name:--vs-item,--vs-item-rest] in-data-[slot=item-group]:first:[&:is(a,button)]:focus-visible:[anchor-name:--vs-item,--vs-item-rest]",
@@ -87,8 +70,6 @@ function Item({ className, ...props }: React.ComponentProps<typeof ItemRoot>) {
   )
 }
 
-/* The highlight is the group's own `before:`, anchored to whichever row names `--vs-item`. With no
-   row named for a moment (the pointer between rows), it rests on the first row instead of jumping. */
 function ItemGroup({ className, ...props }: React.ComponentProps<typeof ItemGroupRoot>) {
   return (
     <ItemGroupRoot
@@ -111,7 +92,6 @@ function ItemGroup({ className, ...props }: React.ComponentProps<typeof ItemGrou
   )
 }
 
-/* UI SDK's Separator, drawn out from its centre as it arrives, in step with the rows around it. */
 function ItemSeparator({ className, ...props }: React.ComponentProps<typeof SeparatorPart>) {
   return (
     <>
@@ -122,7 +102,6 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
           cn(
             "origin-center animate-[vs-item-line_calc(640ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-spring)_backwards]",
             "[animation-delay:calc((min(sibling-index(),10)-1)*calc(45ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
-            /* The highlight covers the row; the lines on either side of it step out of its way. */
             "transition-opacity duration-[calc(200ms*var(--vs-speed,1))] ease-house",
             "[[data-slot=item]:is(a,button):is([data-hovered],:focus-visible)+&]:opacity-0 [&:has(+[data-slot=item]:is(a,button):is([data-hovered],:focus-visible))]:opacity-0",
             "motion-reduce:animate-none! motion-reduce:transition-none!",
@@ -151,8 +130,6 @@ function ItemMedia({ className, ...props }: React.ComponentProps<typeof ItemMedi
   )
 }
 
-/* An icon placed straight in the actions (a chevron, an arrow) leans 2px toward where the row
-   leads while it is hovered or focused; in right to left it leans the other way. */
 function ItemActions({ className, ...props }: React.ComponentProps<typeof ItemActionsPart>) {
   return (
     <ItemActionsPart

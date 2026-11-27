@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/password-input"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --password-input-surface: Field surface (default: --background)
-   --password-input-ink: Password text (default: --foreground)
-   --password-input-toggle: Eye toggle text (default: --muted-foreground; --foreground on hover/pressed)
-   --password-input-focus: Focus ring and hairline (default: --ring)
-   --password-input-invalid: Invalid ring and hairline (default: --destructive)
-   --password-input-radius: Field corners (default: 10px)
-   --password-input-height: Field height (default: 2.25rem)
-*/
-
-/* Styled password input: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -25,13 +13,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The root is the field: the native input, a Caps Lock mark and the toggle sit inside one box.
-   The hairline's colour is one variable, so hover, focus and invalid each change a single value. */
 function PasswordInput({ speed, className, ...props }: React.ComponentProps<typeof PasswordInputPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -103,7 +88,6 @@ function EyeOffIcon() {
   )
 }
 
-/* One icon per state, so the primitive pops each one in as it changes. */
 function PasswordInputToggle({
   className,
   children,
@@ -128,9 +112,6 @@ function PasswordInputToggle({
   )
 }
 
-/* Place inside PasswordInput, before the toggle. It is out of the page until Caps Lock
-   is on while the field has focus, then it pops in from its starting style. All but a 0.95 start of
-   the pop scales with --vs-flourish. */
 function PasswordInputCapsLock({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

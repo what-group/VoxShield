@@ -7,9 +7,7 @@ type ItemSize = "default" | "sm"
 type ItemMediaVariant = "default" | "icon" | "image"
 
 type ItemOptions = {
-  /** The surface: `"default"` is bare, `"outline"` has a hairline, `"muted"` a soft fill. */
   variant?: ItemVariant
-  /** `"sm"` tightens the padding and the gap. */
   size?: ItemSize
 }
 
@@ -17,9 +15,7 @@ type ItemState = {
   content: string
   variant: ItemVariant
   size: ItemSize
-  /** A pointer is over the item. */
   hovered: boolean
-  /** The item sits inside an item group, so it is one of its list items. */
   listed: boolean
 }
 
@@ -36,7 +32,6 @@ const item = definePrimitive({
   sync: (options) => ({ variant: options.variant ?? "default", size: options.size ?? "default" }),
   controlled: ["content"],
   api: (context) => ({
-    /** Marks the item hovered or not. A pointer does this; a demo or a test can too. */
     hover(hovered: boolean) {
       if (context.store.get().hovered !== hovered) context.store.set({ hovered })
     },
@@ -55,8 +50,6 @@ const item = definePrimitive({
         pointerenter: (_event, { api }) => api.hover(true),
         pointerleave: (_event, { api }) => api.hover(false),
       },
-      /* Whether it is in a list is a fact of the page, so it is read once the element is there.
-         A row rendered as a link or a button keeps its own role: a list item role would hide it. */
       bind: (el, part) => {
         const interactive = el.matches("a[href], button, [role=button], [role=link]")
         const listed = !interactive && !!el.parentElement?.closest('[data-slot="item-group"]')
@@ -76,11 +69,9 @@ const item = definePrimitive({
     header: slot({}),
     footer: slot({}),
   }),
-  /* Expose the item's title and description; its controls own their actions. */
   agent: { actions: [] },
 })
 
-/* A list of items. Its separators are UI SDK's Separator, composed in the renderer. */
 const itemGroup = definePrimitive({
   name: "item-group",
   state: () => ({}),

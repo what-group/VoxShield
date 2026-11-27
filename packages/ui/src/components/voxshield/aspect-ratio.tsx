@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/aspect-ratio"
 
-/* Theming (unset variables keep the original appearance):
-   --aspect-ratio-face: Frame surface (default: --muted).
-   --aspect-ratio-radius: Frame corners (default: 14px).
-   --aspect-ratio-fit: Image fit (default: cover).
-   --aspect-ratio-position-x: Horizontal crop (default: 50%).
-   --aspect-ratio-position-y: Vertical crop (default: 50%).
-   --aspect-ratio-saturation: Saturation (default: 1).
-   --aspect-ratio-contrast: Contrast (default: 1).
-   --aspect-ratio-brightness: Brightness (default: 1).
-*/
-
-/* Styled aspect ratio: the animated primitive plus the VoxShield look. The frame is a soft well
-   (`bg-muted`) with a hairline drawn inside it, so a photo with a white edge still has a border,
-   and it rounds and clips whatever it holds. */
-
 import * as React from "react"
 
 import {
@@ -26,7 +11,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))

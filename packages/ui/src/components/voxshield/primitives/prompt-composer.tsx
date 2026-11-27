@@ -1,22 +1,5 @@
 "use client"
 
-/* Animated prompt composer, on UI SDK's core. UI SDK ships no composer, so its root is defined in
-   `@/components/core/prompt-composer` with `definePrimitive` and rendered here; the field is UI SDK's
-   textarea with its trigger menu, the files are UI SDK's file input, the buttons are UI SDK buttons.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours (style `data-status`,
-   `data-empty` and `data-dragging`).
-
-   Feedback (always on):
-   - Send and Stop: the arrow, the spinner and the stop square cross-fade in place with a small
-     scale as the status changes. With flourish they also turn and blur through the swap and land
-     with a pop.
-   - Files: the row above the text opens to its height when the first file arrives and closes when
-     the last one leaves (each file pops in and out by itself: the attachment primitive).
-   - Dragging files over it: the drop layer fades in over the box.
-   - The counter changes colour as it nears the limit.
-   Flourish (scaled by --vs-flourish): the swap's turn, blur and pop; the drop layer's rise; the box
-   leaning toward the files while they are over it. */
-
 import { Button } from "@workspace/ui/components/voxshield/primitives/button"
 import { FileInputDropzone } from "@ui-sdk/react/file-input"
 import { createParts } from "@ui-sdk/react/primitive"
@@ -34,13 +17,10 @@ function withClass<S>(base: string, className: ClassName<S>) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The root. Everything that follows the status is styled from it (`group/prompt-composer`). */
 function PromptComposer({ className, ...props }: React.ComponentProps<typeof parts.Root>) {
   return <parts.Root className={withClass("group/prompt-composer relative", className)} {...props} />
 }
 
-/* The box: a UI SDK drop zone, so files dropped on it or pasted into the text are attached.
-   It leans toward files dragged over it. */
 function PromptComposerDropzone({ className, ...props }: React.ComponentProps<typeof FileInputDropzone>) {
   return (
     <FileInputDropzone
@@ -59,7 +39,6 @@ function PromptComposerDropzone({ className, ...props }: React.ComponentProps<ty
   )
 }
 
-/* Shown over the box while files are dragged over it. Fades in; its content rises a little. */
 function PromptComposerDrop({ className, ...props }: React.ComponentProps<typeof parts.Drop>) {
   return (
     <parts.Drop
@@ -79,8 +58,6 @@ function PromptComposerDrop({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* The row of files above the text. It opens to its height when the first file arrives and closes
-   as the last one leaves, so the text below moves instead of jumping. Put the files inside. */
 function PromptComposerAttachments({ className, children, ...props }: React.ComponentProps<typeof parts.Attachments>) {
   return (
     <parts.Attachments
@@ -101,8 +78,6 @@ function PromptComposerAttachments({ className, children, ...props }: React.Comp
 
 const PromptComposerToolbar = parts.Toolbar
 
-/* The text field: UI SDK's trigger menu input (so @ and / open suggestions at the caret) rendered as
-   UI SDK's textarea (so it grows with its text and an agent can read and set it). */
 function PromptComposerInput({
   className,
   ...props
@@ -118,8 +93,6 @@ function PromptComposerInput({
   )
 }
 
-/* One glyph of the send button. All three are there; `--vs-glyph` (1 shown, 0 hidden) follows the
-   root's `data-status`. A glyph leaves quickly and the next one arrives a beat later. */
 const glyph = cn(
   "absolute inset-0 grid place-items-center",
   "opacity-(--vs-glyph) [scale:calc(1-(1-var(--vs-glyph))*(0.1+0.4*var(--vs-flourish,1)))] [rotate:calc((1-var(--vs-glyph))*-45deg*var(--vs-flourish,1))] [filter:blur(calc((1-var(--vs-glyph))*3px*var(--vs-flourish,1)))]",
@@ -163,8 +136,6 @@ function SendGlyphs() {
   )
 }
 
-/* Send, which becomes Stop while a reply is on its way. A UI SDK button; with no children it shows
-   the arrow, the spinner ("submitted") or the stop square ("streaming"), from the root's status. */
 function PromptComposerSend({ className, children, ...props }: React.ComponentProps<typeof Button>) {
   return (
     <Button data-slot="prompt-composer-send" pendingIndicator={null} className={withClass("relative", className)} {...props}>
@@ -173,7 +144,6 @@ function PromptComposerSend({ className, children, ...props }: React.ComponentPr
   )
 }
 
-/* The count beside Send. Its colour eases as it nears the limit (`data-near`, `data-over`). */
 function PromptComposerCount({ className, ...props }: React.ComponentProps<typeof parts.Count>) {
   return (
     <parts.Count

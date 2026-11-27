@@ -1,48 +1,33 @@
 import { bindLayer, type ChangeDetails, createChange, definePrimitive, type LayerDismissReason } from "@ui-sdk/core"
 
-/* "breakpoint" isn't in the shared vocabulary: the shell grew past `mobileBreakpoint`, so the
-   sheet it had open is gone. */
 type SidebarCollapsedChangeReason = "trigger-press" | "imperative"
 type SidebarOpenMobileChangeReason = "trigger-press" | "item-press" | LayerDismissReason | "breakpoint" | "imperative"
 
 type SidebarOptions = {
-  /** Whether the sidebar is narrowed to the icon rail. Pass it to control the sidebar. */
   collapsed?: boolean
-  /** Whether the sidebar starts narrowed to the icon rail, when uncontrolled. */
   defaultCollapsed?: boolean
-  /** Runs when the sidebar wants to narrow to the rail or widen again. */
   onCollapsedChange?: (collapsed: boolean, details: ChangeDetails<SidebarCollapsedChangeReason>) => void
-  /** Whether the sheet is open on a narrow shell. Pass it to control the sheet. */
   openMobile?: boolean
-  /** Whether the sheet starts open on a narrow shell, when uncontrolled. */
   defaultOpenMobile?: boolean
-  /** Runs when the sheet wants to open or close. */
   onOpenMobileChange?: (open: boolean, details: ChangeDetails<SidebarOpenMobileChangeReason>) => void
-  /** Below this width of the provider, in px, the sidebar is a sheet that slides in over the page. 640 by default. */
   mobileBreakpoint?: number
 }
 
 type SidebarState = {
   collapsed: boolean
   openMobile: boolean
-  /** The provider is narrower than `mobileBreakpoint`: the sidebar is a sheet over the page. */
   isMobile: boolean
-  /** False until the content has been on the page a moment, so the current page's key doesn't glide in from nowhere. */
   ready: boolean
 }
 
 type MenuButtonProps = {
-  /** Marks the current page. */
   isActive?: boolean
-  /** Names the item while the sidebar is a rail, as a native tooltip. */
   tooltip?: string
-  /** Makes the item a link. */
   href?: string
 }
 
 const on = (value: boolean) => (value ? "" : undefined)
 
-/* What the provider, the sidebar and its scrim all show. */
 const shellAttrs = (state: SidebarState) => ({
   "data-collapsed": on(!state.isMobile && state.collapsed),
   "data-mobile": on(state.isMobile),
@@ -81,7 +66,6 @@ const sidebar = definePrimitive({
       remeasure?.()
     })
 
-    /* A trigger in the page, outside the sidebar, for focus to go back to as the sheet closes. */
     const pageTrigger = () => {
       const shell = context.element("provider")
       const aside = context.element("root")
@@ -93,7 +77,6 @@ const sidebar = definePrimitive({
       const aside = context.element("root")
       const focusInside = !open && !!aside && typeof document !== "undefined" && aside.contains(document.activeElement)
       const changed = change("openMobile", open, { reason: details.reason ?? "imperative", event: details.event })
-      /* The sheet turns inert as it closes, which would drop focus to the page: hand it to the page's trigger. */
       if (changed && focusInside) pageTrigger()?.focus({ preventScroll: true })
       return changed
     }
@@ -102,21 +85,16 @@ const sidebar = definePrimitive({
       change("collapsed", collapsed, { reason: details.reason ?? "imperative", event: details.event })
 
     return {
-      /** Narrows the sidebar to the rail, or widens it. */
       setCollapsed,
-      /** Opens or closes the sheet on a narrow shell. */
       setOpenMobile,
-      /** Narrows or widens the sidebar; on a narrow shell, opens or closes the sheet. */
       toggle(event?: Event) {
         const { isMobile, openMobile, collapsed } = context.store.get()
         const reason = event ? "trigger-press" : "imperative"
         return isMobile ? setOpenMobile(!openMobile, { reason, event }) : setCollapsed(!collapsed, { reason, event })
       },
-      /** What choosing an item does: on a narrow shell it closes the sheet over the page. */
       choose(event?: Event) {
         if (context.store.get().isMobile) setOpenMobile(false, { reason: "item-press", event })
       },
-      /** Follows the provider's width. Returns the function that stops. */
       watch(el: HTMLElement) {
         const measure = () => {
           const narrow = el.clientWidth < (context.options().mobileBreakpoint ?? 640)
@@ -133,7 +111,6 @@ const sidebar = definePrimitive({
           if (remeasure === measure) remeasure = undefined
         }
       },
-      /** While the sheet is open, makes it a layer: Escape and a press outside close it. */
       sheet(el: HTMLElement) {
         let unbind: (() => void) | undefined
         const update = () => {
@@ -141,7 +118,6 @@ const sidebar = definePrimitive({
           const open = isMobile && openMobile
           if (open && !unbind)
             unbind = bindLayer(el, {
-              /* A trigger in the page toggles the sheet itself; a press on it isn't "outside". */
               contains: (target) =>
                 target instanceof Element && !!target.closest('[data-slot="sidebar-trigger"]') && !!context.element("provider")?.contains(target),
               onDismiss: (reason, event) => setOpenMobile(false, { reason, event }),
@@ -158,7 +134,6 @@ const sidebar = definePrimitive({
           unbind?.()
         }
       },
-      /** Lets the current page's key glide once the content has settled on the page. */
       settle() {
         const timer = setTimeout(() => context.store.set({ ready: true }), 60)
         return () => clearTimeout(timer)
@@ -166,13 +141,11 @@ const sidebar = definePrimitive({
     }
   },
   slots: (slot) => ({
-    /* The app shell: the sidebar and the page beside it. */
     provider: slot<{}, { collapsed: boolean; isMobile: boolean; openMobile: boolean }>({
       state: (state) => ({ collapsed: state.collapsed, isMobile: state.isMobile, openMobile: state.openMobile }),
       attrs: shellAttrs,
       bind: (el, part) => part.api.watch(el),
     }),
-    /* The sidebar itself. On a narrow shell, while the sheet is shut, nothing in it can be reached. */
     root: slot<{}, { collapsed: boolean; isMobile: boolean; open: boolean }>({
       state: (state) => ({ collapsed: !state.isMobile && state.collapsed, isMobile: state.isMobile, open: state.isMobile && state.openMobile }),
       attrs: (state, part) => ({
@@ -182,7 +155,6 @@ const sidebar = definePrimitive({
       }),
       bind: (el, part) => part.api.sheet(el),
     }),
-    /* Behind the sheet. A press on it is a press outside the sheet, which closes it. */
     scrim: slot<{}, { open: boolean }>({
       present: (state) => state.isMobile,
       state: (state) => ({ open: state.openMobile }),
@@ -204,7 +176,6 @@ const sidebar = definePrimitive({
     }),
     header: slot({}),
     footer: slot({}),
-    /* Holds the groups. `data-ready` turns on the key's glide once the first layout has settled. */
     content: slot<{}, { ready: boolean }>({
       state: (state) => ({ ready: state.ready }),
       attrs: (state) => ({ "data-ready": on(state.ready) }),
@@ -227,10 +198,8 @@ const sidebar = definePrimitive({
       }),
       press: ({ api }, event) => api.choose(event),
     }),
-    /* The words of a menu button, which fold away on the rail. */
     label: slot({}),
     "menu-badge": slot({}),
-    /* The page beside the sidebar. */
     inset: slot({}),
   }),
   agent: { actions: ["toggle", "setCollapsed", "setOpenMobile"] },

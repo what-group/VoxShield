@@ -1,6 +1,5 @@
 import { announce, createChange, definePrimitive, type ChangeDetails } from "@ui-sdk/core"
 
-/** Where the call is. `"approval"` waits for a person; `"denied"` is a call a person refused. */
 type ToolCallStatus = "pending" | "running" | "approval" | "done" | "error" | "denied"
 
 type ToolCallOpenReason = "trigger-press" | "status-error" | "imperative"
@@ -8,7 +7,6 @@ type ToolCallOpenReason = "trigger-press" | "status-error" | "imperative"
 const statuses: ToolCallStatus[] = ["pending", "running", "approval", "done", "error", "denied"]
 const statusOf = (status: unknown): ToolCallStatus => (statuses.includes(status as ToolCallStatus) ? (status as ToolCallStatus) : "done")
 
-/** The words each status is read with, for screen readers and agents. */
 const statusLabels: Record<ToolCallStatus, string> = {
   pending: "Queued",
   running: "Running",
@@ -18,10 +16,6 @@ const statusLabels: Record<ToolCallStatus, string> = {
   denied: "Denied",
 }
 
-/* ------------------------------------------------------------------ serialising */
-
-/** Pretty JSON for a tool's input or output. Strings stay as they are; cycles, functions and
-    bigints never throw. */
 function serialize(value: unknown): string {
   if (value === undefined) return ""
   if (typeof value === "string") return value
@@ -48,7 +42,6 @@ function serialize(value: unknown): string {
   }
 }
 
-/** One line, at most `max` characters, for an agent's snapshot or a collapsed preview. */
 function summarize(value: unknown, max = 160): string {
   if (value === undefined || value === null || value === "") return ""
   let line: string
@@ -64,7 +57,6 @@ function summarize(value: unknown, max = 160): string {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line
 }
 
-/** "420ms", "2.4s", "1m 12s". */
 function formatDuration(ms: number | undefined): string {
   if (ms === undefined || !Number.isFinite(ms) || ms < 0) return ""
   if (ms < 1000) return `${Math.round(ms)}ms`
@@ -73,30 +65,17 @@ function formatDuration(ms: number | undefined): string {
   return `${minutes}m ${Math.round((ms % 60_000) / 1000)}s`
 }
 
-/* ------------------------------------------------------------------ the primitive */
-
 type ToolCallOptions = {
-  /** The tool's name, like `"search_orders"`. */
   name?: string
-  /** A short human title, like "Looking up order #1048". It names the card. */
   title?: string
-  /** Where the call is. @defaultValue "done" */
   status?: ToolCallStatus
-  /** The call's arguments. Any value: objects are shown as pretty JSON. */
   input?: unknown
-  /** What the tool returned. */
   output?: unknown
-  /** Why it failed, with `status="error"`. */
   error?: string
-  /** How long it took, in milliseconds. */
   duration?: number
-  /** Whether the body is open. Set it to control the card yourself. */
   open?: boolean
-  /** Whether the body starts open, when you don't control it. A failed call starts open. */
   defaultOpen?: boolean
-  /** Runs when the body opens or closes; `details.reason` is `"status-error"` when a failure opened it. */
   onOpenChange?: (open: boolean, details: ChangeDetails<ToolCallOpenReason>) => void
-  /** Open the body on its own when the call fails. @defaultValue true */
   openOnError?: boolean
 }
 
@@ -105,7 +84,6 @@ type ToolCallState = {
   title: string
   status: ToolCallStatus
   open: boolean
-  /** One-line summaries, for agents. The renderer shows the full value. */
   input: string
   output: string
   error: string
@@ -148,7 +126,6 @@ const toolCall = definePrimitive({
   api: (context) => {
     const change = createChange(context)
     return {
-      /** Opens or closes the body. */
       setOpen(open: boolean, event?: Event, reason: ToolCallOpenReason = "imperative") {
         if (context.store.get().open === open) return
         change("open", open, { reason, event })
@@ -167,8 +144,6 @@ const toolCall = definePrimitive({
         "aria-labelledby": `${part.id}-title`,
         "aria-busy": state.status === "running" ? "true" : undefined,
       }),
-      /* A failure opens the body (after the render that set it, so the change is a real one the
-         app hears), and the end of a call is read out once. */
       bind: (_el, part) => {
         let was = part.store.get().status
         return part.store.subscribe(() => {
@@ -182,7 +157,6 @@ const toolCall = definePrimitive({
         })
       },
     }),
-    /* Decorative: the status is also said in words, in the status part. */
     icon: slot({ attrs: () => ({ "aria-hidden": "true" }) }),
     title: slot({ attrs: (_state, part) => ({ id: `${part.id}-title` }) }),
     name: slot({ attrs: () => ({ translate: "no" }) }),
@@ -191,18 +165,13 @@ const toolCall = definePrimitive({
       attrs: (state) => ({ "data-status": state.status }),
     }),
     duration: slot({}),
-    /* "Input", "Output" or "Error", and its value. */
     section: slot<{ kind?: string }, { kind: string }>({
       props: { kind: "string" },
       state: (_state, part) => ({ kind: part.props.kind ?? "input" }),
       attrs: (_state, part) => ({ "data-kind": part.props.kind ?? "input" }),
     }),
-    /* "Input", "Output" or "Error". Not named `label`: UI SDK would take it as the card's name. */
     caption: slot({}),
   }),
-  /* An agent reads the name, status, open state and the summaries. It opens the card through the
-     body's own collapsible (its `setOpen`), which hands the change back here: one action, on one
-     component, so a step that names the call by its title is never ambiguous. */
   agent: { actions: [] },
 })
 

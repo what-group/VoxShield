@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/meter`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   MeterIndicator as MeterIndicatorPart,
   MeterTrack as MeterTrackPart,
@@ -12,20 +9,14 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/meter"
 
-/* Roll: every digit is a column of 0 to 9 that slides to its value on a spring; other characters
-   (the decimal point, units) stay put. Positions are keyed from the right, so a new leading
-   digit is added instead of everything shifting. Exported for other numbers. The roll scales with
-   --vs-flourish; at 0 the new digits are simply there. */
 function Roll({ text, className }: { text: string; className?: string }) {
   const chars = text.split("")
-  /* Screen readers get the plain value; the digit columns are only for the eye. */
   return (
     <>
     <span className="sr-only">{text}</span>
@@ -53,17 +44,14 @@ function Roll({ text, className }: { text: string; className?: string }) {
   )
 }
 
-/* The value rolls to each new reading. Pass children to render your own. */
 function MeterValue({ children, ...props }: React.ComponentProps<typeof MeterValuePart>) {
   return <MeterValuePart {...props}>{children ?? ((state) => <Roll text={state.text} />)}</MeterValuePart>
 }
 
-/* The track clips the fill, so its spring overshoot never shows outside. */
 function MeterTrack({ className, ...props }: React.ComponentProps<typeof MeterTrackPart>) {
   return <MeterTrackPart className={withClass("overflow-hidden", className)} {...props} />
 }
 
-/* The fill moves to each new reading on a spring: it overshoots a little and settles. */
 function MeterIndicator({ className, ...props }: React.ComponentProps<typeof MeterIndicatorPart>) {
   return (
     <MeterIndicatorPart

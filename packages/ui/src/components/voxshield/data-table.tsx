@@ -2,24 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/data-table"
 
-/* Styled data table: the animated primitive composed with VoxShield's own components. A toolbar
-   (search field, filter chips with counts, Reset, View), a table in a card whose headers sort and
-   hide from a small menu, rows with checkboxes and a row menu, an empty state and loading rows at
-   the table's own geometry, a footer with "Rows per page", "Page X of Y" and the pages, and a bulk
-   bar that rises while rows are selected.
-
-   `DataTable` with no children renders all of it. Pass children to compose the parts yourself
-   (`DataTableToolbar`, `DataTableContent`, `DataTableFooter`, `DataTableBulkBar`, …).
-
-   Theming: set these CSS variables on the table or anything around it. Each falls back to the
-   theme's own token, so nothing changes until you set one.
-     --data-table-surface     the table's card and its sticky cells   (default: --card)
-     --data-table-border      the card's hairline                     (default: black 7%, white 8% in dark)
-     --data-table-accent      the hover and selected row tint         (default: --foreground)
-     --data-table-radius      the card's corners                      (default: 14px)
-     --data-table-row-height  each row's height                       (default: 2.75rem)
-     --data-table-bar         the bulk bar's surface                  (default: --popover) */
-
 import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis, EyeOff, Search, SearchX, Settings2, X } from "lucide-react"
 import * as React from "react"
 
@@ -68,14 +50,9 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@workspace/ui/componen
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* One size and one stroke for every icon in the data table. */
 const icon = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const
 
-/* ---------------------------------------------------------------- types */
-
-/** A column, with a React cell renderer: `cell: (row, value) => <Badge>{value}</Badge>`. */
 type DataTableColumnDef<Row = never> = DataTableColumn<Row, (row: Row, value: unknown) => React.ReactNode, React.ReactNode> & {
-  /** Classes for this column's header and cells. */
   className?: string
 }
 
@@ -85,22 +62,14 @@ type DataTableProps<Row> = Omit<DataTableOptions, "data" | "columns" | "getRowId
     data: readonly Row[]
     columns: DataTableColumnDef<Row>[]
     getRowId?: (row: Row, index: number) => string
-    /** The search field's placeholder. Defaults to "Search…". */
     searchPlaceholder?: string
-    /** The row menu's items (`MenuItem`s). Leave it out for no row menu. */
     rowActions?: (row: Row) => React.ReactNode
-    /** The bulk bar's actions (`DataTableBulkAction`s), for the selected row ids. */
     bulkActions?: (selected: string[]) => React.ReactNode
-    /** More controls at the end of the toolbar, before View. */
     toolbar?: React.ReactNode
-    /** What the empty state says. */
     emptyTitle?: string
     emptyDescription?: string
-    /** Your own composition of the parts. Leave it out for the whole screen. */
     children?: React.ReactNode
   }
-
-/* ---------------------------------------------------------------- layout helpers */
 
 const hideBelow = {
   sm: "@max-[30rem]/data-table:hidden",
@@ -110,12 +79,9 @@ const hideBelow = {
 
 const alignment = { start: "text-start", center: "text-center", end: "text-end" } as const
 
-/* A sticky cell takes the card's surface, tinted like its row, so the rows slide under it. */
 const stickyCell = cn(
   "@max-[40rem]/data-table:sticky @max-[40rem]/data-table:z-[1] @max-[40rem]/data-table:bg-[var(--data-table-surface,var(--card))]",
-  /* Once the rows scroll under it, the last sticky cell gets a hairline edge. */
   "@max-[40rem]/data-table:[[data-scroll-start]_&[data-sticky-edge]]:shadow-[inset_-1px_0_0_var(--border)]",
-  /* The row's own translucent tint, layered over the surface, so a sticky cell matches its row exactly. */
   "@max-[40rem]/data-table:[tr:hover>&]:bg-[linear-gradient(color-mix(in_oklab,var(--data-table-accent,var(--foreground))_3%,transparent),color-mix(in_oklab,var(--data-table-accent,var(--foreground))_3%,transparent))]",
   "@max-[40rem]/data-table:[tr[data-selected]>&]:bg-[linear-gradient(color-mix(in_oklab,var(--data-table-accent,var(--foreground))_6%,transparent),color-mix(in_oklab,var(--data-table-accent,var(--foreground))_6%,transparent))]",
 )
@@ -129,9 +95,6 @@ function columnClass(column: DataTableColumnDef<never>, selectable: boolean) {
   )
 }
 
-/* ---------------------------------------------------------------- root */
-
-/** The whole list screen from `data` and `columns`, or the parts you compose inside. */
 function DataTable<Row>({
   speed,
   className,
@@ -171,9 +134,6 @@ function DataTable<Row>({
   )
 }
 
-/* ---------------------------------------------------------------- toolbar */
-
-/** Search, the filter chips, Reset, then anything you pass and View. It wraps on a narrow container. */
 function DataTableToolbar({ searchPlaceholder, className, children }: { searchPlaceholder?: string; className?: string; children?: React.ReactNode }) {
   return (
     <DataTableToolbarPrimitive className={cn("flex flex-wrap items-center gap-2 [--filter-height:var(--data-table-control,2rem)]", className)}>
@@ -188,7 +148,6 @@ function DataTableToolbar({ searchPlaceholder, className, children }: { searchPl
   )
 }
 
-/** The search field, with a clear button while it holds text. */
 function DataTableSearch({ placeholder = "Search…", className }: { placeholder?: string; className?: string }) {
   const api = useDataTable()
   return (
@@ -219,7 +178,6 @@ function DataTableSearch({ placeholder = "Search…", className }: { placeholder
   )
 }
 
-/** A filter chip per filterable column, with the number of rows each value would leave. */
 function DataTableFilters({ className }: { className?: string }) {
   const api = useDataTable()
   return (
@@ -240,7 +198,6 @@ function DataTableFilters({ className }: { className?: string }) {
   )
 }
 
-/** Clears the search and every filter. It slides in only while something is filtered. */
 function DataTableReset({ className, children = "Reset" }: { className?: string; children?: React.ReactNode }) {
   const api = useDataTable()
   return (
@@ -253,7 +210,6 @@ function DataTableReset({ className, children = "Reset" }: { className?: string;
   )
 }
 
-/** "View": a menu of the columns, each with a check while it shows. */
 function DataTableView({ className, label = "View" }: { className?: string; label?: string }) {
   const api = useDataTable()
   return (
@@ -286,14 +242,10 @@ function DataTableView({ className, label = "View" }: { className?: string; labe
   )
 }
 
-/* ---------------------------------------------------------------- the table */
-
-/** A header that sorts and hides from a small menu: Asc, Desc, Hide. A column that doesn't sort shows its label. */
 function DataTableColumnHeader({ id, label, sort, sortable, hideable, align }: { id: string; label: string; sort: "ascending" | "descending" | "none"; sortable: boolean; hideable: boolean; align?: "start" | "center" | "end" }) {
   const api = useDataTable()
   if (!sortable && !hideable) return <span className="px-0.5">{label}</span>
   const SortIcon = sort === "ascending" ? ArrowUp : sort === "descending" ? ArrowDown : ChevronsUpDown
-  /* For a column whose values end on the right, the icon goes first so the label ends where the numbers end. */
   const sortIcon = (
     <SortIcon
       {...icon}
@@ -363,10 +315,8 @@ function DataTableColumnHeader({ id, label, sort, sortable, hideable, align }: {
   )
 }
 
-/* Loading bars vary their width row to row, so they read as text, not a grid. */
 const barWidths = ["72%", "54%", "64%", "46%", "68%", "58%"]
 
-/** The table in its card: headers, rows (or the loading rows, or the empty state). */
 function DataTableContent({
   rowActions,
   emptyTitle = "No results",
@@ -384,7 +334,6 @@ function DataTableContent({
         "overflow-hidden rounded-[var(--data-table-radius,14px)] bg-[var(--data-table-surface,var(--card))]",
         "shadow-[0_0_0_1px_var(--data-table-border,rgb(0_0_0/0.07)),0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[0_0_0_1px_var(--data-table-border,rgb(255_255_255/0.08))]",
         "[--table-height:var(--data-table-row-height,2.75rem)] [--table-accent:var(--data-table-accent,var(--foreground))]",
-        /* On a narrow container the first columns stay put, so the scroll edge needs no fade. */
         "@max-[40rem]/data-table:[&_[data-slot=table-container]]:[mask-image:none]",
         className,
       )}
@@ -533,7 +482,6 @@ function ContentTable({
   )
 }
 
-/** "No results", with a button that clears the search and the filters. */
 function DataTableEmpty({ title = "No results", description, className }: { title?: string; description?: string; className?: string }) {
   const api = useDataTable()
   return (
@@ -562,9 +510,6 @@ function DataTableEmpty({ title = "No results", description, className }: { titl
   )
 }
 
-/* ---------------------------------------------------------------- footer */
-
-/** The selection count, "Rows per page", "Page X of Y" and the pages. First and last leave on a narrow container. */
 function DataTableFooter({ className, label = "rows" }: { className?: string; label?: string }) {
   const api = useDataTable()
   return (
@@ -638,13 +583,8 @@ function DataTableFooter({ className, label = "rows" }: { className?: string; la
   )
 }
 
-/* ---------------------------------------------------------------- bulk bar */
-
-/** Rises from the bottom centre while rows are selected: clear (or Escape), "N selected", then your actions.
-    Place it right after `DataTableContent`: it opens a room of its own there while rows are selected. */
 function DataTableBulkBar({ className, children }: { className?: string; children?: React.ReactNode | ((selected: string[]) => React.ReactNode) }) {
   const api = useDataTable()
-  /* While it sinks away the count keeps its last number instead of rolling to 0. */
   const last = React.useRef({ count: 0, selected: [] as string[] })
   return (
     <DataTableBulkBarPrimitive className={className}>
@@ -672,8 +612,6 @@ function DataTableBulkBar({ className, children }: { className?: string; childre
   )
 }
 
-/** One action in the bulk bar: an `icon` and a `label` (the label folds away on a narrow
-    container and stays for screen readers). `tone="destructive"` for one that removes. */
 function DataTableBulkAction({
   tone,
   icon: actionIcon,
@@ -686,7 +624,6 @@ function DataTableBulkAction({
     <ToolbarButton
       title={label}
       className={cn(
-        /* Ordinary actions in full ink, their icon a step quieter; only a destructive one is red. */
         "px-2 text-foreground not-data-disabled:hover:text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground",
         tone === "destructive" && "text-destructive not-data-disabled:hover:text-destructive data-vs-toolbar-hl:text-destructive [&_svg]:text-destructive",
         typeof className === "string" ? className : undefined,

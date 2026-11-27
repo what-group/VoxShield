@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/image-cropper"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --image-cropper-canvas: Editor canvas (default: oklch(0.24 0 0), --muted in dark)
-   --image-cropper-handle: Resize handles (default: white)
-   --image-cropper-grid: Thirds grid (default: rgb(255 255 255 / 0.5))
-   --image-cropper-key: Rotate and flip surface (default: --background, --accent in dark)
-   --image-cropper-radius: Viewport corners (default: 14px)
-   --image-cropper-padding: Viewport padding (default: 0.625rem)
-   --image-cropper-gap: Cropper section gap (default: 0.75rem)
-*/
-
-/* Styled image cropper: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -30,7 +18,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -48,8 +35,6 @@ function ImageCropper({ speed, className, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* A dark well the photo sits in, sized to the photo, with room around it for the handles. Dark in
-   both themes, like a photo editor: the dim outside the crop then reads as one canvas. */
 function ImageCropperViewport({ className, ...props }: React.ComponentProps<typeof ImageCropperViewportPrimitive>) {
   return (
     <ImageCropperViewportPrimitive
@@ -70,7 +55,6 @@ function ImageCropperImage({ className, ...props }: React.ComponentProps<typeof 
   return <ImageCropperImagePrimitive className={withClass("rounded-[3px]", className)} {...props} />
 }
 
-/* A white hairline around the crop, and a dimmed photo outside it that lightens while you drag. */
 function ImageCropperSelection({ className, ...props }: React.ComponentProps<typeof ImageCropperSelectionPrimitive>) {
   return (
     <ImageCropperSelectionPrimitive
@@ -89,7 +73,6 @@ function ImageCropperSelection({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-/* Lines in thirds. */
 function ImageCropperGrid({ className, ...props }: React.ComponentProps<typeof ImageCropperGridPrimitive>) {
   return (
     <ImageCropperGridPrimitive
@@ -105,8 +88,6 @@ function ImageCropperGrid({ className, ...props }: React.ComponentProps<typeof I
   )
 }
 
-/* White dots on the corners and short bars on the edges, with a larger invisible grip around each.
-   UI SDK places each handle in viewport pixels, so it goes beside the selection, not inside it. */
 function ImageCropperHandle({ className, ...props }: React.ComponentProps<typeof ImageCropperHandlePrimitive>) {
   return (
     <ImageCropperHandlePrimitive
@@ -127,7 +108,6 @@ function ImageCropperHandle({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/* A thin range: a pill well with a round key for a thumb. */
 function ImageCropperZoom({ className, ...props }: React.ComponentProps<typeof ImageCropperZoomPrimitive>) {
   return (
     <ImageCropperZoomPrimitive

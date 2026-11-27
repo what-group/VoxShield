@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/trigger-menu"
 
-/* Styled trigger menu: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --trigger-menu-face: Popup and editor surface (default: --popover; --background on editor).
-   --trigger-menu-ink: Popup and editor text (default: --popover-foreground; --foreground in editor; --accent-foreground highlighted).
-   --trigger-menu-accent: Highlighted row (default: --accent).
-   --trigger-menu-radius: Popup corners (default: 14px).
-   --trigger-menu-item-radius: Item and highlight corners (default: 8px).
-   --trigger-menu-width: Popup width (default: 16rem).
-   --trigger-menu-height: Textarea minimum height (default: 84px).
- */
-
 import {
   createTriggerMenuController,
   textFieldAdapter,
@@ -37,12 +25,10 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The sheet. Its motion comes from the primitive. */
 const sheet = cn(
   "group/content m-0 flex w-[var(--trigger-menu-width,16rem)] flex-col border-0 p-0 outline-none",
   "[--list-height:var(--available-height)]",
@@ -51,12 +37,10 @@ const sheet = cn(
   "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
 )
 
-/* One row per suggestion. Focus stays in the field; the list's gliding highlight is the cursor. */
 const row = cn(
   "group/item relative flex min-h-8 cursor-default items-center gap-2 rounded-[var(--trigger-menu-item-radius,8px)] px-2 py-1.5 text-[13px] leading-4 outline-none select-none",
   "data-highlighted:text-[color:var(--trigger-menu-ink,var(--accent-foreground))]",
   "data-disabled:text-muted-foreground/60 data-disabled:data-highlighted:text-muted-foreground/60",
-  /* Rows without an icon keep the icon column when another row in the list has one. */
   "[[data-has-icons]_&:not([data-has-icon])]:ps-8",
 )
 
@@ -68,7 +52,6 @@ function TriggerMenu<T = string>({ speed, ...props }: TriggerMenuProps<T> & Spee
   )
 }
 
-/* The field people type in: a textarea by default, an input through `render`. */
 function TriggerMenuInput({
   className,
   ...props
@@ -191,7 +174,6 @@ function TriggerMenuSeparator({
   )
 }
 
-/* Shown while nothing matches. Rendering it keeps the menu open with no matches. */
 function TriggerMenuEmpty({
   className,
   ...props
@@ -204,7 +186,6 @@ function TriggerMenuEmpty({
   )
 }
 
-/* A polite live region. Hidden from sight by default, heard by screen readers. */
 function TriggerMenuStatus({
   className,
   ...props
@@ -212,7 +193,6 @@ function TriggerMenuStatus({
   return <TriggerMenuStatusPart className={withClass("sr-only", className)} {...props} />
 }
 
-/* Ghost text at the caret for the arguments still to type. */
 function TriggerMenuHint({
   className,
   ...props
@@ -225,7 +205,6 @@ function TriggerMenuHint({
   )
 }
 
-/* Renders suggestions passed as data with the styled parts above. */
 function TriggerMenuItems({ items }: { items?: TriggerMenuData<unknown> }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") {

@@ -1,16 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/calendar`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Glide: the chosen day's key is one surface per grid that glides from day to day, drawn by the grid
-     and placed with CSS anchors. In a range there are two, one for each end, and the end key follows the
-     pointer while a range is being picked. Style them with `before:` (the date, or a range's start) and
-     `after:` (a range's end) on CalendarGrid.
-   - Direction: a new month's weeks come in from the side the months turned to, with a blur.
-     The blur and all but 8px of the slide scale with --vs-flourish.
-   - Press: days and the month buttons give under the pointer and spring back (scales with --vs-flourish). */
-
 import {
   Calendar as CalendarRoot,
   CalendarDay as CalendarDayPart,
@@ -25,18 +14,14 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/calendar"
 
-/* The month the first grid showed when it last rendered, so a month change can tell whether it
-   went forward or back. Without the animated Calendar around them the weeks simply fade in. */
 const ShownMonthContext = React.createContext<React.RefObject<string | null> | null>(null)
 
-/* Marks the way the months last turned as `data-direction="next" | "previous"`. */
 function Calendar({
   className,
   children,
@@ -83,10 +68,6 @@ function CalendarNext({ className, ...props }: React.ComponentProps<typeof Calen
   return <CalendarNextPart className={withClass(pressable, className)} {...props} />
 }
 
-/* One month. Its rows are keyed by the month, so a new month arrives as new rows.
-   The keys: neutral surfaces that follow the text colour until you give them your own. They glide
-   on a spring, and fade in late when a month that holds the chosen day arrives, so they land
-   after the weeks have slid in. In "multiple" mode there is no single key to glide. */
 function CalendarGrid({
   className,
   children,
@@ -137,8 +118,6 @@ function CalendarGrid({
   )
 }
 
-/* Direction: the new weeks come 28px from the side the months turned to, blurred, on a spring.
-   At --vs-flourish 0 they come 8px with no blur: the side still says which way the months went. */
 function CalendarWeeks({
   className,
   children,
@@ -161,7 +140,6 @@ function CalendarWeeks({
   )
 }
 
-/* Names itself as the anchor the grid's keys follow, and gives under the pointer. */
 function CalendarDay({ className, ...props }: React.ComponentProps<typeof CalendarDayPart>) {
   return (
     <CalendarDayPart

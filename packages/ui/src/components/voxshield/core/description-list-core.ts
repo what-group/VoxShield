@@ -3,11 +3,8 @@ import { announce, css, definePrimitive } from "@ui-sdk/core"
 type DescriptionListLayout = "rows" | "stacked" | "grid"
 
 type DescriptionListOptions = {
-  /** "rows" (a label column and hairlines, the default), "stacked" (label above value) or "grid". */
   layout?: DescriptionListLayout
-  /** For the grid: how many columns, at full width. */
   columns?: number
-  /** Long values stay on one line, ending in an ellipsis, with the full text as a title. */
   truncate?: boolean
 }
 
@@ -17,7 +14,6 @@ type DescriptionListState = {
   layout: DescriptionListLayout
   columns: number
   truncate: boolean
-  /** Every label with its value, read from the page. */
   items: DescriptionListItem[]
 }
 
@@ -27,7 +23,6 @@ const fromOptions = (options: DescriptionListOptions) => ({
   truncate: options.truncate ?? false,
 })
 
-/* The text a value part shows, without its actions or anything hidden from readers. */
 function readText(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? ""
   if (!(node instanceof Element)) return ""
@@ -38,7 +33,6 @@ function readText(node: Node): string {
 
 const clean = (text: string) => text.replace(/\s+/g, " ").trim()
 
-/** The value of one item element: its value part if it has one, else its details. */
 function valueOf(item: Element) {
   const value = item.querySelector('[data-slot="description-list-value"]') ?? item.querySelector('[data-slot="description-list-details"]')
   return value ? clean(readText(value)) : ""
@@ -56,7 +50,6 @@ const descriptionList = definePrimitive({
   sync: (options) => fromOptions(options),
   controlled: ["items", "layout"],
   api: (context) => ({
-    /** @internal Reads every label and value from the page into `items`. */
     read(el: HTMLElement) {
       const items = Array.from(el.querySelectorAll('[data-slot="description-list-item"]'), (item) => ({
         label: labelOf(item),
@@ -82,7 +75,6 @@ const descriptionList = definePrimitive({
         return () => observer.disconnect()
       },
     }),
-    /* One label with its value. A `div` around a `dt` and its `dd`s is valid inside a `dl`. */
     item: slot<{ value?: string }, { layout: DescriptionListLayout }>({
       props: { value: "string" },
       state: (state) => ({ layout: state.layout }),
@@ -93,7 +85,6 @@ const descriptionList = definePrimitive({
       state: (state) => ({ truncate: state.truncate }),
       attrs: (state) => ({ "data-truncate": state.truncate ? "" : undefined }),
     }),
-    /* The value itself, beside any actions. Truncated, it carries its full text as a title. */
     value: slot<{}, { truncate: boolean }>({
       state: (state) => ({ truncate: state.truncate }),
       attrs: (state) => ({ "data-truncate": state.truncate ? "" : undefined }),
@@ -113,27 +104,20 @@ const descriptionList = definePrimitive({
         }
       },
     }),
-    /* Buttons or links that act on the value: a copy button, an Edit link. */
     actions: slot({}),
   }),
-  /* Agents read every label and value; the list itself has no actions. */
   agent: { actions: [] },
 })
 
 type DescriptionListCopyOptions = {
-  /** The text to copy. Leave it out to copy the value the button sits beside. */
   value?: string
-  /** What the value is called, for the button's name ("Copy Email"). Read from the item's label when left out. */
   label?: string
-  /** Runs after the text was copied. */
   onCopy?: (text: string) => void
 }
 
 type DescriptionListCopyState = {
   copied: boolean
-  /** What the button copies, read from the page when no `value` is given. */
   text: string
-  /** What the value is called. */
   label: string
 }
 
@@ -159,7 +143,6 @@ const descriptionListCopy = definePrimitive({
       try {
         await navigator.clipboard.writeText(text)
       } catch {
-        /* No clipboard permission (an insecure page, an embedded frame): the old way still works. */
         const area = document.createElement("textarea")
         area.value = text
         area.setAttribute("readonly", "")
@@ -173,7 +156,6 @@ const descriptionListCopy = definePrimitive({
     }
 
     return {
-      /** @internal Reads the value and label beside the button, when they weren't given. */
       attach(el: HTMLElement) {
         button = el
         const item = el.closest('[data-slot="description-list-item"]')
@@ -194,7 +176,6 @@ const descriptionListCopy = definePrimitive({
           button = undefined
         }
       },
-      /** Copies the value, says "Copied" on the button for two seconds and tells screen readers. */
       async copy() {
         const { text } = context.store.get()
         await write(text)

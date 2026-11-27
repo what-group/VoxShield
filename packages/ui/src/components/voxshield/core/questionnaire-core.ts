@@ -3,44 +3,29 @@ import { type ChangeDetails, createChange, css, definePrimitive, dispatch, idPar
 type QuestionnaireChoiceDefinition = string | { value: string; disabled?: boolean }
 
 type QuestionnaireItemDefinition = {
-  /** Unique; also the native form field name of its answers. */
   name: string
-  /** Needs an answer to go on, and can't be skipped. */
   required?: boolean
-  /** Answers with checkboxes instead of radios. */
   multiple?: boolean
-  /** Left out of progress and navigation. */
   disabled?: boolean
-  /** The choices' values in order, for shortcuts. */
   choices?: readonly QuestionnaireChoiceDefinition[]
 }
 
-/** A radio item's answer is a string (a choice's value or typed text); a multiple item's a list. */
 type QuestionnaireAnswer = string | string[]
 type QuestionnaireValue = Record<string, QuestionnaireAnswer>
 type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped"
 
-/* "next-press", "previous-press", "skip-press", "submit-press" and "validation" aren't in the shared vocabulary. */
 type QuestionnaireItemChangeReason = "next-press" | "previous-press" | "skip-press" | "submit-press" | "keyboard" | "validation" | "imperative"
-/* "shortcut-key" and "skip-press" aren't in the shared vocabulary. */
 type QuestionnaireValueChangeReason = "item-press" | "input-change" | "shortcut-key" | "skip-press" | "imperative"
 
 type QuestionnaireOptions = {
-  /** The items, in order. Progress, navigation and shortcuts read them. */
   items?: readonly QuestionnaireItemDefinition[]
-  /** The active item's name, to control it. */
   item?: string
-  /** The item active at first. Defaults to the first enabled one. */
   defaultItem?: string
   onItemChange?: (item: string, details: ChangeDetails<QuestionnaireItemChangeReason>) => void
-  /** The answers by item name, to control them. */
   value?: QuestionnaireValue
-  /** The answers at first. */
   defaultValue?: QuestionnaireValue
   onValueChange?: (value: QuestionnaireValue, details: ChangeDetails<QuestionnaireValueChangeReason>) => void
-  /** Gives each fixed choice a key: "letters" (A, B, C) or "numbers" (1, 2, 3). */
   shortcuts?: "letters" | "numbers"
-  /** Called with the answers when the form submits after every item is valid. */
   onComplete?: (value: QuestionnaireValue, details: { reason: string; event?: Event }) => void
 }
 
@@ -63,7 +48,6 @@ const statusOf = (state: QuestionnaireState, name: string): QuestionnaireItemSta
 const choiceValue = (choice: QuestionnaireChoiceDefinition) => (typeof choice === "string" ? choice : choice.value)
 const choiceDisabled = (choice: QuestionnaireChoiceDefinition) => typeof choice !== "string" && !!choice.disabled
 
-/* The key for a choice: its place among the item's enabled choices. */
 function shortcutOf(state: QuestionnaireState, name: string, value: string) {
   if (!state.shortcuts) return undefined
   const choices = (definitionOf(state, name)?.choices ?? []).filter((choice) => !choiceDisabled(choice))
@@ -127,7 +111,6 @@ const questionnaire = definePrimitive({
       const el = root()
       return !!el && (el.contains(document.activeElement) || document.activeElement === document.body)
     }
-    /* After the attributes have moved (inert comes off the new item), so focus can land. */
     const later = (run: () => void) => {
       clearTimeout(focusTimer)
       focusTimer = setTimeout(run, 0)
@@ -159,7 +142,6 @@ const questionnaire = definePrimitive({
       const at = enabled.findIndex((item) => item.name === activeOf(state))
       return enabled[at + step]?.name
     }
-    /* Shows the error on an item that can't go on and puts focus on its first answer. */
     const refuse = (name: string) => {
       setInvalid(name, true)
       later(() => firstControl(name)?.focus())
@@ -167,7 +149,6 @@ const questionnaire = definePrimitive({
     }
 
     const api = {
-      /** Moves to the next item, once the active one is answered or optional. */
       next(event?: Event, reason: QuestionnaireItemChangeReason = "next-press") {
         const name = activeOf(store.get())
         if (!name) return false
@@ -175,12 +156,10 @@ const questionnaire = definePrimitive({
         const to = neighbour(1)
         return to ? goTo(to, reason, event) : false
       },
-      /** Moves back one item. */
       previous(event?: Event, reason: QuestionnaireItemChangeReason = "previous-press") {
         const to = neighbour(-1)
         return to ? goTo(to, reason, event) : false
       },
-      /** Leaves an optional item unanswered on purpose, and moves on. */
       skip(event?: Event) {
         const state = store.get()
         const name = activeOf(state)
@@ -194,11 +173,9 @@ const questionnaire = definePrimitive({
         const to = neighbour(1)
         return to ? goTo(to, "skip-press", event) : true
       },
-      /** Goes straight to an item. */
       goTo(name: string, event?: Event) {
         return goTo(name, "imperative", event)
       },
-      /** Sets an item's answer. */
       answer(name: string, answer: QuestionnaireAnswer, event?: Event, reason: QuestionnaireValueChangeReason = "item-press") {
         const state = store.get()
         const next = { ...state.value, [name]: answer }
@@ -209,7 +186,6 @@ const questionnaire = definePrimitive({
         }
         return changed
       },
-      /** Checks every item; the first that needs an answer becomes active and shows its error. */
       validate(event?: Event) {
         const state = store.get()
         const failing = enabledOf(state).filter((item) => !isValid(item.name)).map((item) => item.name)
@@ -219,17 +195,14 @@ const questionnaire = definePrimitive({
         later(() => firstControl(failing[0])?.focus())
         return false
       },
-      /** Validates, then submits the form. */
       submit(event?: Event) {
         if (!api.validate(event)) return false
         root()?.requestSubmit()
         return true
       },
-      /** The Submit button's press: stops the native submit while something needs an answer. */
       submitPress(event?: Event) {
         if (!api.validate(event)) event?.preventDefault()
       },
-      /** The form's submit, after validation: reports the answers. */
       completed(event: Event) {
         if (!api.validate(event)) {
           event.preventDefault()
@@ -237,7 +210,6 @@ const questionnaire = definePrimitive({
         }
         dispatch(context, "onComplete", store.get().value, { reason: "submit", event })
       },
-      /** The root's keys. A handler of the page's that prevents the event turns them off. */
       keydown(event: KeyboardEvent) {
         if (event.defaultPrevented || event.isComposing) return
         const state = store.get()
@@ -285,7 +257,6 @@ const questionnaire = definePrimitive({
           }
           return
         }
-        /* Answer shortcuts. */
         if (state.shortcuts && event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
           const definition = definitionOf(state, name)
           const choices = (definition?.choices ?? []).filter((choice) => !choiceDisabled(choice))
@@ -302,21 +273,17 @@ const questionnaire = definePrimitive({
           later(() => itemEl(name)?.querySelector<HTMLElement>(`[data-slot=questionnaire-choice][data-value="${CSS.escape(value)}"] [role=radio], [data-slot=questionnaire-choice][data-value="${CSS.escape(value)}"] [role=checkbox]`)?.focus())
         }
       },
-      /** Each item's status: answered, skipped or unanswered. */
       statusOf: (state: QuestionnaireState, name: string) => statusOf(state, name),
-      /** The active item's name. */
       active: (state: QuestionnaireState) => activeOf(state),
     }
     return api
   },
   slots: (slot) => {
-    /* Shown only while it applies to the active item. */
     const action = (
       applies: (state: QuestionnaireState, last: boolean, first: boolean) => boolean,
       kind: "previous" | "skip" | "next" | "submit",
     ) =>
       slot<{}, { visible: boolean; status: QuestionnaireItemStatus }>({
-        /* The part wraps a button: its click bubbles here, so keys and screen readers work too. */
         press: ({ api }, event) => {
           if (kind === "submit") api.submitPress(event)
           else void api[kind](event)
@@ -425,9 +392,7 @@ const questionnaire = definePrimitive({
           }
         },
       }),
-      /* Optional: holds the items so the one leaving and the one arriving overlap. */
       items: slot({}),
-      /* A row for Previous, Skip, Next and Submit. */
       actions: slot({}),
       title: slot<NameProps>({
         props: { name: { kind: "string", from: "item", required: true } },

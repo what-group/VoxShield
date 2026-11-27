@@ -1,22 +1,16 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/avatar`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import { Avatar as AvatarRoot, AvatarImage as AvatarImagePart } from "@ui-sdk/react/avatar"
 import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/avatar"
 
-/* Moves on a spring when a group makes room for its neighbour, and dips when pressed
-   (rendered as a button or link). The dip scales with --vs-flourish. */
 function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarRoot>) {
   return (
     <AvatarRoot
@@ -32,10 +26,6 @@ function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarRoot>
   )
 }
 
-/* Blur-in: the photo arrives out of a 10px blur and a 1.25 zoom, the zoom settling on a spring.
-   Until it has loaded, UI SDK keeps it out of sight with its own inline style. A cached image is
-   loaded before its first paint, so `starting:` gives it the same entrance. The blur and zoom scale with
-   --vs-flourish; the fade always plays. */
 function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarImagePart>) {
   return (
     <AvatarImagePart
@@ -53,10 +43,6 @@ function AvatarImage({ className, ...props }: React.ComponentProps<typeof Avatar
   )
 }
 
-/* Extra helper: overlapping avatars. The hovered one rises 4px and comes to the front; the ones
-   after it step 6px right and the ones before it 6px left, so it has room. `data-hovered` on a
-   child does the same, for hover you track yourself (touch, or a scripted demo). The rise and the step
-   aside scale with --vs-flourish. */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -72,7 +58,6 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* Extra helper: the "+3" that closes a group, moving with it. */
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

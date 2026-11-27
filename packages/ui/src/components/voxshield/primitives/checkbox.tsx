@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/checkbox`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   Checkbox as CheckboxPart,
   CheckboxIndicator as CheckboxIndicatorPart,
@@ -13,12 +10,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/checkbox"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Press: the box gives under the finger and springs back on release. How far scales with --vs-flourish. */
 function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPart>) {
   return (
     <CheckboxPart
@@ -34,11 +29,6 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
   )
 }
 
-/* The indicator pops in from 0.6 with an overshoot and shrinks away on the way out.
-   Any stroke inside it draws itself once it appears, a beat after the pop: with your own
-   icon (24px strokes) nothing else is needed; for paths with pathLength={1}, set
-   `[--vs-dash:1]` on the indicator. The pop's size change and the draw scale with --vs-flourish: at 0
-   the check fades in already drawn. */
 function CheckboxIndicator({
   className,
   ...props

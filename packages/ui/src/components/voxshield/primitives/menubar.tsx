@@ -1,19 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/menubar` and the `@ui-sdk/react/menu` parts it holds: same parts,
-   same props. Swap the imports and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-
-   - Content and submenus: Unfold from the trigger (scale 0.86, 6px blur, 8px toward it; spring in, quick out).
-     A submenu unfolds sideways, from the row that opened it.
-   - Rows: Cascade in, one after another, as the sheet opens.
-   - Glide: one highlight springs from row to row (CSS anchor positioning), instead of each row lighting up.
-     Its neutral surface follows the text colour; give `before:bg-…` and `before:rounded-…` to restyle it.
-   - Checks: Draw themselves. Triggers: Press.
-   - The bar: a second gliding highlight moves between its triggers, to the hovered or open one.
-   The cascade, the check draw, the nudge, the press depth and the sheet's extra shrink and blur scale
-   with --vs-flourish; at 0 a sheet fades in whole with a small scale and the highlights still glide. */
-
 import {
   MenuCheckboxItem as MenuCheckboxItemPart,
   MenuContent as MenuContentPart,
@@ -29,7 +15,6 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -37,8 +22,6 @@ function withClass<S>(base: string, className: string | ((state: S) => string | 
 export * from "@ui-sdk/react/menu"
 export * from "@ui-sdk/react/menubar"
 
-/* Unfold + Cascade + Glide, shared by the content and its submenus. The cascade runs on the
-   direct children (rows, groups, separators), never on a nested submenu. */
 const sheet = cn(
   "group/vs-menu origin-(--transform-origin)",
   "[transition:opacity_calc(380ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(380ms*var(--vs-speed,1))_var(--ease-spring),translate_calc(380ms*var(--vs-speed,1))_var(--ease-spring),filter_calc(380ms*var(--vs-speed,1))_var(--ease-spring)]",
@@ -47,13 +30,11 @@ const sheet = cn(
   "data-starting-style:[translate:var(--vs-from,0_0)] data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
   "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))]",
   "data-ending-style:[transition:opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(150ms*var(--vs-speed,1))_var(--ease-house),translate_calc(150ms*var(--vs-speed,1))_var(--ease-house),filter_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
-  /* Cascade */
   "[&>*:not([data-slot=menu-content])]:transition-[opacity,translate,filter] [&>*:not([data-slot=menu-content])]:duration-[calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))] [&>*:not([data-slot=menu-content])]:ease-spring",
   "[&>*:not([data-slot=menu-content])]:[transition-delay:calc((min(sibling-index(),10)-1)*calc(32ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
   "data-starting-style:[&>*:not([data-slot=menu-content])]:translate-y-2 data-starting-style:[&>*:not([data-slot=menu-content])]:opacity-0 data-starting-style:[&>*:not([data-slot=menu-content])]:blur-[4px]",
   "data-ending-style:[&>*:not([data-slot=menu-content])]:[transition-delay:0ms]",
   "motion-reduce:[&>*:not([data-slot=menu-content])]:[translate:none]! motion-reduce:[&>*:not([data-slot=menu-content])]:[filter:none]! data-starting-style:[&>*:not([data-slot=menu-content])]:[transition:none]",
-  /* Glide */
   "relative isolate [anchor-scope:--vs-hl]",
   "before:pointer-events-none before:absolute before:-z-10 before:hidden before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
   "before:[position-anchor:--vs-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
@@ -62,10 +43,8 @@ const sheet = cn(
   "motion-reduce:[transition:none]! motion-reduce:before:[transition:none]! motion-reduce:[&>*]:[transition:none]",
 )
 
-/* A row anchors the highlight while it is highlighted. */
 const row = "data-highlighted:[anchor-name:--vs-hl]"
 
-/* The bar carries its own highlight, anchored to the hovered or open trigger. */
 function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPart>) {
   return (
     <MenubarPart
@@ -126,7 +105,6 @@ function MenuRadioItem({ className, ...props }: React.ComponentProps<typeof Menu
   return <MenuRadioItemPart className={withClass(row, className)} {...props} />
 }
 
-/* Keeps the highlight while its submenu is open; its chevron (the last svg) nudges toward it. */
 function MenuSubTrigger({ className, ...props }: React.ComponentProps<typeof MenuSubTriggerPart>) {
   return (
     <MenuSubTriggerPart
@@ -144,8 +122,6 @@ function MenuSubTrigger({ className, ...props }: React.ComponentProps<typeof Men
   )
 }
 
-/* Draw: the check's stroke draws in when its item turns on, and again as the sheet unfolds.
-   Works with any check path up to 24 units long (a 16 or 24 unit icon). */
 function MenuItemIndicator({ className, ...props }: React.ComponentProps<typeof MenuItemIndicatorPart>) {
   return (
     <MenuItemIndicatorPart

@@ -2,26 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/chart"
 
-/* Styled chart: the animated primitive plus the VoxShield look. Quiet hairline rules, small muted
-   labels, bars with soft corners, 2px lines over a fading wash, a light sheet for the tooltip and
-   a row of toggles for the legend.
-
-   Series colours come from the theme's chart tokens, `--chart-1` … `--chart-5` (shadcn's names), in
-   config order, unless the config gives a colour. Each series' colour is also set as
-   `--color-<key>` on the chart, as shadcn does.
-
-   Theming: set these CSS variables on the chart or anything around it. Each falls back to the
-   theme's own token, so the chart looks the same until you set one.
-     --chart-height     the chart's height, legend and axes included   (default: 16rem)
-     --chart-grid       the grid rules                     (default: --border)
-     --chart-axis       the axis labels                    (default: --muted-foreground)
-     --chart-cursor     the band or hairline on the active point (default: --foreground, faint)
-     --chart-tooltip    the tooltip's surface              (default: --popover)
-     --chart-radius     the bars' corners                  (default: --radius less 6px)
-     --chart-stroke     the lines' width                   (default: 2px)
-     --chart-dot        the dots' size                     (default: 8px)
-     --chart-bar-gap    the space between bars in a group  (default: 4px) */
-
 import * as React from "react"
 
 import {
@@ -39,7 +19,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK parts take a class name or a function of the part's state. Keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -65,7 +44,6 @@ function Chart({ speed, className, children, ...props }: React.ComponentProps<ty
   )
 }
 
-/* The points are the keyboard's targets: a ring shows on the one focused. */
 function ChartPlot({ className, children, ...props }: React.ComponentProps<typeof ChartPlotPrimitive>) {
   return (
     <ChartPlotPrimitive
@@ -93,7 +71,6 @@ function ChartPlot({ className, children, ...props }: React.ComponentProps<typeo
   )
 }
 
-/* Hairline rules; the zero line a step stronger. */
 function ChartGrid({ className, ...props }: React.ComponentProps<typeof ChartGridPrimitive>) {
   return (
     <ChartGridPrimitive
@@ -118,7 +95,6 @@ function ChartYAxis({ className, ...props }: React.ComponentProps<typeof ChartYA
   return <ChartYAxisPrimitive className={withClass(cn("pr-3 text-right", "[&>[data-slot=chart-tick]]:text-[11px] [&>[data-slot=chart-tick]]:leading-[1.3] [&>[data-slot=chart-tick]]:text-[color:var(--chart-axis,var(--muted-foreground))] [&>[data-slot=chart-tick]]:tabular-nums [&>[data-slot=chart-tick]]:justify-self-end"), className)} {...props} />
 }
 
-/* A faint band behind a bar group; a hairline on a line. */
 function ChartCursor({ className, ...props }: React.ComponentProps<typeof ChartCursorPrimitive>) {
   return (
     <ChartCursorPrimitive
@@ -135,9 +111,6 @@ function ChartCursor({ className, ...props }: React.ComponentProps<typeof ChartC
   )
 }
 
-/* Bars in the series colour: rounded at their open ends (both ends when they stand alone).
-   Lines 2px with round joins; dots ringed in the card colour (charts sit on cards) so they sit on
-   the line cleanly. */
 function ChartMarks({ className, ...props }: React.ComponentProps<typeof ChartMarksPrimitive>) {
   return (
     <ChartMarksPrimitive
@@ -158,7 +131,6 @@ function ChartMarks({ className, ...props }: React.ComponentProps<typeof ChartMa
   )
 }
 
-/* The donut's hole: one big number over a small label. */
 function ChartCenter({ className, ...props }: React.ComponentProps<typeof ChartCenterPrimitive>) {
   return (
     <ChartCenterPrimitive
@@ -171,7 +143,6 @@ function ChartCenter({ className, ...props }: React.ComponentProps<typeof ChartC
   )
 }
 
-/* A light sheet: the category, then a row per series with its swatch, name and value. */
 function ChartTooltip({ className, ...props }: React.ComponentProps<typeof ChartTooltipPrimitive>) {
   return (
     <ChartTooltipPrimitive
@@ -194,7 +165,6 @@ function ChartTooltip({ className, ...props }: React.ComponentProps<typeof Chart
   )
 }
 
-/* Toggles in a row: a swatch and a label. A hidden series keeps an outline of its swatch. */
 function ChartLegend({ className, ...props }: React.ComponentProps<typeof ChartLegendPrimitive>) {
   return (
     <ChartLegendPrimitive

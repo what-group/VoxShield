@@ -1,21 +1,5 @@
 "use client"
 
-/* Animated approval card, on UI SDK's core. UI SDK ships no approval, so its parts are defined in
-   `@/components/core/approval` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii and spacing stay yours (style `data-risk` and `data-status`).
-
-   Feedback (runs at any --vs-flourish):
-   - Fade: the card fades in with a small rise when a request arrives.
-   - Height: once answered, the body (details and buttons) closes to its header, so the card
-     becomes one line; the reason field opens and closes the same way.
-   - Fade: the answer ("Approved · 2s ago") fades in where the risk was.
-   Flourish (scaled by --vs-flourish, gone at 0):
-   - Rise and blur on arrival beyond the small feedback rise.
-   - Draw and Pop: the answer's tick or cross pops in and draws itself.
-   - Direction: the answer rises into place.
-
-   `createApprovals()` (re-exported) connects the card to UI SDK's agent bridge; see the core file. */
-
 import type { StateOf } from "@ui-sdk/core"
 import { type PartProps, usePart, usePrimitive, type PrimitiveHandle } from "@ui-sdk/react/primitive"
 import * as React from "react"
@@ -35,11 +19,7 @@ const keyframes = [
   "@keyframes vs-approval-pop{from{scale:calc(1 - 0.6*var(--vs-flourish,1));opacity:0}}",
 ].join("")
 
-/* The instance, for the controls the renderer composes (UI SDK's button, checkbox and textarea),
-   which hand the person's answer back to it. */
 const HandleContext = React.createContext<PrimitiveHandle<typeof approval> | null>(null)
-/** The approval around this part: its `state` and `api` (`approve`, `deny`, `pressDeny`, `back`,
-    `setAlways`, `setReason`). */
 function useApproval() {
   const handle = React.use(HandleContext)
   if (!handle) throw new Error("Approval parts must be inside <Approval>.")
@@ -48,7 +28,6 @@ function useApproval() {
 
 type RootProps = ApprovalOptions & PartProps<"div", StateOf<typeof approval, "root">>
 
-/* Arrives with a fade and a small rise; the rise and blur beyond that are flourish. */
 function Approval({ status, defaultStatus, onStatusChange, risk, onApprove, onDeny, askReason, resolvedAt, className, ...props }: RootProps) {
   const handle = usePrimitive(approval, { status, defaultStatus, onStatusChange, risk, onApprove, onDeny, askReason, resolvedAt })
   const root = usePart(
@@ -90,8 +69,6 @@ function ApprovalDetails(props: PartProps<"div", StateOf<typeof approval, "detai
   return usePart(approval, "details", {}, props, "div")
 }
 
-/* The risk in words. It steps aside (fades and shrinks to nothing) once the card is answered, so
-   the answer takes its place. */
 function ApprovalRisk({ className, ...props }: PartProps<"span", StateOf<typeof approval, "risk">>) {
   return usePart(
     approval,
@@ -108,8 +85,6 @@ function ApprovalRisk({ className, ...props }: PartProps<"span", StateOf<typeof 
   )
 }
 
-/* Closes to nothing once the card is answered: a grid row from 1fr to 0fr, so it needs no
-   measuring. Put the details and the actions inside. */
 function ApprovalBody({ className, children, ...props }: PartProps<"div", StateOf<typeof approval, "body">>) {
   return usePart(
     approval,
@@ -131,8 +106,6 @@ function ApprovalBody({ className, children, ...props }: PartProps<"div", StateO
   )
 }
 
-/* The person's controls, inside a `data-agent-hidden` wrapper: agents never see or press them.
-   The wrapper is `display: contents`, so it changes no layout. */
 function ApprovalActions({ children, ...props }: PartProps<"div", StateOf<typeof approval, "actions">>) {
   return usePart(
     approval,
@@ -150,7 +123,6 @@ function ApprovalActions({ children, ...props }: PartProps<"div", StateOf<typeof
   )
 }
 
-/* A panel that opens to its height while `open` (the reason field). Same grid-row recipe as the body. */
 function ApprovalReveal({ open, className, children, ...props }: React.ComponentProps<"div"> & { open: boolean }) {
   return (
     <div
@@ -168,7 +140,6 @@ function ApprovalReveal({ open, className, children, ...props }: React.Component
   )
 }
 
-/* The answer's mark: a tick or a cross that pops in and draws itself. */
 function AnswerMark({ status }: { status: string }) {
   const draw =
     "[stroke-dasharray:1] animate-[vs-approval-draw_calc(320ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_calc(100ms*var(--vs-speed,1)*var(--vs-flourish,1))_backwards] motion-reduce:animate-none"
@@ -193,8 +164,6 @@ function AnswerMark({ status }: { status: string }) {
   )
 }
 
-/* "Approved · 2s ago": rises into place once there is an answer. With no children it shows the
-   mark, the answer and how long ago, kept current. */
 function ApprovalSummary({ className, children, ...props }: PartProps<"div", StateOf<typeof approval, "summary">>) {
   return usePart(
     approval,
@@ -221,7 +190,6 @@ function ApprovalSummary({ className, children, ...props }: PartProps<"div", Sta
   )
 }
 
-/* "· just now", "· 2s ago", "· 3m ago". A clock, not an animation. */
 function Ago({ at }: { at: number }) {
   const [now, setNow] = React.useState(() => Date.now())
   React.useEffect(() => {

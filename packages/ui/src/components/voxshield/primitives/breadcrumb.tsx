@@ -1,24 +1,11 @@
 "use client"
 
-/* Animated breadcrumb, on UI SDK's core. UI SDK ships no breadcrumb, so the behaviour is defined in
-   `@/components/core/breadcrumb` with `definePrimitive` and rendered here. This file adds motion only.
-   Colours, radii, shadows and spacing stay yours.
-
-   - Cascade: on first render the crumbs and separators arrive one after another from the left.
-   - Direction: a crumb added later (you went one level deeper) slides in from the right with a blur,
-     right away.
-   - Draw: each separator's chevron draws itself as it arrives.
-   - A link's underline grows from its start on hover or keyboard focus.
-   The cascade, the slide-in and the chevron draw scale with --vs-flourish: at 0 the crumbs are simply
-   there. The hover underline and colour changes are feedback and always run. */
-
 import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { breadcrumb } from "@workspace/ui/components/voxshield/core/breadcrumb-core"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -45,7 +32,6 @@ function Breadcrumb({ "aria-label": label = "Breadcrumb", ...props }: React.Comp
   return <BreadcrumbRoot aria-label={label} {...props} />
 }
 
-/* Holds the cascade's delays until the first crumbs are in; after that a new crumb arrives at once. */
 function BreadcrumbList({ className, ...props }: React.ComponentProps<typeof BreadcrumbListPart>) {
   const ref = React.useRef<HTMLOListElement>(null)
   const [settled, setSettled] = React.useState(false)
@@ -68,8 +54,6 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<typeof Bre
   )
 }
 
-/* Arrives from the side, out of a blur. Only these three properties transition, so the delay never
-   slows anything else. */
 const arrive = cn(
   "transition-[opacity,translate,filter] duration-[calc(460ms*var(--vs-speed,1)*var(--vs-flourish,1))] ease-spring",
   "starting:opacity-0 starting:translate-x-4 starting:blur-[4px] rtl:starting:-translate-x-4",
@@ -81,7 +65,6 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<typeof Bre
   return <BreadcrumbItemPart className={withClass(arrive, className)} {...props} />
 }
 
-/* The underline is the link's `background`: a 1px line sized from 0 to 100% along the text. */
 function BreadcrumbLink({ className, ...props }: React.ComponentProps<typeof BreadcrumbLinkPart>) {
   return (
     <BreadcrumbLinkPart
@@ -99,7 +82,6 @@ function BreadcrumbLink({ className, ...props }: React.ComponentProps<typeof Bre
   )
 }
 
-/* When a link becomes the page (you went back up), its colour eases over. */
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<typeof BreadcrumbPagePart>) {
   return (
     <BreadcrumbPagePart
@@ -121,7 +103,6 @@ function Chevron() {
   )
 }
 
-/* Draws a chevron unless you pass your own mark. */
 function BreadcrumbSeparator({ className, children, ...props }: React.ComponentProps<typeof BreadcrumbSeparatorPart>) {
   return (
     <BreadcrumbSeparatorPart className={withClass(arrive, className)} {...props}>

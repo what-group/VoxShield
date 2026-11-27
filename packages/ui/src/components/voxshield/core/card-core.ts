@@ -3,9 +3,7 @@ import { definePrimitive } from "@ui-sdk/core"
 import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-content-core"
 
 type CardOptions = {
-  /** Lifts on hover and sinks while pressed. */
   interactive?: boolean
-  /** A soft light that follows the pointer. */
   spotlight?: boolean
 }
 
@@ -15,7 +13,6 @@ type CardState = {
   spotlight: boolean
   hovered: boolean
   pressed: boolean
-  /** The pointer, in px from the card's top left corner. Changes often, so it is written to the element directly. */
   x: number | undefined
   y: number | undefined
 }
@@ -38,24 +35,20 @@ const card = definePrimitive({
   api: (context) => {
     const { store } = context
     const tracks = () => store.get().interactive || store.get().spotlight
-    /* Turning tracking off lets go of a hover or press it was showing. */
     context.onOptions((options) => {
       if (options.interactive || options.spotlight) return
       if (store.get().hovered || store.get().pressed) store.set({ hovered: false, pressed: false })
     })
     return {
-      /** The pointer came over the card, or left it. Leaving lets go of a press too. */
       hover(hovered: boolean) {
         if (!tracks()) return
         if (hovered !== store.get().hovered || (!hovered && store.get().pressed))
           store.set(hovered ? { hovered } : { hovered, pressed: false })
       },
-      /** The card is held down, or let go. */
       press(pressed: boolean) {
         if (!store.get().interactive && pressed) return
         if (pressed !== store.get().pressed) store.set({ pressed })
       },
-      /** Where the pointer is, in px from the card's top left corner. */
       point(x: number, y: number) {
         if (store.get().spotlight) store.set({ x, y })
       },
@@ -89,7 +82,6 @@ const card = definePrimitive({
         },
         pointerup: (_event, { api }) => api.press(false),
         pointercancel: (_event, { api }) => api.press(false),
-        /* A card someone made focusable and pressable sinks while Space or Enter is held on it. */
         keydown: (event, { api, el }) => {
           const key = (event as KeyboardEvent).key
           if (event.target === el && (key === " " || key === "Enter") && !(event as KeyboardEvent).repeat) api.press(true)
@@ -100,8 +92,6 @@ const card = definePrimitive({
         },
         blur: (_event, { api }) => api.press(false),
       },
-      /* The light's position changes on every pointer move, so it goes straight to the element as
-         two CSS variables instead of rendering the card again. */
       bind: (el, part) => {
         let last: { x: number | undefined; y: number | undefined } = { x: undefined, y: undefined }
         const write = () => {
@@ -132,7 +122,6 @@ const card = definePrimitive({
     content: slot({}),
     footer: slot({}),
   }),
-  /* Expose the card's content and interaction mode; its controls own their actions. */
   agent: { actions: [] },
 })
 

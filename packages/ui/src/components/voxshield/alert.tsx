@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/alert"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --alert-face: Alert surface; default: bg-card.
-   --alert-ink: Alert text; default: text-card-foreground.
-   --alert-muted: Description; default: text-muted-foreground.
-   --alert-radius: Corners; default: rounded-[14px].
-   --alert-font: Body size; default: text-[13px].
-   --alert-gap: Content gap; default: gap-y-1.
-   --alert-inset-x: Side padding; default: px-4.
-   --alert-inset-y: Vertical padding; default: py-3.5.
-*/
-
-/* Styled alert: the animated primitive plus the VoxShield look. A quiet card with a hairline; the
-   icon sits in a small tile of its own, tinted by the variant; the close button is a ghost key in
-   the top corner. */
-
 import * as React from "react"
 
 import {
@@ -28,7 +13,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* `className` may be a string or a function of the part's state: keep both working. */
 function withClass<C>(className: C, ...base: string[]): C {
   return (typeof className === "function"
     ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
@@ -43,7 +27,6 @@ function Alert({ speed, className, ...props }: React.ComponentProps<typeof Alert
           "has-[>svg]:grid-cols-[28px_1fr] has-[>svg]:gap-x-3 has-[>[data-slot=alert-close]]:pr-12",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_4px_12px_-6px_rgb(0_0_0/0.08)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_4px_12px_-6px_rgb(0_0_0/0.6)]",
-          /* The icon tile: the svg itself, padded, with a tinted face. */
           "[&>svg]:row-span-2 [&>svg]:box-content [&>svg]:size-4 [&>svg]:rounded-[8px] [&>svg]:bg-muted [&>svg]:p-1.5 [&>svg]:text-foreground",
           "data-[variant=destructive]:[&>svg]:bg-destructive/10 data-[variant=destructive]:[&>svg]:text-destructive",
           "dark:data-[variant=destructive]:[&>svg]:bg-destructive/20",

@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/resizable"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --resizable-line: Resting divider (default: --border)
-   --resizable-active: Hovered, focused or dragged divider (default: --ring)
-   --resizable-key: Grip surface (default: --background, --accent in dark)
-   --resizable-ink: Grip dots (default: --muted-foreground; --foreground while active)
-   --resizable-radius: Grip corners (default: 5px)
-   --resizable-grip-width: Grip short axis (default: 0.75rem)
-   --resizable-grip-length: Grip long axis (default: 1.5rem)
-   --resizable-thickness: Divider thickness (default: 1px)
-*/
-
-/* Styled resizable: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -26,7 +13,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -55,9 +41,6 @@ function ResizablePanel({
   )
 }
 
-/* A hairline between two panels. Under the pointer, while dragged or focused a line in the
-   ring colour grows out of its middle. The grip is a small key that stretches along the line
-   while you drag; pass `children` to replace it, or `null` to leave the line bare. */
 function ResizableHandle({
   className,
   children,
@@ -69,7 +52,6 @@ function ResizableHandle({
         cn(
           "group/handle relative z-10 flex items-center justify-center bg-[var(--resizable-line,var(--border))] outline-none",
           "data-[orientation=horizontal]:w-[var(--resizable-thickness,1px)] data-[orientation=vertical]:h-[var(--resizable-thickness,1px)]",
-          /* The active line, in the ring colour. The primitive grows it from the middle. */
           "after:absolute after:rounded-full after:bg-[var(--resizable-active,var(--ring))]",
           "data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:left-1/2 data-[orientation=horizontal]:after:w-[3px] data-[orientation=horizontal]:after:-translate-x-1/2",
           "data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:top-1/2 data-[orientation=vertical]:after:h-[3px] data-[orientation=vertical]:after:-translate-y-1/2",
@@ -86,7 +68,6 @@ function ResizableHandle({
             "group-data-[orientation=vertical]/handle:h-[var(--resizable-grip-width,0.75rem)] group-data-[orientation=vertical]/handle:w-[var(--resizable-grip-length,1.5rem)]",
             "transition-[color] duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
             "group-data-dragging/handle:text-[color:var(--resizable-ink,var(--foreground))] group-data-hovering/handle:text-[color:var(--resizable-ink,var(--foreground))]",
-            /* The key's surface: the primitive stretches it along the line. */
             "before:rounded-[var(--resizable-radius,5px)] before:bg-[var(--resizable-key,var(--background))]",
             "before:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
             "dark:before:bg-[var(--resizable-key,var(--accent))] dark:before:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
@@ -119,5 +100,4 @@ function ResizableHandle({
 export { createResizableController } from "@workspace/ui/components/voxshield/primitives/resizable"
 export { Resizable, ResizableHandle, ResizablePanel }
 
-/* UI SDK's helpers for this component, passed through. */
 export { resizableStorageKey } from "@workspace/ui/components/voxshield/primitives/resizable"

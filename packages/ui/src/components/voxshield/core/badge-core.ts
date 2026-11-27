@@ -2,31 +2,23 @@ import { css, definePrimitive } from "@ui-sdk/core"
 
 import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-content-core"
 
-/** What a count reads as: the number, or `max+` above `max`. */
 function countText(count: number, max?: number) {
   return max !== undefined && count > max ? `${max}+` : String(count)
 }
 
 type BadgeOptions = {
-  /** A number, drawn as rolling digits. */
   count?: number
-  /** Above this, the count reads `max+`. */
   max?: number
-  /** A leading status dot that pulses once each time what the badge says changes. */
   dot?: boolean
-  /** What the badge says, for a badge without `count`: a change pulses the dot. React's `Badge` fills it from its text children. */
   text?: string
 }
 
 type BadgeState = {
-  /** What the badge says, including capped counts, for read-only agent access. */
   value: string
   count: number | undefined
   max: number | undefined
   dot: boolean
-  /** The count as it reads, like "12" or "99+". Empty without a count. */
   countText: string
-  /** How many times what the badge says has changed since it mounted. */
   changes: number
 }
 
@@ -47,12 +39,10 @@ const badge = definePrimitive({
   state: (options: BadgeOptions): BadgeState => ({ ...fromOptions(options), changes: 0 }),
   sync: (options) => {
     const next = fromOptions(options)
-    /* Once bound, rendered content owns value, including nested labels beside the count. */
     return { count: next.count, max: next.max, dot: next.dot, countText: next.countText }
   },
   controlled: ["value", "count", "max"],
   api: (context) => {
-    /* A change to what it says, from any option, counts once: the dot's pulse follows the count. */
     let last = said(context.options())
     context.onOptions((options) => {
       const now = said(options)
@@ -72,8 +62,6 @@ const badge = definePrimitive({
       }),
       bind: (el, part) => bindAgentContent(el, (value) => part.store.set({ value })),
     }),
-    /* The status dot. `data-pulse` flips between "odd" and "even" on each change, so a CSS
-       animation keyed on it restarts every time; it is missing until the first change. */
     dot: slot<{}, { changes: number }>({
       present: (state) => state.dot,
       state: (state) => ({ changes: state.changes }),
@@ -83,17 +71,13 @@ const badge = definePrimitive({
       }),
     }),
   }),
-  /* Agents can read the label and count; a badge has no actions. */
   agent: { actions: [] },
 })
 
 type RollOptions = {
-  /** The text to draw. Digits roll; anything else ("+", ",") sits still. */
   text?: string
 }
 
-/* The places of `text`, counted from the right, so a new leading digit joins on the left while the
-   others keep their columns. */
 const placesOf = (text: string) => text.split("").map((_, index, all) => String(all.length - index))
 
 const roll = definePrimitive({
@@ -106,11 +90,8 @@ const roll = definePrimitive({
   slots: (slot) => ({
     root: slot<{}, { text: string; places: string[] }>({
       state: (state) => ({ text: state.text, places: placesOf(state.text) }),
-      /* The digits are drawn; a reader gets the text from the component around it. */
       attrs: () => ({ "aria-hidden": "true" }),
     }),
-    /* One place, keyed by its position from the right ("1" is the units). A digit's column moves
-       to `--d`; any other character has no `--d`. */
     digit: slot<{ value: string }, { char: string; digit: number | undefined }>({
       props: { value: "string" },
       state: (state, part) => {

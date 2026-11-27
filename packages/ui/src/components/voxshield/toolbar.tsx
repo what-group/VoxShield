@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/toolbar"
 
-/* Styled toolbar: the animated primitive plus the VoxShield look. */
-
-/* Theming: inherit these optional variables; unset values retain the original light/dark tokens.
-   --toolbar-face: Toolbar sheet (default: --popover).
-   --toolbar-ink: Item text (default: --muted-foreground; --foreground active; --popover-foreground on sheet).
-   --toolbar-accent: Gliding highlight (default: --accent; 70% in dark).
-   --toolbar-key: Pressed toggle and input surface (default: --background; --accent for pressed toggle in dark).
-   --toolbar-radius: Toolbar corners (default: 12px).
-   --toolbar-item-radius: Item and highlight corners (default: 8px).
-   --toolbar-height: Item height and minimum width (default: 1.75rem).
-   --toolbar-gap: Space between items (default: 0.125rem).
- */
-
 import * as React from "react"
 
 import {
@@ -30,12 +17,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* One box for everything you can press in the bar: buttons, links and toggles. */
 const item = cn(
   "relative inline-flex h-[var(--toolbar-height,1.75rem)] min-w-[var(--toolbar-height,1.75rem)] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--toolbar-item-radius,8px)] px-1.5",
   "text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--toolbar-ink,var(--muted-foreground))] outline-none select-none",
@@ -60,7 +45,6 @@ function Toolbar({
           cn(
             row,
             "w-fit rounded-[var(--toolbar-radius,12px)] bg-[var(--toolbar-face,var(--popover))] p-1 text-[color:var(--toolbar-ink,var(--popover-foreground))]",
-            /* The gliding highlight. */
             "before:rounded-[var(--toolbar-item-radius,8px)] before:bg-[var(--toolbar-accent,var(--accent))] dark:before:bg-[color-mix(in_oklab,var(--toolbar-accent,var(--accent))_70%,transparent)]",
             "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
             "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
@@ -102,7 +86,6 @@ function ToolbarLink({
   )
 }
 
-/* A toggle joins the bar's arrow keys on its own. Pressed, it becomes a key. */
 function ToolbarToggle({
   className,
   ...props
@@ -160,7 +143,6 @@ function ToolbarInput({
   )
 }
 
-/* The line runs across the bar, so it stands upright in a horizontal one. */
 function ToolbarSeparator({
   className,
   ...props
@@ -191,5 +173,4 @@ export {
   ToolbarToggleGroup,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createToolbarController } from "@workspace/ui/components/voxshield/primitives/toolbar"

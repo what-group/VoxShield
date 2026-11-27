@@ -2,22 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/tool-call"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --tool-call-face: Card surface; default: bg-card.
-   --tool-call-ink: Title text; default: text-foreground.
-   --tool-call-muted: Name, time and labels; default: text-muted-foreground.
-   --tool-call-success: Done tick; default: payoff green oklch(0.62 0.16 150).
-   --tool-call-error: Failed call; default: text-destructive.
-   --tool-call-radius: Card corners; default: rounded-[12px].
-   --tool-call-font: Title size; default: text-[13px].
-   --tool-call-code-height: Tallest input or output before it scrolls; default: max-h-[220px].
-*/
-
-/* Styled tool call: the animated primitive plus the VoxShield look. A quiet card on the card
-   surface. The header reads like a line of a trace: the status mark, the title, the tool's name in
-   a small mono chip, and the time it took on the right. The body holds the input and the output
-   as small JSON code blocks; a failure shows its error in a destructive tint and opens on its own. */
-
 import * as React from "react"
 
 import { Badge } from "@workspace/ui/components/voxshield/badge"
@@ -40,12 +24,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The time since `from`, ticking while `live`. A clock, not an animation. */
 function useElapsed(from: number | undefined, live: boolean) {
   const [now, setNow] = React.useState(() => Date.now())
   React.useEffect(() => {
@@ -59,11 +41,9 @@ function useElapsed(from: number | undefined, live: boolean) {
 
 type ToolCallProps = React.ComponentProps<typeof ToolCallRoot> &
   SpeedProps & {
-    /** When the call started (epoch ms): a running call shows the time since. */
     startedAt?: number
   }
 
-/* With no children it renders the whole card from its props; pass parts to compose your own. */
 function ToolCall({ speed, className, children, startedAt, ...props }: ToolCallProps) {
   return (
     <Speed speed={speed}>
@@ -84,7 +64,6 @@ function ToolCall({ speed, className, children, startedAt, ...props }: ToolCallP
   )
 }
 
-/* The card the props describe: header, then input and output (or the error). */
 function ToolCallCard({
   name,
   title,
@@ -144,7 +123,6 @@ function ToolCallCard({
   )
 }
 
-/* The header row: a full-width button with the chevron at the end. */
 function ToolCallTrigger({ className, ...props }: React.ComponentProps<typeof ToolCallTriggerPrimitive>) {
   return (
     <ToolCallTriggerPrimitive
@@ -161,7 +139,6 @@ function ToolCallTrigger({ className, ...props }: React.ComponentProps<typeof To
   )
 }
 
-/* 16px. Done takes the payoff green, a failure the destructive colour. */
 function ToolCallIcon({ className, ...props }: React.ComponentProps<typeof ToolCallIconPrimitive>) {
   return (
     <ToolCallIconPrimitive
@@ -194,7 +171,6 @@ function ToolCallTitle({ className, ...props }: React.ComponentProps<typeof Tool
   )
 }
 
-/* The tool's own name, in a small mono chip. It gives way first when the row is narrow. */
 function ToolCallName({ className, ...props }: React.ComponentProps<typeof ToolCallNamePrimitive>) {
   return (
     <ToolCallNamePrimitive
@@ -207,7 +183,6 @@ function ToolCallName({ className, ...props }: React.ComponentProps<typeof ToolC
   )
 }
 
-/* The status in words; red when it failed. In the card it sits in an outline badge while it waits for a person. */
 function ToolCallStatusText({ className, ...props }: React.ComponentProps<typeof ToolCallStatusTextPrimitive>) {
   return (
     <ToolCallStatusTextPrimitive
@@ -233,7 +208,6 @@ function ToolCallDuration({ className, ...props }: React.ComponentProps<typeof T
   )
 }
 
-/* The body sits under a hairline; its sections rise in one after another as it opens. */
 function ToolCallContent({ className, ...props }: React.ComponentProps<typeof ToolCallContentPrimitive>) {
   return (
     <ToolCallContentPrimitive
@@ -262,7 +236,6 @@ function ToolCallLabel({ className, ...props }: React.ComponentProps<typeof Tool
   )
 }
 
-/* A value as a small code block: objects as pretty JSON, strings as they are. */
 function ToolCallValue({ value, className }: { value: unknown; className?: string }) {
   const code = serialize(value)
   return (

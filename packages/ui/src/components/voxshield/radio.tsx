@@ -2,19 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/radio"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --radio-surface: Unchecked radio (default: --background, --accent at 40% in dark)
-   --radio-selected: Checked disc (default: --primary)
-   --radio-dot: Checked dot (default: --primary-foreground)
-   --radio-ring: Gliding ring, mixed to 28% (default: --primary)
-   --radio-size: Radio width and height (default: 18px)
-   --radio-dot-size: Dot diameter (default: 7px)
-   --radio-gap: Option gap (default: 0.625rem)
-   --radio-radius: Disc corners (default: 9999px)
-*/
-
-/* Styled radio: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -25,12 +12,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The gliding selection ring: a thin primary ring 4px outside the checked radio. */
 function RadioGroup({ speed, className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
@@ -60,7 +45,6 @@ function Radio({
         className={withClass(
           cn(
             "relative inline-grid size-[var(--radio-size,18px)] shrink-0 cursor-pointer place-items-center rounded-[var(--radio-radius,9999px)] outline-none select-none",
-            /* A small round field; the primary key is the indicator, which pops in on top. */
             "bg-[var(--radio-surface,var(--background))] shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.05)]",
             "dark:bg-[var(--radio-surface,color-mix(in_oklab,var(--accent)_40%,transparent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]",
             "not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.24),0_1px_2px_rgb(0_0_0/0.06)]",
@@ -79,7 +63,6 @@ function Radio({
   )
 }
 
-/* A primary disc holding a dot. */
 function RadioIndicator({ className, ...props }: React.ComponentProps<typeof RadioIndicatorPrimitive>) {
   return (
     <RadioIndicatorPrimitive
@@ -100,5 +83,4 @@ function RadioIndicator({ className, ...props }: React.ComponentProps<typeof Rad
 
 export { Radio, RadioGroup, RadioIndicator }
 
-/* UI SDK's helpers for this component, passed through. */
 export { createRadioGroupController } from "@workspace/ui/components/voxshield/primitives/radio"

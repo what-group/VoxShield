@@ -1,13 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/toolbar`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours.
-   - Glide: one highlight springs from item to item under the pointer or keyboard focus, instead of
-     each item lighting up on its own. It is the toolbar's `::before`; give it a colour and radius with
-     `before:` classes. The default follows the text colour.
-   - Press: items give under the pointer and spring back with a small pop.
-   `ToolbarToggle` and `ToolbarToggleGroup` are extra: `@ui-sdk/react/toggle` parts with the same press. */
-
 import { Toggle as TogglePart, ToggleGroup as ToggleGroupPart } from "@ui-sdk/react/toggle"
 import {
   Toolbar as ToolbarRoot,
@@ -18,27 +10,22 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/toolbar"
 
-/* Everything the highlight can rest on. Inputs keep their own field look. */
 const ITEM =
   '[data-slot="toolbar-button"],[data-slot="toolbar-link"],[data-slot="toggle"]'
 const MARK = "data-vs-toolbar-hl"
 
-/* Colours and shadows ease as the pointer arrives; the press springs back with a pop. The press
-   depth scales with --vs-flourish. */
 const press = cn(
   "[transition:color_calc(150ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(150ms*var(--vs-speed,1))_var(--ease-house),box-shadow_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(260ms*var(--vs-speed,1))_var(--ease-pop)]",
   "not-data-disabled:active:scale-[calc(1-0.08*var(--vs-flourish,1))] not-data-disabled:active:[transition-duration:calc(100ms*var(--vs-speed,1))]",
   "motion-reduce:[transition:none]!",
 )
 
-/* Moves the mark to `item`, or hides the highlight where it is (so it can glide on from there). */
 function mark(root: HTMLElement, item: Element | null) {
   if (!item || item.hasAttribute("data-disabled")) {
     root.setAttribute("data-vs-idle", "")
@@ -47,7 +34,6 @@ function mark(root: HTMLElement, item: Element | null) {
   for (const old of root.querySelectorAll(`[${MARK}]`)) if (old !== item) old.removeAttribute(MARK)
   item.setAttribute(MARK, "")
   root.removeAttribute("data-vs-idle")
-  /* The first time, the highlight appears in place; from then on it glides. */
   if (!root.hasAttribute("data-vs-glide")) setTimeout(() => root.setAttribute("data-vs-glide", ""), 40)
 }
 
@@ -121,7 +107,6 @@ function ToolbarLink({ className, ...props }: React.ComponentProps<typeof Toolba
   return <ToolbarLinkPart className={withClass(press, className)} {...props} />
 }
 
-/* A toggle joins the toolbar's arrow keys on its own. Pressed, its surface pops in. */
 function ToolbarToggle({ className, ...props }: React.ComponentProps<typeof TogglePart>) {
   return <TogglePart className={withClass(press, className)} {...props} />
 }

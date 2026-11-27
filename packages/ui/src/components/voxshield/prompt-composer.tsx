@@ -2,21 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/prompt-composer"
 
-/* Theming variables (set on the composer or an ancestor; absent values preserve the theme):
-   --prompt-composer-face: Box surface; default: bg-background (dark: bg-card).
-   --prompt-composer-ink: Message text; default: text-foreground.
-   --prompt-composer-send: Send button; default: bg-primary.
-   --prompt-composer-radius: Box corners; default: rounded-[18px].
-   --prompt-composer-font: Message size; default: text-[14px].
-   --prompt-composer-padding: Box padding; default: p-2.
-*/
-
-/* Styled prompt composer: the animated primitive plus the VoxShield look. A field-like box with the
-   files on top, the message in the middle and a quiet toolbar along the foot: attach, the model,
-   your own actions, a count, and Send, a round primary key that becomes Stop while a reply comes in.
-   It is a composition of VoxShield parts: Textarea and Trigger Menu for the text, File Input and
-   Attachment for the files, Select for the model, Button and Tooltip for the actions. */
-
 import * as React from "react"
 
 import {
@@ -63,15 +48,11 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/** Something @ or / suggests: a person, an order, a file, a command. */
 type PromptComposerItem = {
   value: string
-  /** What the menu shows and what is inserted after the trigger. */
   label: string
-  /** A short detail at the end of the row. */
   description?: string
   icon?: React.ReactNode
-  /** Rows with the same group are listed under it. */
   group?: string
   keywords?: string[]
 }
@@ -83,11 +64,8 @@ type PromptComposerModel = {
 }
 
 type PromptComposerSubmit = {
-  /** The message, trimmed. */
   text: string
-  /** The files attached to it. */
   attachments: File[]
-  /** The chosen model, when there is a model picker. */
   model?: string
 }
 
@@ -100,44 +78,27 @@ type PromptComposerProps = Omit<React.ComponentProps<"div">, "onSubmit" | "defau
     value?: string
     defaultValue?: string
     onValueChange?: (value: string) => void
-    /** Send was asked for, with something to send. The composer empties itself afterwards. */
     onSubmit?: (message: PromptComposerSubmit) => void
-    /** Stop was pressed while a reply was on its way. */
     onStop?: () => void
-    /** `"ready"`, `"submitted"` (spinner), `"streaming"` (Send becomes Stop) or `"error"`. */
     status?: PromptComposerStatus
     placeholder?: string
-    /** `"enter"`: Enter sends, Shift+Enter adds a line. `"mod+enter"`: Enter adds a line. Cmd/Ctrl+Enter always sends. */
     submitOn?: PromptComposerSubmitOn
-    /** Shows a model picker in the toolbar. */
     models?: PromptComposerModel[]
     model?: string
     defaultModel?: string
     onModelChange?: (model: string) => void
-    /** What @ suggests. */
     mentions?: PromptComposerItem[]
-    /** What / suggests at the start of the message. */
     commands?: PromptComposerItem[]
-    /** Which files can be attached, like `"image/*,.pdf"`. Pass `false` for no attachments. */
     accept?: string | false
-    /** The most files at once. */
     maxFiles?: number
-    /** Uploads a file as soon as it is attached; the card shows its progress, and Send waits for it. */
     upload?: (file: File, context: UploadContext) => Promise<void>
-    /** The most lines before the text scrolls. */
     maxRows?: number
-    /** The longest message. */
     maxLength?: number
-    /** The count beside Send: characters, an estimate of tokens, or nothing. */
     counter?: "characters" | "tokens" | "none"
-    /** Your own buttons, after attach and the model. */
     actions?: React.ReactNode
-    /** Shown in the toolbar while `status` is "error". */
     errorMessage?: React.ReactNode
     disabled?: boolean
-    /** Reaches the text field, for a controller or focus. */
     inputRef?: React.Ref<HTMLTextAreaElement>
-    /** Reaches the trigger menu, to open @ or / from a button. */
     menuController?: ReturnType<typeof createTriggerMenuController>
   }
 
@@ -149,7 +110,6 @@ const idOf = (file: File) => {
   return id
 }
 
-/* 16px glyphs, drawn like the rest of the library. */
 const svg = (d: React.ReactNode) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     {d}
@@ -159,7 +119,6 @@ const PaperclipIcon = () => svg(<path d="m13.25 7.4-5.1 5.1a3.18 3.18 0 0 1-4.5-
 const FileIcon = () => svg(<path d="M9.25 1.75h-4.5a1.5 1.5 0 0 0-1.5 1.5v9.5a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5v-7.5ZM9.25 1.75v4h4" />)
 const DropIcon = () => svg(<path d="M8 10.25V2.75M4.75 6 8 2.75 11.25 6M2.75 10.5v1.25c0 .83.67 1.5 1.5 1.5h7.5c.83 0 1.5-.67 1.5-1.5V10.5" />)
 
-/* Grouped trigger data for UI SDK, from the flat items given as props. */
 function toData(items: PromptComposerItem[]): TriggerMenuData<string> {
   const plain = (item: PromptComposerItem) => ({ value: item.value, label: item.label, keywords: item.keywords })
   if (!items.some((item) => item.group)) return items.map(plain)
@@ -173,7 +132,6 @@ function toData(items: PromptComposerItem[]): TriggerMenuData<string> {
   return groups as TriggerMenuData<string>
 }
 
-/* One suggestion row: icon, label, detail. */
 function MenuRows({ items, lookup }: { items: TriggerMenuData<unknown> | undefined; lookup: (value: string) => PromptComposerItem | undefined }) {
   return (items ?? []).map((entry, index) => {
     if (typeof entry === "string") return null
@@ -254,7 +212,6 @@ function PromptComposer({
   const metaRef = React.useRef(meta)
   metaRef.current = meta
 
-  /* Free the previews when the composer goes. */
   React.useEffect(
     () => () => {
       for (const m of Object.values(metaRef.current)) {
@@ -267,7 +224,6 @@ function PromptComposer({
 
   const patch = (id: string, change: Partial<FileMeta>) => setMeta((all) => (all[id] ? { ...all, [id]: { ...all[id], ...change } } : all))
 
-  /* New files get an id, a preview if they are pictures, and an upload if there is one. */
   const onFilesChange = (next: File[]) => {
     const added = next.filter((file) => !metaRef.current[idOf(file)])
     setFiles(next)
@@ -295,7 +251,6 @@ function PromptComposer({
     setMeta((all) => ({ ...all, ...entries }))
   }
 
-  /* After its card has left: drop the file and its preview. */
   const removeFile = (id: string | undefined) => {
     const file = files.find((f) => idOf(f) === id)
     if (!file) return
@@ -328,7 +283,6 @@ function PromptComposer({
     fileInput.clear()
   }
 
-  /* The suggestions, and how to find a row's icon and detail again. */
   const triggers = React.useMemo(() => {
     const list: TriggerDefinition<string>[] = []
     if (mentions?.length) list.push({ char: "@", spaces: 1, items: toData(mentions) })

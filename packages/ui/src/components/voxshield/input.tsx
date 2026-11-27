@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/input"
 
-/* Theming (inherited; each default preserves the original light/dark appearance):
-   --input-surface: Field surface (default: --background)
-   --input-ink: Input text (default: --foreground)
-   --input-hint: Placeholder (default: --muted-foreground at 70%)
-   --input-focus: Focus ring and hairline (default: --ring)
-   --input-invalid: Invalid ring and hairline (default: --destructive)
-   --input-radius: Field corners (default: 10px)
-   --input-height: Field height (default: 2.25rem)
-*/
-
-/* Styled input: the animated primitive plus the VoxShield look. */
-
 import * as React from "react"
 
 import {
@@ -25,14 +13,10 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* The field look: a hairline and a small drop shadow. The hairline's colour is one
-   variable, so hover, focus and invalid each change a single value. The focus ring is the
-   outline; the primitive makes it close in on a spring. */
 const fieldBox =
   "rounded-[var(--input-radius,10px)] bg-[var(--input-surface,var(--background))] text-[13px] " +
   "outline-0 outline-[color:var(--input-focus,var(--ring))] aria-invalid:outline-[color:var(--input-invalid,var(--destructive))] " +
@@ -61,8 +45,6 @@ function Input({ speed, className, ...props }: React.ComponentProps<typeof Input
   )
 }
 
-/* The group is the field: text, icons and buttons sit around the input inside one box,
-   and the input gives up its own. The ring follows the input's focus, not a button's. */
 function InputGroup({ className, ...props }: React.ComponentProps<typeof InputGroupPrimitive>) {
   return (
     <InputGroupPrimitive

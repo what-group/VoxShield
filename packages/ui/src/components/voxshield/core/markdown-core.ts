@@ -3,13 +3,10 @@ import { definePrimitive } from "@ui-sdk/core"
 import { bindAgentContent } from "@workspace/ui/components/voxshield/core/agent-content-core"
 import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/code-block-core"
 
-/* ---------- The tree ---------- */
-
 type MarkdownInline =
   | { type: "text"; text: string }
   | { type: "strong" | "em" | "del"; children: MarkdownInline[] }
   | { type: "code"; text: string }
-  /** `href` is missing while the address is still arriving, or when it was unsafe. */
   | { type: "link"; href?: string; title?: string; children: MarkdownInline[] }
   | { type: "break" }
 
@@ -18,9 +15,7 @@ type MarkdownAlign = "left" | "center" | "right" | undefined
 type MarkdownListItem = { checked?: boolean; children: MarkdownBlock[] }
 
 type BlockBase = {
-  /** The source lines the block came from: equal source, equal block. */
   source: string
-  /** The block is the end of a stream that is still arriving. */
   live: boolean
 }
 
@@ -35,12 +30,8 @@ type MarkdownBlock = BlockBase &
     | { type: "table"; align: MarkdownAlign[]; head: MarkdownInline[][]; rows: MarkdownInline[][][] }
   )
 
-/* A block without its source and live flag, kept per kind. */
 type BlockBody = MarkdownBlock extends infer B ? (B extends unknown ? Omit<B, "source" | "live"> : never) : never
 
-/* ---------- Safety ---------- */
-
-/** An address a link may open, or undefined. Relative addresses and http, https, mailto and tel only. */
 function safeHref(url: string): string | undefined {
   const href = url.trim()
   if (!href) return undefined
@@ -50,20 +41,15 @@ function safeHref(url: string): string | undefined {
   return ["http", "https", "mailto", "tel"].includes(scheme[1]) ? href : undefined
 }
 
-/* ---------- Code languages ---------- */
-
 const languages: Record<string, CodeBlockLanguage> = {
   ts: "ts", typescript: "ts", tsx: "tsx", js: "js", javascript: "js", mjs: "js", cjs: "js", jsx: "jsx",
   json: "json", jsonc: "json", css: "css", scss: "css", html: "html", xml: "html", svg: "html", vue: "html",
   bash: "bash", sh: "bash", shell: "bash", zsh: "bash", console: "bash", terminal: "bash",
 }
 
-/** The code block tokenizer's language for a fence's info string; anything unknown is plain text. */
 function codeLanguage(info: string): CodeBlockLanguage {
   return languages[info.trim().split(/\s+/)[0]?.toLowerCase() ?? ""] ?? "text"
 }
-
-/* ---------- Inline ---------- */
 
 const ESCAPABLE = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/
 const isSpace = (c: string | undefined) => c === undefined || /\s/.test(c)
@@ -75,7 +61,6 @@ const runOf = (src: string, at: number) => {
   return end - at
 }
 
-/* The end of a code span that opens at `at`, or -1. */
 function codeSpanEnd(src: string, at: number) {
   const run = runOf(src, at)
   let j = at + run
@@ -89,9 +74,6 @@ function codeSpanEnd(src: string, at: number) {
   return -1
 }
 
-/* Where the closing `delim` (`*`, `**`, `_`, `__` or `~~`) for an opener whose content starts at
-   `from` begins, or -1. Code spans and escapes are skipped; a run that also opens (space before it)
-   is not a closer. */
 function findCloser(src: string, from: number, delim: string) {
   const ch = delim[0]
   const size = delim.length
@@ -122,7 +104,6 @@ function findCloser(src: string, from: number, delim: string) {
   return -1
 }
 
-/* The `]` that closes a `[` at `at`, or -1. */
 function bracketEnd(src: string, at: number) {
   let depth = 0
   for (let j = at; j < src.length; j++) {
@@ -137,7 +118,6 @@ function bracketEnd(src: string, at: number) {
   return -1
 }
 
-/* The `)` that closes a `(` at `at`, or -1. */
 function parenEnd(src: string, at: number) {
   let depth = 0
   for (let j = at; j < src.length; j++) {
@@ -152,7 +132,6 @@ function parenEnd(src: string, at: number) {
 
 const BARE_URL = /^https?:\/\/[^\s<>"]*[^\s<>".,:;'!?)\]*_~]/
 
-/** Inline markdown to nodes. `live`: the text is the end of a stream that is still arriving. */
 function parseInline(src: string, live = false): MarkdownInline[] {
   const out: MarkdownInline[] = []
   let text = ""
@@ -242,7 +221,6 @@ function parseInline(src: string, live = false): MarkdownInline[] {
       const close = bracketEnd(src, at)
       if (close < 0) {
         if (live) {
-          /* Maybe a link, maybe not: show its words without the bracket for now. */
           push(...parseInline(src.slice(at + 1), live))
           i = src.length
           continue
@@ -255,14 +233,12 @@ function parseInline(src: string, live = false): MarkdownInline[] {
           if (end > 0) {
             const target = /^\s*<?([^\s>]*)>?(?:\s+["'(](.*)["')])?\s*$/.exec(src.slice(close + 2, end))
             const href = target ? safeHref(target[1]) : undefined
-            /* An unsafe address (javascript:, data: and the like) leaves only the words. */
             if (href === undefined) push(...children)
             else push({ type: "link", href, title: target?.[2], children })
             i = end + 1
             continue
           }
           if (live) {
-            /* The address is still arriving. */
             push({ type: "link", children })
             i = src.length
             continue
@@ -282,7 +258,6 @@ function parseInline(src: string, live = false): MarkdownInline[] {
       const run = runOf(src, i)
       const after = src[i + run]
       if (live && after === undefined) {
-        /* A marker with nothing after it yet: wait for the next character. */
         i += run
         continue
       }
@@ -317,8 +292,6 @@ function parseInline(src: string, live = false): MarkdownInline[] {
   return out
 }
 
-/* ---------- Blocks ---------- */
-
 const FENCE = /^( {0,3})(`{3,}|~{3,})(.*)$/
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/
 const RULE = /^ {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}$/
@@ -326,7 +299,6 @@ const QUOTE = /^ {0,3}>/
 const LIST = /^( *)([-*+]|\d{1,9}[.)])(?:([ \t]+)(.*)|$)/
 const DELIMITER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
 const PARTIAL_DELIMITER = /^\s*\|?[\s:|-]*$/
-/* A last line that is only the start of something: wait for the next character. */
 const PARTIAL = /^\s*(?:[-*+_=>|~]{1,3}|`{1,3}|#{1,6}|\d{1,9}[.)]?)\s*$/
 
 const blank = (line: string | undefined) => line === undefined || !line.trim()
@@ -364,8 +336,6 @@ const alignOf = (cell: string): MarkdownAlign => {
   return left && right ? "center" : right ? "right" : left ? "left" : undefined
 }
 
-/* A table starts here: a row with pipes over a divider line, or, at the live end of a stream, a row
-   that starts with a pipe and may yet get one. */
 function tableStarts(lines: string[], i: number, live: boolean) {
   const line = lines[i]
   if (!line.includes("|")) return false
@@ -380,13 +350,11 @@ function startsBlock(lines: string[], i: number, live: boolean) {
   return FENCE.test(line) || HEADING.test(line) || RULE.test(line) || QUOTE.test(line) || LIST.test(line) || tableStarts(lines, i, live)
 }
 
-/** Block markdown to blocks. `live`: the lines are the end of a stream that is still arriving. */
 function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = []
   const last = lines.length - 1
   let i = 0
 
-  /* Each block is live when the stream is and the block reaches the end of the lines. */
   const add = (block: BlockBody, from: number, to: number) =>
     blocks.push({ ...block, source: lines.slice(from, to).join("\n"), live: live && to > last } as MarkdownBlock)
   const reachesEnd = (to: number) => live && to > last
@@ -416,7 +384,6 @@ function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
         code.push(lines[i].startsWith(indent) ? lines[i].slice(indent.length) : lines[i].trimStart())
         i++
       }
-      /* A closing fence still being typed is not code. */
       if (!complete && live && code.length && new RegExp(`^ {0,3}\\${marks[0]}{1,${marks.length}}\\s*$`).test(code[code.length - 1])) code.pop()
       add({ type: "code", info: info.trim(), language: codeLanguage(info), code: code.join("\n"), complete }, from, i)
       continue
@@ -473,7 +440,6 @@ function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
             i++
             continue
           }
-          /* A line that carries on the paragraph before it, without indenting. */
           if (!blank(lines[i - 1]) && !startsBlock(lines, i, live)) {
             item.lines.push(l.trimStart())
             i++
@@ -489,7 +455,6 @@ function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
           item.lines[0] = ""
         }
         items.push(item)
-        /* Blank lines between items: the next item continues the list. */
         let j = i
         while (j <= last && blank(lines[j])) j++
         if (j > i && j <= last && LIST.test(lines[j])) i = j
@@ -519,7 +484,6 @@ function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
       const head = splitRow(line)
       const divider = lines[i + 1]
       if (divider === undefined || !DELIMITER.test(divider) || !divider.includes("-")) {
-        /* A header with no divider yet: wait, rather than show pipes. */
         if (live && i + 2 > last) break
       }
       const align = head.map((_, n) => alignOf(splitRow(divider ?? "")[n] ?? ""))
@@ -558,21 +522,16 @@ function parseBlocks(lines: string[], live: boolean): MarkdownBlock[] {
   return blocks
 }
 
-/** Markdown to blocks. While `streaming`, the end is read as unfinished (see the top of this file). */
 function parseMarkdown(source: string, { streaming = false }: { streaming?: boolean } = {}): MarkdownBlock[] {
   const lines = source.replace(/\r\n?/g, "\n").replace(/^\t+/gm, (tabs) => "    ".repeat(tabs.length)).split("\n")
   return parseBlocks(lines, streaming)
 }
 
-/** The plain text of inline nodes, for labels and agents. */
 function inlineText(nodes: MarkdownInline[]): string {
   return nodes.map((node) => ("text" in node ? node.text : node.type === "break" ? "\n" : inlineText(node.children))).join("")
 }
 
-/* ---------- The primitive ---------- */
-
 type MarkdownOptions = {
-  /** True while the text is still arriving: the end reads as unfinished, and the caret shows. */
   streaming?: boolean
 }
 
@@ -590,10 +549,8 @@ const markdown = definePrimitive({
         "data-streaming": state.streaming ? "" : undefined,
         "aria-busy": state.streaming ? "true" : undefined,
       }),
-      /* An agent reads the answer as text. */
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
     }),
-    /* Decorative: shows where the text is arriving. */
     caret: slot({
       attrs: () => ({ "aria-hidden": "true" }),
     }),

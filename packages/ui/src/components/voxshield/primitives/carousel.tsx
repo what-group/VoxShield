@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/carousel`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   CarouselIndicator as CarouselIndicatorPart,
   CarouselItem as CarouselItemPart,
@@ -14,17 +11,12 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/carousel"
 
-/* Direction: the slides travel by native scrolling. On top of that, a slide that leaves the
-   current page sinks back (scale 0.9, a 2px blur) and dims, and the arriving one grows into
-   place on a spring. The scale goes on the slide's content, not the slide, so the scroll range
-   stays exact (a scaled slide would shorten it). The sink and blur scale with --vs-flourish; the dim stays. */
 function CarouselItem({ className, ...props }: React.ComponentProps<typeof CarouselItemPart>) {
   return (
     <CarouselItemPart
@@ -42,7 +34,6 @@ function CarouselItem({ className, ...props }: React.ComponentProps<typeof Carou
   )
 }
 
-/* Press: the key dips and springs back on release. The dip scales with --vs-flourish. */
 const press =
   "[transition:scale_calc(220ms*var(--vs-speed,1))_var(--ease-pop),opacity_calc(150ms*var(--vs-speed,1)),background-color_calc(150ms*var(--vs-speed,1)),box-shadow_calc(150ms*var(--vs-speed,1)),color_calc(150ms*var(--vs-speed,1))] not-data-disabled:active:scale-[calc(1-0.1*var(--vs-flourish,1))] motion-reduce:transition-none!"
 
@@ -58,8 +49,6 @@ function CarouselPlayToggle({ className, ...props }: React.ComponentProps<typeof
   return <CarouselPlayTogglePart className={withClass(press, className)} {...props} />
 }
 
-/* The current indicator widens on a spring, so it overshoots a touch and settles, while the one
-   it left shrinks back. Give it its width in your styles (for example data-selected:w-5). */
 function CarouselIndicator({ className, ...props }: React.ComponentProps<typeof CarouselIndicatorPart>) {
   return (
     <CarouselIndicatorPart

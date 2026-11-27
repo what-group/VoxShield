@@ -2,18 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/alert-dialog"
 
-/* Theming: set on a part or its ancestor; unset variables preserve the original theme.
-   --alert-dialog-face: Sheet surface (default: --popover).
-   --alert-dialog-ink: Sheet text (default: --popover-foreground).
-   --alert-dialog-action: Primary or destructive action and icon (default: --primary / --destructive; destructive dark mixes with --background at 24%).
-   --alert-dialog-radius: Sheet corners (default: 18px).
-   --alert-dialog-width: Sheet maximum width (default: 400px).
-   --alert-dialog-height: Key height (default: 2rem).
-   --alert-dialog-gap: Footer button gap (default: 0.5rem).
- */
-
-/* Styled alert dialog: the animated primitive plus the VoxShield look. */
-
 import {
   AlertDialog as AlertDialogRoot,
   AlertDialogBackdrop as AlertDialogBackdropPart,
@@ -29,7 +17,6 @@ import * as React from "react"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
@@ -39,7 +26,6 @@ type AlertDialogCloseVariant = "default" | "primary" | "destructive"
 
 const keyBase = cn(
   "group/key relative inline-flex h-[var(--alert-dialog-height,2rem)] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] leading-none font-medium whitespace-nowrap outline-none select-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  /* The primitive presses the key; colour and shadow ride the same 200ms pop. */
   "transition-[color,background-color,box-shadow,opacity,scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress",
@@ -67,7 +53,6 @@ const closeVariants: Record<AlertDialogCloseVariant, string> = {
     "not-data-disabled:hover:bg-[color-mix(in_oklab,var(--alert-dialog-action,var(--primary)),var(--background)_14%)]",
     "not-data-disabled:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.3)]",
   ),
-  /* The answer that cannot be undone: a solid red key. */
   destructive: cn(
     "bg-[var(--alert-dialog-action,var(--destructive))] text-background dark:bg-[color-mix(in_oklab,var(--alert-dialog-action,var(--destructive)),var(--background)_24%)] dark:text-foreground",
     "shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.2)]",
@@ -88,7 +73,6 @@ function AlertDialog({ speed, ...props }: React.ComponentProps<typeof AlertDialo
   )
 }
 
-/* A key by default, in red for `variant="destructive"`. Pass `render` to use your own button. */
 function AlertDialogTrigger({
   className,
   variant = "default",
@@ -132,7 +116,6 @@ function AlertDialogBackdrop({
   )
 }
 
-/* The same sheet as the dialog. The primitive unfolds it from below and cascades its sections in. */
 function AlertDialogContent({
   className,
   style,
@@ -155,8 +138,6 @@ function AlertDialogContent({
   )
 }
 
-/* A round tile for the icon that says what is at stake. It is the first section to cascade in,
-   and it pops: it starts small and overshoots a little as it lands. Both scale with --vs-flourish. */
 function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <>
@@ -184,7 +165,6 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
   )
 }
 
-/* The answers: Cancel first, the action last, each half the width. */
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -219,8 +199,6 @@ function AlertDialogDescription({
   )
 }
 
-/* A key for each answer. While its action runs, the label gives its place to a spinner,
-   so the key keeps its width. */
 function AlertDialogClose({
   className,
   variant = "default",
@@ -298,5 +276,4 @@ export {
   AlertDialogTrigger,
 }
 
-/* UI SDK's helpers for this component, passed through. */
 export { confirm, createAlertDialogController, createConfirm } from "@workspace/ui/components/voxshield/primitives/alert-dialog"

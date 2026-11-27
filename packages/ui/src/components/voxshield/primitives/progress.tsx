@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/progress`: same parts, same props. Swap the import and keep your code.
-   This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   ProgressIndicator as ProgressIndicatorPart,
   ProgressTrack as ProgressTrackPart,
@@ -12,20 +9,14 @@ import * as React from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
 export * from "@ui-sdk/react/progress"
 
-/* Roll: every digit is a column of 0 to 9 that slides to its value on a spring; other characters
-   (%, spaces, units) stay put. Positions are keyed from the right, so 9% to 10% rolls the units
-   digit and adds a tens digit instead of shifting everything. Exported for other numbers. The roll
-   scales with --vs-flourish: at 0 the new value is simply there. */
 function Roll({ text, className }: { text: string; className?: string }) {
   const chars = text.split("")
-  /* Screen readers get the plain value; the digit columns are only for the eye. */
   return (
     <>
     <span className="sr-only">{text}</span>
@@ -53,7 +44,6 @@ function Roll({ text, className }: { text: string; className?: string }) {
   )
 }
 
-/* The value rolls to each new reading. Pass children to render your own. */
 function ProgressValue({ children, ...props }: React.ComponentProps<typeof ProgressValuePart>) {
   return (
     <ProgressValuePart {...props}>
@@ -62,13 +52,10 @@ function ProgressValue({ children, ...props }: React.ComponentProps<typeof Progr
   )
 }
 
-/* The track clips the fill, so its spring overshoot never shows outside. */
 function ProgressTrack({ className, ...props }: React.ComponentProps<typeof ProgressTrackPart>) {
   return <ProgressTrackPart className={withClass("overflow-hidden", className)} {...props} />
 }
 
-/* The fill moves to each new width on a spring (it overshoots a little and settles). While the
-   amount is unknown, a 40% bar slides through the track; with reduced motion it rests full width. */
 function ProgressIndicator({ className, ...props }: React.ComponentProps<typeof ProgressIndicatorPart>) {
   return (
     <>

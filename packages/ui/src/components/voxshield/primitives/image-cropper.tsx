@@ -1,8 +1,5 @@
 "use client"
 
-/* Animated drop-in for `@ui-sdk/react/image-cropper`: same parts, same props. Swap the import and keep
-   your code. This file adds motion only. Colours, radii, shadows and spacing stay yours. */
-
 import {
   ImageCropper as ImageCropperPart,
   ImageCropperFlip as ImageCropperFlipPart,
@@ -18,23 +15,17 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/image-cropper"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
 
-/* Press: buttons give under the finger and spring back on release. Scales with --vs-flourish. */
 const press =
   "transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop not-disabled:active:scale-[calc(1-0.04*var(--vs-flourish,1))] motion-reduce:transition-none!"
 
-/* The root names a group so the image can tell when a drag is under way. */
 function ImageCropper({ className, ...props }: React.ComponentProps<typeof ImageCropperPart>) {
   return <ImageCropperPart className={withClass("group/vs-cropper", className)} {...props} />
 }
 
-/* The image clears out of a blur once it loads, and springs to its new place and turn on a rotate,
-   a flip or a frame zoom. While a pointer pans it, it follows the pointer exactly. The load fade and
-   the spring to place are feedback; the load blur scales with --vs-flourish. */
 function ImageCropperImage({ className, ...props }: React.ComponentProps<typeof ImageCropperImagePart>) {
   return (
     <ImageCropperImagePart
@@ -52,10 +43,6 @@ function ImageCropperImage({ className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/* The selection springs to its new box when the ratio or the zoom changes, or an arrow key moves
-   it, and tracks the pointer exactly while dragged. Its shadow (the dimmed area outside) fades:
-   in once the image loads, and lighter or darker as your own classes change it during a drag.
-   Its grow-in on first show scales with --vs-flourish; at 0 it fades in. */
 function ImageCropperSelection({ className, ...props }: React.ComponentProps<typeof ImageCropperSelectionPart>) {
   return (
     <ImageCropperSelectionPart
@@ -73,7 +60,6 @@ function ImageCropperSelection({ className, ...props }: React.ComponentProps<typ
   )
 }
 
-/* The thirds fade in while you drag, and out when you let go. */
 function ImageCropperGrid({ className, ...props }: React.ComponentProps<typeof ImageCropperGridPart>) {
   return (
     <ImageCropperGridPart
@@ -89,10 +75,6 @@ function ImageCropperGrid({ className, ...props }: React.ComponentProps<typeof I
   )
 }
 
-/* A handle grows with a pop under the pointer, and a little more while it is dragged. It sits beside
-   the selection, so it springs to its new place on the selection's curve and tracks the pointer exactly
-   during a drag. Set `data-hovered` to show the hover from script. The spring to place is feedback;
-   the hover and drag growth scales with --vs-flourish. */
 function ImageCropperHandle({ className, ...props }: React.ComponentProps<typeof ImageCropperHandlePart>) {
   return (
     <ImageCropperHandlePart

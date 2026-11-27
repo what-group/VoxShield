@@ -2,20 +2,6 @@
 
 export * from "@workspace/ui/components/voxshield/primitives/breadcrumb"
 
-/* Theming variables (set on a part or ancestor; absent values preserve the theme):
-   --breadcrumb-ink: Link colour; default: text-muted-foreground.
-   --breadcrumb-current: Current page; default: text-foreground.
-   --breadcrumb-separator: Separator colour; default: text-muted-foreground/60.
-   --breadcrumb-font: Label size; default: text-[13px].
-   --breadcrumb-gap: Trail gap; default: gap-1.
-   --breadcrumb-item-gap: Icon gap; default: gap-1.5.
-   --breadcrumb-icon-size: Icon size; default: size-3.5.
-   --breadcrumb-radius: Link corners; default: rounded-[4px].
-*/
-
-/* Styled breadcrumb: the animated primitive plus the VoxShield look. Quiet links in the muted colour,
-   the current page in the foreground, small chevrons between them. */
-
 import * as React from "react"
 
 import {
@@ -30,7 +16,6 @@ import {
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* UI SDK accepts a class name or a function of state; keep both working. */
 function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
   return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
 }
