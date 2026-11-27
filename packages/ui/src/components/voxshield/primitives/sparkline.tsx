@@ -6,38 +6,10 @@ import * as React from "react"
 
 import { sparkline, type SparklineOptions } from "@workspace/ui/components/voxshield/core/sparkline-core"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { Roll } from "@workspace/ui/lib/roll"
 import { cn } from "@workspace/ui/lib/utils"
 
 type SparklinePart<Slot extends SlotName<typeof sparkline>, Tag extends keyof React.JSX.IntrinsicElements = "div"> = PartProps<Tag, StateOf<typeof sparkline, Slot>>
-
-function Roll({ text, className }: { text: string; className?: string }) {
-  const chars = text.split("")
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span data-roll="" aria-hidden className={cn("inline-flex h-[1lh] overflow-hidden whitespace-pre tabular-nums", className)}>
-        {chars.map((c, i) => {
-          const key = chars.length - i
-          return /\d/.test(c) ? (
-            <span
-              key={key}
-              style={{ "--d": Number(c) } as React.CSSProperties}
-              className="flex flex-col transition-[translate] duration-[calc(480ms*var(--vs-speed,1)*var(--vs-flourish,1))] ease-spring [translate:0_calc(var(--d)*-1lh)] motion-reduce:transition-none!"
-            >
-              {Array.from({ length: 10 }, (_, d) => (
-                <span key={d} className="h-[1lh]">
-                  {d}
-                </span>
-              ))}
-            </span>
-          ) : (
-            <span key={key}>{c}</span>
-          )
-        })}
-      </span>
-    </>
-  )
-}
 
 type SparklineProps = SparklineOptions & Omit<SparklinePart<"root">, keyof SparklineOptions>
 
@@ -308,7 +280,7 @@ function SparklineReadout({ className, children, ...props }: SparklinePart<"read
         ((state) => (
           <>
             {state.label ? <span data-readout-label="">{state.label}</span> : null}
-            <Roll text={state.text} />
+            <Roll duration={480} text={state.text} />
           </>
         )),
     },
