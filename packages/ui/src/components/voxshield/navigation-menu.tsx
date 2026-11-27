@@ -17,6 +17,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/navigation-menu"
 import * as React from "react"
 
+import { disabledFaded, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -69,7 +70,7 @@ function NavigationMenuTrigger({
         cn(
           topLevel,
           "data-open:text-[color:var(--navigation-menu-ink,var(--foreground))]",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          disabledFaded,
         ),
         className,
       )}
@@ -131,8 +132,8 @@ function NavigationMenuViewport({
           "m-0 overflow-hidden border-0 p-0",
           "h-(--viewport-height) w-(--viewport-width) [--panel-height:var(--available-height)]",
           "rounded-[var(--navigation-menu-radius,14px)] bg-[var(--navigation-menu-surface,var(--popover))] text-[color:var(--navigation-menu-ink,var(--popover-foreground))]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+          popoverShadow,
+          popoverShadowDark,
         ),
         className,
       )}

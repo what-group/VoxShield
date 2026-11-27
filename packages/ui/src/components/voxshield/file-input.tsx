@@ -15,6 +15,7 @@ import {
   formatFileSize,
   relativePath,
 } from "@workspace/ui/components/voxshield/primitives/file-input"
+import { disabledDimmed, disabledFaded, focusRing, keyShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -38,7 +39,7 @@ function FileInputDropzone({
           "group/drop relative flex flex-col items-center justify-center gap-1 rounded-[var(--file-input-radius,14px)] bg-[var(--file-input-face,transparent)] border border-dashed border-foreground/15 px-6 py-[var(--file-input-padding,1.75rem)] text-center text-[13px] outline-none",
           "hover:border-foreground/25",
           "data-dragging:shadow-[0_10px_28px_-12px_rgb(0_0_0/0.25)] dark:data-dragging:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.8)]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "data-dragging:border-solid",
           "data-drag-accept:border-[color:var(--file-input-accent,var(--ring))] data-drag-accept:bg-[color-mix(in_oklab,var(--file-input-accent,var(--ring))_7%,transparent)] data-drag-accept:ring-[3px] data-drag-accept:ring-[color:color-mix(in_oklab,var(--file-input-accent,var(--ring))_15%,transparent)]",
           "data-drag-reject:border-destructive data-drag-reject:bg-destructive/[0.05] data-drag-reject:ring-[3px] data-drag-reject:ring-destructive/15",
@@ -59,7 +60,7 @@ function FileInputDropzoneIcon({ className, ...props }: React.ComponentProps<"sp
       data-slot="file-input-dropzone-icon"
       className={cn(
         "mb-2 grid size-[var(--file-input-icon-size,2.25rem)] place-items-center rounded-[10px] bg-[var(--file-input-face,var(--background))] text-[color:var(--file-input-ink,var(--foreground))]",
-        "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+        keyShadow,
         "dark:bg-[var(--file-input-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
         "[transition:translate_calc(480ms*var(--vs-speed,1))_var(--ease-pop),scale_calc(480ms*var(--vs-speed,1))_var(--ease-pop),color_calc(150ms*var(--vs-speed,1))_var(--ease-house)] motion-reduce:[transition:none]!",
         "group-data-dragging/drop:-translate-y-[calc(0.5rem*var(--vs-flourish,1))] group-data-dragging/drop:scale-[calc(1+0.1*var(--vs-flourish,1))] group-data-drag-accept/drop:text-[color:var(--file-input-accent,var(--ring))] group-data-drag-reject/drop:text-destructive",
@@ -92,13 +93,13 @@ function FileInputTrigger({
       className={withClass(
         cn(
           "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] bg-[var(--file-input-face,var(--background))] px-3 text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--file-input-ink,var(--foreground))] outline-none select-none",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          keyShadow,
           "dark:bg-[var(--file-input-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
           "hover:bg-[color-mix(in_oklab,var(--file-input-face,var(--muted))_50%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--file-input-face,var(--accent))_80%,transparent)]",
           "active:translate-y-[calc(1px*var(--vs-flourish,1))] active:shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_0_1px_rgb(0_0_0/0.08)] dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_0_1px_rgb(0_0_0/0.6)]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "data-invalid:ring-[3px] data-invalid:ring-destructive/25 data-invalid:shadow-[0_0_0_1px_var(--destructive)]",
-          "data-disabled:pointer-events-none data-disabled:opacity-50",
+          disabledDimmed,
           "[&_svg]:size-4 [&_svg]:shrink-0",
         ),
         className,
@@ -117,7 +118,7 @@ function FileInputList({
       className={withClass(
         cn(
           "flex flex-col gap-1.5 rounded-[12px] outline-none empty:hidden",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}
@@ -136,7 +137,7 @@ function FileInputItem({
         cn(
           "flex min-w-0 items-center gap-3 rounded-[10px] bg-[var(--file-input-face,var(--background))] py-1.5 ps-1.5 pe-2 text-[13px] text-[color:var(--file-input-ink,var(--foreground))] outline-none",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.04)] dark:bg-[var(--file-input-face,color-mix(in_oklab,var(--accent)_40%,transparent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "data-disabled:opacity-60",
         ),
         className,
@@ -157,8 +158,8 @@ function FileInputItemRemove({
         cn(
           "ms-auto grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] text-muted-foreground outline-none",
           "hover:bg-foreground/[0.06] hover:text-[color:var(--file-input-ink,var(--foreground))]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          focusRing,
+          disabledFaded,
           "[&_svg]:size-3.5",
         ),
         className,

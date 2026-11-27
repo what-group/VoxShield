@@ -13,6 +13,7 @@ import {
   ReasoningTrigger as ReasoningTriggerPrimitive,
   type ReasoningProps,
 } from "@workspace/ui/components/voxshield/primitives/reasoning"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -34,7 +35,7 @@ function ReasoningTrigger({ className, ...props }: React.ComponentProps<typeof R
           "text-[color:var(--reasoning-ink,var(--muted-foreground))] transition-[color,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none",
           "hover:text-foreground data-open:text-foreground in-data-streaming:text-foreground",
           "*:data-[slot=reasoning-chevron]:text-muted-foreground/70",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "*:data-[slot=reasoning-label]:truncate *:data-[slot=reasoning-label]:py-px",
         ),
         className,

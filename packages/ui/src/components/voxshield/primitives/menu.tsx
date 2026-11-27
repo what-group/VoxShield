@@ -13,6 +13,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightAnchor, hoverPill, popupFrom, sheetStill } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/menu"
@@ -22,8 +23,8 @@ const sheet = cn(
   "[transition:opacity_calc(380ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(380ms*var(--vs-speed,1))_var(--ease-spring),translate_calc(380ms*var(--vs-speed,1))_var(--ease-spring),filter_calc(380ms*var(--vs-speed,1))_var(--ease-spring)]",
   "data-[side=bottom]:[--vs-from:0_-8px] data-[side=top]:[--vs-from:0_8px] data-[side=left]:[--vs-from:8px_0] data-[side=right]:[--vs-from:-8px_0]",
   "data-[side=inline-end]:[--vs-from:-8px_0] data-[side=inline-start]:[--vs-from:8px_0]",
-  "data-starting-style:[translate:var(--vs-from,0_0)] data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
-  "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
+  popupFrom,
+  sheetStill,
   "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))]",
   "data-ending-style:[transition:opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(150ms*var(--vs-speed,1))_var(--ease-house),translate_calc(150ms*var(--vs-speed,1))_var(--ease-house),filter_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
   "[&>*:not([data-slot=menu-content])]:transition-[opacity,translate,filter] [&>*:not([data-slot=menu-content])]:duration-[calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))] [&>*:not([data-slot=menu-content])]:ease-spring",
@@ -32,8 +33,8 @@ const sheet = cn(
   "data-ending-style:[&>*:not([data-slot=menu-content])]:[transition-delay:0ms]",
   "motion-reduce:[&>*:not([data-slot=menu-content])]:[translate:none]! motion-reduce:[&>*:not([data-slot=menu-content])]:[filter:none]! data-starting-style:[&>*:not([data-slot=menu-content])]:[transition:none]",
   "relative isolate [anchor-scope:--vs-hl]",
-  "before:pointer-events-none before:absolute before:-z-10 before:hidden before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
-  "before:[position-anchor:--vs-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
+  hoverPill,
+  highlightAnchor,
   "before:[transition:top_calc(260ms*var(--vs-speed,1))_var(--ease-spring),right_calc(260ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(260ms*var(--vs-speed,1))_var(--ease-spring),left_calc(260ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
   "has-[[data-highlighted],[data-slot=menu-trigger][data-open]]:before:block starting:before:opacity-0",
   "motion-reduce:[transition:none]! motion-reduce:before:[transition:none]! motion-reduce:[&>*]:[transition:none]",
@@ -59,7 +60,7 @@ function MenuContent<Payload = unknown>({
 
 const contextMenuMotion = cn(
   "data-starting-style:[translate:0_0] data-starting-style:scale-[calc(0.95-0.35*var(--vs-flourish,1))] data-starting-style:blur-[calc(8px*var(--vs-flourish,1))]",
-  "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
+  sheetStill,
   "data-ending-style:scale-[calc(0.96-0.02*var(--vs-flourish,1))]",
   "motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:scale-100",
 )

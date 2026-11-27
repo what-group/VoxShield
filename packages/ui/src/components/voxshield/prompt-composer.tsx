@@ -45,6 +45,7 @@ import {
   type TriggerDefinition,
   type TriggerMenuData,
 } from "@workspace/ui/components/voxshield/trigger-menu"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -461,7 +462,7 @@ function PromptComposer({
                             "size-8 shrink-0 cursor-pointer rounded-full bg-[var(--prompt-composer-send,var(--primary))] text-primary-foreground outline-none",
                             "shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.22)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.5)]",
                             "not-data-disabled:hover:bg-[color-mix(in_oklab,var(--prompt-composer-send,var(--primary)),var(--background)_12%)]",
-                            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                            focusRing,
                             "data-disabled:cursor-not-allowed data-disabled:opacity-35 data-disabled:shadow-none",
                             "[&_svg]:size-4",
                           )}

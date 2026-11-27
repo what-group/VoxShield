@@ -4,6 +4,7 @@ import { Toggle as TogglePart, ToggleGroup as ToggleGroupPart } from "@ui-sdk/re
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightTint } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/toggle"
@@ -15,7 +16,7 @@ function Toggle({ className, ...props }: React.ComponentProps<typeof TogglePart>
         cn(
           "relative isolate transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop not-data-disabled:active:scale-[calc(1-0.06*var(--vs-flourish,1))]",
           "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:content-['']",
-          "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
+          highlightTint,
           "before:scale-[calc(1-0.3*var(--vs-flourish,1))] before:opacity-0",
           "before:[transition:scale_calc(160ms*var(--vs-speed,1))_var(--ease-house),opacity_calc(120ms*var(--vs-speed,1))_var(--ease-house)]",
           "data-pressed:before:scale-100 data-pressed:before:opacity-100",

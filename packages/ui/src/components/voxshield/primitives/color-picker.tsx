@@ -16,6 +16,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { popupExit } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/color-picker"
@@ -119,7 +120,7 @@ function ColorPickerContent({ className, ...props }: React.ComponentProps<typeof
           "data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
           "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
           "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))] data-ending-style:duration-[calc(150ms*var(--vs-speed,1))] data-ending-style:ease-house",
+          popupExit,
           "motion-reduce:transition-none!",
         ),
         className,

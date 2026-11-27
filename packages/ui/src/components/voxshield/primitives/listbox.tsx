@@ -9,6 +9,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightAnchor, hoverPill } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/listbox"
@@ -36,8 +37,8 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
           className: withClass(
             cn(
               "group/vs-lb relative isolate [anchor-scope:--vs-hl]",
-              "before:pointer-events-none before:absolute before:-z-10 before:hidden before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
-              "before:[position-anchor:--vs-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
+              hoverPill,
+              highlightAnchor,
               "before:[transition:top_calc(260ms*var(--vs-speed,1))_var(--ease-spring),right_calc(260ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(260ms*var(--vs-speed,1))_var(--ease-spring),left_calc(260ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
               "has-[[data-slot=listbox-item]:hover]:before:block focus-within:has-[[data-highlighted]]:before:block starting:before:opacity-0",
               "motion-reduce:before:[transition:none]!",

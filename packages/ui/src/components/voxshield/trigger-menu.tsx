@@ -22,6 +22,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/trigger-menu"
 import * as React from "react"
 
+import { outlineShadow, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -30,8 +31,8 @@ const sheet = cn(
   "group/content m-0 flex w-[var(--trigger-menu-width,16rem)] flex-col border-0 p-0 outline-none",
   "[--list-height:var(--available-height)]",
   "rounded-[var(--trigger-menu-radius,14px)] bg-[var(--trigger-menu-face,var(--popover))] text-[color:var(--trigger-menu-ink,var(--popover-foreground))]",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-  "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+  popoverShadow,
+  popoverShadowDark,
 )
 
 const row = cn(
@@ -59,7 +60,7 @@ function TriggerMenuInput({
         cn(
           "block min-h-9 w-full min-w-0 resize-none rounded-[10px] bg-[var(--trigger-menu-face,var(--background))] px-3 py-2 text-[13px] leading-5 text-[color:var(--trigger-menu-ink,var(--foreground))] outline-none placeholder:text-muted-foreground",
           "[field-sizing:content] [&:is(textarea)]:min-h-[var(--trigger-menu-height,84px)]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+          outlineShadow,
           "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
           "hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",
           "focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:focus-visible:shadow-[0_0_0_1px_var(--ring)]",

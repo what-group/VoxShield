@@ -13,6 +13,7 @@ import {
 import { Button } from "@workspace/ui/components/voxshield/button"
 import { Input } from "@workspace/ui/components/voxshield/input"
 import { Textarea } from "@workspace/ui/components/voxshield/textarea"
+import { fieldLine, fieldLineHover, fieldShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -26,9 +27,9 @@ function InputGroup({ speed, className, ...props }: React.ComponentProps<typeof 
             "flex min-h-9 w-full min-w-0 items-center rounded-[var(--input-group-radius,10px)] bg-[var(--input-group-face,var(--background))] text-[length:var(--input-group-font,13px)] text-[color:var(--input-group-ink,var(--foreground))]",
             "has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:flex-col data-multiline:flex-col",
             "outline-0 outline-ring data-focus-visible:outline-[3px] data-focus-visible:outline-ring/30",
-            "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-            "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
-            "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+            fieldLine,
+            fieldShadow,
+            fieldLineHover,
             "data-focus-visible:[--field-line:var(--ring)] dark:data-focus-visible:[--field-line:var(--ring)]",
             "data-invalid:outline-destructive data-invalid:data-focus-visible:outline-destructive/30 data-invalid:[--field-line:var(--destructive)] dark:data-invalid:[--field-line:var(--destructive)]",
             "data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:[--field-line:rgb(0_0_0/0.06)] dark:data-disabled:[--field-line:rgb(255_255_255/0.06)]",

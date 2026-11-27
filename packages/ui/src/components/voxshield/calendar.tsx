@@ -19,18 +19,19 @@ import {
   monthCount,
 } from "@workspace/ui/components/voxshield/primitives/calendar"
 import { ChevronLeftIcon, ChevronRightIcon } from "@workspace/ui/lib/icons"
+import { disabledFaded, keyShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const stepKey = cn(
   "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-[var(--vs-calendar-key,var(--background))] text-muted-foreground outline-none select-none [&_svg]:size-4",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+  keyShadow,
   "dark:bg-[var(--vs-calendar-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
   "hover:text-[color:var(--calendar-ink,var(--foreground))] active:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_1px_rgb(0_0_0/0.04)]",
   "dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.6)]",
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--vs-calendar-surface,var(--card))]",
-  "data-disabled:pointer-events-none data-disabled:opacity-40",
+  disabledFaded,
 )
 
 const selectField = cn(

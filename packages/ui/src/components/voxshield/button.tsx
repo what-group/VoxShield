@@ -5,6 +5,7 @@ export * from "@workspace/ui/components/voxshield/primitives/button"
 import * as React from "react"
 
 import { ButtonArrow, Button as ButtonPart } from "@workspace/ui/components/voxshield/primitives/button"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -82,7 +83,7 @@ function Button({
           cn(
             "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center leading-none font-medium whitespace-nowrap outline-none select-none",
             "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress",
             "bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.12),rgb(0_0_0/0.045))] dark:bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.07),rgb(0_0_0/0.1))]",
             "[&:not([data-pending])_[data-show=pending]]:hidden [&[data-pending]_[data-show=idle]]:hidden",

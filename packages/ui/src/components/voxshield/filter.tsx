@@ -22,6 +22,7 @@ import {
   FilterTrigger as FilterTriggerPrimitive,
   FilterValues as FilterValuesPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/filter"
+import { disabledDimmed, focusRing, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -40,8 +41,8 @@ function FilterTrigger({ className, ...props }: React.ComponentProps<typeof Filt
           "[&>svg]:mr-1.5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
           "hover:border-[color:color-mix(in_oklab,var(--filter-border,var(--border)),var(--foreground)_18%)] hover:bg-[color-mix(in_oklab,var(--filter-ink,var(--foreground))_4%,transparent)]",
           "data-open:border-solid data-open:bg-[var(--filter-face,var(--popover))] data-open:shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:data-open:bg-accent",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "data-disabled:pointer-events-none data-disabled:opacity-50",
+          focusRing,
+          disabledDimmed,
           "has-[[data-slot=filter-values][data-empty]]:pr-2.5",
         ),
         className,
@@ -95,8 +96,8 @@ function FilterContent({ className, children, sideOffset = 6, style, ...props }:
         cn(
           "group/content flex w-[var(--filter-list-width,15rem)] flex-col overflow-hidden rounded-[14px] bg-[var(--filter-face,var(--popover))] text-[color:var(--filter-ink,var(--popover-foreground))] outline-none",
           "[--list-height:var(--available-height)]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+          popoverShadow,
+          popoverShadowDark,
         ),
         className,
       )}

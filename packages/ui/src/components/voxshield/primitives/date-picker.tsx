@@ -17,6 +17,7 @@ import {
   useMonthDirection,
 } from "@workspace/ui/components/voxshield/primitives/calendar"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { sheetStill } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/date-picker"
@@ -91,7 +92,7 @@ function DatePickerContent({
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(6px*var(--vs-flourish,1))] data-ending-style:duration-[calc(150ms*var(--vs-speed,1))] data-ending-style:ease-house",
           "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
           "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          "data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:blur-none data-[presentation=sheet]:data-starting-style:translate-none data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:blur-none data-[presentation=sheet]:data-ending-style:translate-none",
+          sheetStill,
           "motion-reduce:transition-none!",
         ),
         className,

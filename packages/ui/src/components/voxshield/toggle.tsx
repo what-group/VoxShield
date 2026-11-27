@@ -9,6 +9,7 @@ import {
   ToggleGroup as ToggleGroupPrimitive,
   ToggleIcon as ToggleIconPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/toggle"
+import { focusRing, wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -37,7 +38,7 @@ function Toggle({
             "inline-flex shrink-0 cursor-pointer items-center justify-center leading-none font-medium whitespace-nowrap text-[color:var(--toggle-ink,var(--muted-foreground))] outline-none select-none",
             "[&_svg]:pointer-events-none [&_svg]:shrink-0",
             "transition-[color,background-color,scale] motion-reduce:transition-none!",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "not-data-disabled:hover:text-[color:var(--toggle-ink,var(--foreground))] data-pressed:text-[color:var(--toggle-ink,var(--foreground))]",
             "data-disabled:cursor-not-allowed data-disabled:opacity-45",
             "not-data-orientation:not-data-disabled:not-data-pressed:hover:bg-foreground/[0.03] dark:not-data-orientation:not-data-disabled:not-data-pressed:hover:bg-foreground/[0.035]",
@@ -74,8 +75,8 @@ function ToggleGroup({ speed, className, ...props }: React.ComponentProps<typeof
         className={withClass(
           cn(
             "inline-flex w-fit items-center gap-[var(--toggle-gap,0.125rem)] rounded-[var(--toggle-group-radius,12px)] bg-[var(--toggle-track,var(--muted))] p-1",
-            "shadow-[inset_0_1px_2px_rgb(0_0_0/0.07),inset_0_0_0_1px_rgb(0_0_0/0.035)]",
-            "dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.04)]",
+            wellShadow,
+            wellShadowDark,
             "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
             "data-disabled:opacity-60",
           ),

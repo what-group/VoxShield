@@ -8,6 +8,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightTint } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/radio"
@@ -19,7 +20,7 @@ function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGr
         cn(
           "relative isolate [anchor-scope:--vs-radio] [--vs-radio-pad:5px]",
           "before:pointer-events-none before:absolute before:-z-10 before:rounded-full before:content-['']",
-          "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
+          highlightTint,
           "before:[position-anchor:--vs-radio]",
           "before:top-[calc(anchor(top)-var(--vs-radio-pad))] before:right-[calc(anchor(right)-var(--vs-radio-pad))]",
           "before:bottom-[calc(anchor(bottom)-var(--vs-radio-pad))] before:left-[calc(anchor(left)-var(--vs-radio-pad))]",

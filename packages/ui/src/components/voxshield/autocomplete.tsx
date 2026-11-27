@@ -25,6 +25,7 @@ import {
 import * as React from "react"
 
 import { ChevronDownIcon, XIcon } from "@workspace/ui/lib/icons"
+import { disabledFaded, fieldLine, fieldLineHover, fieldShadow, popoverShadow, popoverShadowDark, sheetFrame, sheetHandle, sheetInset } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -74,10 +75,10 @@ function AutocompleteInput({
         cn(
           "h-[var(--autocomplete-height,2.25rem)] w-full min-w-0 rounded-[10px] bg-[var(--autocomplete-face,var(--background))] px-3 text-[13px] text-[color:var(--autocomplete-ink,var(--foreground))] outline-none placeholder:text-muted-foreground",
           "[&::-webkit-search-cancel-button]:appearance-none",
-          "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-          "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
+          fieldLine,
+          fieldShadow,
           "transition-[box-shadow] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!",
-          "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+          fieldLineHover,
           "focus-visible:ring-[3px] focus-visible:ring-ring/25 focus-visible:[--field-line:var(--ring)] dark:focus-visible:[--field-line:var(--ring)]",
           "aria-invalid:ring-destructive/25 aria-invalid:[--field-line:var(--destructive)] dark:aria-invalid:[--field-line:var(--destructive)]",
           "data-readonly:bg-muted/50",
@@ -152,12 +153,12 @@ function AutocompleteContent({
         cn(
           "group/content flex w-(--anchor-width) min-w-[200px] flex-col rounded-[var(--autocomplete-radius,14px)] bg-[var(--autocomplete-face,var(--popover))] text-[color:var(--autocomplete-ink,var(--popover-foreground))] outline-none",
           "[--list-height:var(--available-height)]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
-    "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
+          popoverShadow,
+          popoverShadowDark,
+    sheetFrame,
+    sheetInset,
     "data-[presentation=sheet]:[&>[data-slot=autocomplete-header]]:px-3 data-[presentation=sheet]:[&>[data-slot=autocomplete-header]]:pb-1",
-    "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
+    sheetHandle,
         ),
         className,
       )}
@@ -212,7 +213,7 @@ function AutocompleteItem({
         cn(
           "group/item relative flex min-h-8 cursor-default items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-[13px] leading-[1.3] outline-none select-none",
           "data-highlighted:text-accent-foreground",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          disabledFaded,
         ),
         className,
       )}

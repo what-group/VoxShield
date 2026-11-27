@@ -16,6 +16,7 @@ import {
 import * as React from "react"
 
 import { StrokeIcon } from "@workspace/ui/lib/icons"
+import { focusRing, keyActiveShadow, keyActiveShadowDark, keyHoverShadow, keyHoverShadowDark, keyShadow, wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -37,7 +38,7 @@ function CarouselViewport({
       className={withClass(
         cn(
           "rounded-[var(--carousel-radius,14px)] outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "data-dragging:cursor-grabbing",
         ),
         className,
@@ -65,14 +66,14 @@ function CarouselItem({ className, ...props }: React.ComponentProps<typeof Carou
 
 const roundKey = [
   "inline-grid size-[var(--carousel-key-size,2rem)] shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--carousel-face,var(--background))] text-[color:var(--carousel-ink,var(--foreground))] outline-none select-none [&_svg]:size-4",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+  keyShadow,
   "dark:bg-[var(--carousel-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
   "not-data-disabled:hover:bg-[color-mix(in_oklab,var(--carousel-face,var(--background)),var(--foreground)_3%)] dark:not-data-disabled:hover:bg-[color-mix(in_oklab,var(--carousel-face,var(--accent)),var(--foreground)_7%)]",
-  "not-data-disabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.05),0_4px_8px_-2px_rgb(0_0_0/0.12)]",
-  "dark:not-data-disabled:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.12),inset_0_1px_0_rgb(255_255_255/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
-  "not-data-disabled:active:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.04),0_1px_2px_-1px_rgb(0_0_0/0.06)]",
-  "dark:not-data-disabled:active:shadow-[0_0_0_1px_rgb(255_255_255/0.09),inset_0_1px_0_rgb(255_255_255/0.04),0_1px_2px_-1px_rgb(0_0_0/0.6)]",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  keyHoverShadow,
+  keyHoverShadowDark,
+  keyActiveShadow,
+  keyActiveShadowDark,
+  focusRing,
   "data-disabled:cursor-not-allowed data-disabled:opacity-40",
 ]
 
@@ -124,8 +125,8 @@ function CarouselIndicatorGroup({
       className={withClass(
         cn(
           "inline-flex h-5 w-fit items-center gap-1 rounded-full bg-[var(--carousel-face,var(--muted))] px-1.5",
-          "shadow-[inset_0_1px_2px_rgb(0_0_0/0.07),inset_0_0_0_1px_rgb(0_0_0/0.035)]",
-          "dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.04)]",
+          wellShadow,
+          wellShadowDark,
         ),
         className,
       )}

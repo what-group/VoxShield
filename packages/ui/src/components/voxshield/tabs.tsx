@@ -13,6 +13,7 @@ import {
   TabsTab as TabsTabPrimitive,
   TabsTabIcon as TabsTabIconPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/tabs"
+import { disabledFaded, focusRing, keyShadow, wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -45,8 +46,8 @@ function TabsList({
         cn(
           listLayout,
           "w-fit rounded-[var(--tabs-radius,12px)] bg-[var(--tabs-track,var(--muted))]",
-          "shadow-[inset_0_1px_2px_rgb(0_0_0/0.07),inset_0_0_0_1px_rgb(0_0_0/0.035)]",
-          "dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.04)]",
+          wellShadow,
+          wellShadowDark,
         ),
         className,
       )}
@@ -90,7 +91,7 @@ function TabsIndicator({ className, ...props }: React.ComponentProps<typeof Tabs
       className={withClass(
         cn(
           "group/key z-10 rounded-[var(--tabs-key-radius,9px)] bg-[var(--tabs-key,var(--background))]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          keyShadow,
           "dark:bg-[var(--tabs-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
         ),
         className,
@@ -109,7 +110,7 @@ function TabsTab({ className, ...props }: React.ComponentProps<typeof TabsTabPri
           "relative cursor-pointer text-[color:var(--tabs-ink,var(--muted-foreground))] outline-none select-none",
           "transition-[color,background-color,scale] motion-reduce:transition-none! hover:bg-[color-mix(in_oklab,var(--tabs-selected-ink,var(--foreground))_4.5%,transparent)] hover:text-[color:var(--tabs-selected-ink,var(--foreground))]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          disabledFaded,
         ),
         className,
       )}
@@ -132,7 +133,7 @@ function TabsPanel({ className, ...props }: React.ComponentProps<typeof TabsPane
       className={withClass(
         cn(
           "min-w-0 outline-none",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}

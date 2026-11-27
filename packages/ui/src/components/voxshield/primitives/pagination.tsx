@@ -12,6 +12,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightTint } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/pagination"
@@ -23,7 +24,7 @@ function PaginationList({ className, ...props }: React.ComponentProps<typeof Pag
         cn(
           "relative isolate [anchor-scope:--vs-page]",
           "before:pointer-events-none before:absolute before:-z-10 before:opacity-0 before:content-[''] before:[position-anchor:--vs-page]",
-          "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
+          highlightTint,
           "before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
           "before:[transition:top_calc(340ms*var(--vs-speed,1))_var(--ease-spring),right_calc(340ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(340ms*var(--vs-speed,1))_var(--ease-spring),left_calc(340ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(160ms*var(--vs-speed,1))_var(--ease-house)]",
           "has-[[data-slot=pagination-link][data-current]]:before:opacity-100 motion-reduce:before:[transition:none]!",

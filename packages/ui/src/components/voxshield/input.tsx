@@ -10,6 +10,7 @@ import {
   InputGroup as InputGroupPrimitive,
   createInputController,
 } from "@workspace/ui/components/voxshield/primitives/input"
+import { fieldLineHover, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -19,7 +20,7 @@ const fieldBox =
   "outline-0 outline-[color:var(--input-focus,var(--ring))] aria-invalid:outline-[color:var(--input-invalid,var(--destructive))] " +
   "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)] " +
   "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)] " +
-  "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]"
+  fieldLineHover
 
 function Input({ speed, className, ...props }: React.ComponentProps<typeof InputPrimitive> & SpeedProps) {
   return (
@@ -74,7 +75,7 @@ function InputClear({
         cn(
           "-mr-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] text-muted-foreground outline-none",
           "hover:bg-foreground/[0.06] hover:text-foreground",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "[&_svg]:size-3.5",
         ),
         className,

@@ -9,6 +9,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { popupFrom } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/navigation-menu"
@@ -72,7 +73,7 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
           "origin-(--transform-origin)",
           "[transition:width_calc(440ms*var(--vs-speed,1))_var(--ease-spring),height_calc(440ms*var(--vs-speed,1))_var(--ease-spring),left_calc(440ms*var(--vs-speed,1))_var(--ease-spring),top_calc(440ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(380ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(380ms*var(--vs-speed,1))_var(--ease-spring),translate_calc(380ms*var(--vs-speed,1))_var(--ease-spring),filter_calc(380ms*var(--vs-speed,1))_var(--ease-spring)]",
           "data-[side=bottom]:[--vs-from:0_-8px] data-[side=top]:[--vs-from:0_8px] data-[side=left]:[--vs-from:8px_0] data-[side=right]:[--vs-from:-8px_0]",
-          "data-starting-style:[translate:var(--vs-from,0_0)] data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
+          popupFrom,
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-[calc(2px*var(--vs-flourish,1))]",
           "data-ending-style:[transition:width_calc(150ms*var(--vs-speed,1))_var(--ease-house),height_calc(150ms*var(--vs-speed,1))_var(--ease-house),left_calc(150ms*var(--vs-speed,1))_var(--ease-house),top_calc(150ms*var(--vs-speed,1))_var(--ease-house),opacity_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(150ms*var(--vs-speed,1))_var(--ease-house),translate_calc(150ms*var(--vs-speed,1))_var(--ease-house),filter_calc(150ms*var(--vs-speed,1))_var(--ease-house)]",
           "motion-reduce:[transition:none]!",

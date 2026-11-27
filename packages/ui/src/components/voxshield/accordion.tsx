@@ -11,6 +11,7 @@ import {
   AccordionPanel as AccordionPanelPart,
   AccordionTrigger as AccordionTriggerPart,
 } from "@workspace/ui/components/voxshield/primitives/accordion"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -52,7 +53,7 @@ function AccordionTrigger({
       className={withClass(
         cn(
           "group/accordion-trigger flex w-full cursor-pointer items-center gap-4 rounded-[var(--accordion-radius,8px)] py-[var(--accordion-padding,0.875rem)] text-left text-[14px] leading-5 font-medium text-[color:var(--accordion-ink,var(--foreground))] outline-none select-none",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "aria-disabled:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-40",
         ),
         className,

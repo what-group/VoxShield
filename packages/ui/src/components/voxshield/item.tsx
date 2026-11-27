@@ -16,6 +16,7 @@ import {
   ItemSeparator as ItemSeparatorPrimitive,
   ItemTitle as ItemTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/item"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -32,7 +33,7 @@ function Item({ speed, className, ...props }: React.ComponentProps<typeof ItemPr
             "data-[variant=muted]:bg-[var(--item-face,color-mix(in_oklab,var(--muted)_60%,transparent))] data-[variant=default]:bg-[var(--item-face,transparent)] data-[variant=outline]:bg-[var(--item-face,transparent)]",
             "[&:is(a,button)]:cursor-pointer [&:is(a,button)]:text-left [&:is(a,button)]:data-hovered:bg-foreground/[0.035]",
             "in-data-[slot=item-group]:[&:is(a,button)]:data-hovered:bg-[var(--item-face,transparent)]",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "aria-disabled:pointer-events-none aria-disabled:opacity-50",
           ),
           className,

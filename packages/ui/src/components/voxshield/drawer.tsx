@@ -16,6 +16,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/drawer"
 import * as React from "react"
 
+import { chosenShadowDark, focusRing, keyActiveShadow, keyActiveShadowDark, keyHoverShadow, keyHoverShadowDark, keyShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -25,27 +26,27 @@ type DrawerCloseVariant = "default" | "primary"
 const keyBase = cn(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 leading-none font-medium whitespace-nowrap outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "transition-[color,background-color,box-shadow,opacity,scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  focusRing,
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70",
   "motion-reduce:transition-none!",
 )
 
 const keySurface = cn(
   "bg-background text-foreground dark:bg-accent",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+  keyShadow,
   "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
   "not-data-disabled:hover:bg-[color-mix(in_oklab,var(--background),var(--foreground)_3%)]",
   "dark:not-data-disabled:hover:bg-[color-mix(in_oklab,var(--accent),var(--foreground)_7%)]",
-  "not-data-disabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.05),0_4px_8px_-2px_rgb(0_0_0/0.12)]",
-  "dark:not-data-disabled:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.12),inset_0_1px_0_rgb(255_255_255/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
-  "not-data-disabled:active:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.04),0_1px_2px_-1px_rgb(0_0_0/0.06)]",
-  "dark:not-data-disabled:active:shadow-[0_0_0_1px_rgb(255_255_255/0.09),inset_0_1px_0_rgb(255_255_255/0.04),0_1px_2px_-1px_rgb(0_0_0/0.6)]",
+  keyHoverShadow,
+  keyHoverShadowDark,
+  keyActiveShadow,
+  keyActiveShadowDark,
 )
 
 const primarySurface = cn(
   "bg-[var(--drawer-accent,var(--primary))] text-primary-foreground",
   "shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
-  "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5)]",
+  chosenShadowDark,
   "not-data-disabled:hover:bg-[color-mix(in_oklab,var(--drawer-accent,var(--primary)),var(--background)_14%)]",
   "not-data-disabled:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.3)]",
 )

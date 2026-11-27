@@ -9,6 +9,7 @@ import {
   DateInputSegment as DateInputSegmentPrimitive,
   createDateInputController,
 } from "@workspace/ui/components/voxshield/primitives/date-input"
+import { fieldLineHover } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -18,7 +19,7 @@ const fieldBox =
   "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)] " +
   "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none! " +
-  "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]"
+  fieldLineHover
 
 function DateInput({
   speed,

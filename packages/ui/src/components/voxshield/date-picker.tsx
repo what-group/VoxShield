@@ -16,6 +16,7 @@ import {
   createDatePickerController,
 } from "@workspace/ui/components/voxshield/primitives/date-picker"
 import { StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
+import { disabledDimmed, disabledFaded, fieldLineHover, popoverShadow, popoverShadowDark, sheetFrame, sheetHandle, sheetInset } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -34,7 +35,7 @@ const fieldBox =
   "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)] " +
   "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none! " +
-  "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]"
+  fieldLineHover
 
 function CalendarIcon() {
   return (
@@ -138,7 +139,7 @@ function DatePickerTrigger({
           "hover:bg-foreground/[0.06] hover:text-[color:var(--date-picker-ink,var(--foreground))]",
           "data-open:bg-accent data-open:text-[color:var(--date-picker-ink,var(--foreground))]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-          "data-disabled:pointer-events-none data-disabled:opacity-50",
+          disabledDimmed,
         ),
         className,
       )}
@@ -200,7 +201,7 @@ function DatePickerPreset({
           "data-selected:bg-[var(--date-picker-face,var(--background))] data-selected:text-[color:var(--date-picker-ink,var(--foreground))] data-selected:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
           "dark:data-selected:bg-accent dark:data-selected:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          disabledFaded,
         ),
         className,
       )}
@@ -227,11 +228,11 @@ function DatePickerContent({
       className={withClass(
         cn(
           "z-50 flex w-max flex-col gap-2 rounded-[var(--date-picker-radius,14px)] bg-[var(--date-picker-face,var(--popover))] p-3 text-[color:var(--date-picker-ink,var(--popover-foreground))] outline-none",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
-    "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-    "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
+          popoverShadow,
+          popoverShadowDark,
+    sheetFrame,
+    sheetInset,
+    sheetHandle,
           "data-[presentation=sheet]:items-center",
           calendarTheme,
         ),

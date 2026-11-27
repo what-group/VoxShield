@@ -4,6 +4,7 @@ import { DateInput as DateInputRoot, DateInputSegment as DateInputSegmentPart } 
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightTint } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/date-input"
@@ -15,7 +16,7 @@ function DateInput({ className, children, ...props }: React.ComponentProps<typeo
         cn(
           "relative isolate [anchor-scope:--vs-seg,--vs-seg-rest]",
           "before:pointer-events-none before:absolute before:-z-10 before:opacity-0 before:content-[''] before:[position-anchor:--vs-seg]",
-          "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
+          highlightTint,
           "before:top-[anchor(--vs-seg_top,anchor(--vs-seg-rest_top))] before:right-[anchor(--vs-seg_right,anchor(--vs-seg-rest_right))]",
           "before:bottom-[anchor(--vs-seg_bottom,anchor(--vs-seg-rest_bottom))] before:left-[anchor(--vs-seg_left,anchor(--vs-seg-rest_left))]",
           "before:[transition:top_calc(280ms*var(--vs-speed,1))_var(--ease-spring),right_calc(280ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(280ms*var(--vs-speed,1))_var(--ease-spring),left_calc(280ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(160ms*var(--vs-speed,1))_var(--ease-house)]",

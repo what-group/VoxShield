@@ -10,6 +10,7 @@ import {
   PasswordInputToggle as PasswordInputTogglePrimitive,
   createPasswordInputController,
 } from "@workspace/ui/components/voxshield/primitives/password-input"
+import { disabledDimmed, fieldLine, fieldLineHover, fieldShadow, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -22,9 +23,9 @@ function PasswordInput({ speed, className, ...props }: React.ComponentProps<type
           cn(
             "group/password flex h-[var(--password-input-height,2.25rem)] w-full min-w-0 cursor-text items-center gap-1 rounded-[var(--password-input-radius,10px)] bg-[var(--password-input-surface,var(--background))] ps-3 pe-1 text-[13px] text-muted-foreground",
             "outline-0 outline-[color:var(--password-input-focus,var(--ring))]",
-            "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-            "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
-            "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+            fieldLine,
+            fieldShadow,
+            fieldLineHover,
             "has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-[color:color-mix(in_oklab,var(--password-input-focus,var(--ring))_30%,transparent)] has-[input:focus-visible]:[--field-line:var(--password-input-focus,var(--ring))] dark:has-[input:focus-visible]:[--field-line:var(--password-input-focus,var(--ring))]",
             "has-aria-invalid:outline-[color:var(--password-input-invalid,var(--destructive))] has-aria-invalid:has-[input:focus-visible]:outline-[color:color-mix(in_oklab,var(--password-input-invalid,var(--destructive))_30%,transparent)] has-aria-invalid:[--field-line:var(--password-input-invalid,var(--destructive))] dark:has-aria-invalid:[--field-line:var(--password-input-invalid,var(--destructive))]",
             "data-readonly:bg-muted/50",
@@ -96,8 +97,8 @@ function PasswordInputToggle({
         cn(
           "grid size-7 shrink-0 cursor-pointer place-items-center rounded-[7px] text-[color:var(--password-input-toggle,var(--muted-foreground))] outline-none",
           "hover:bg-foreground/[0.06] hover:text-[color:var(--password-input-toggle,var(--foreground))] aria-pressed:text-[color:var(--password-input-toggle,var(--foreground))]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "data-disabled:pointer-events-none data-disabled:opacity-50",
+          focusRing,
+          disabledDimmed,
           "[&_svg]:shrink-0",
         ),
         className,

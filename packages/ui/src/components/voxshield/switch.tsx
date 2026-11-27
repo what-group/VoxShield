@@ -5,6 +5,7 @@ export * from "@workspace/ui/components/voxshield/primitives/switch"
 import * as React from "react"
 
 import { Switch as SwitchPrimitive, SwitchThumb as SwitchThumbPrimitive } from "@workspace/ui/components/voxshield/primitives/switch"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -31,7 +32,7 @@ function Switch({
             "dark:not-data-disabled:not-data-readonly:data-checked:hover:bg-[color-mix(in_oklab,var(--switch-on,var(--primary)),var(--background)_10%)]",
             "data-invalid:shadow-[inset_0_1px_2px_rgb(0_0_0/0.09),inset_0_0_0_1px_var(--destructive)]",
             "transition-[background-color,box-shadow] duration-[calc(200ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:cursor-default",
           ),
           className,

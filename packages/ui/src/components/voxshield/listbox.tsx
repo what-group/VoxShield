@@ -17,6 +17,7 @@ import {
 import * as React from "react"
 
 import { CheckIcon } from "@workspace/ui/lib/icons"
+import { outlineShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -38,7 +39,7 @@ function Listbox<T = string, Multiple extends boolean | undefined = false>({
             cn(
               "group/listbox flex max-h-72 flex-col gap-px overflow-y-auto overscroll-contain rounded-[var(--listbox-radius,12px)] bg-[var(--listbox-surface,var(--background))] p-1.5 text-[13px] outline-none scroll-py-1.5",
               "data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:overflow-x-auto data-[orientation=horizontal]:overflow-y-hidden",
-              "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+              outlineShadow,
               "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
               "before:rounded-[var(--listbox-item-radius,8px)] before:bg-[var(--listbox-highlight,var(--accent))]",
               "hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",

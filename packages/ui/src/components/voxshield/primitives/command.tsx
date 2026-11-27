@@ -8,6 +8,7 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
+import { highlightAnchor } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/command"
@@ -25,7 +26,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
         cn(
           "relative isolate [anchor-scope:--vs-hl]",
           "before:pointer-events-none before:absolute before:-z-10 before:bg-[color-mix(in_oklch,currentColor_9%,transparent)] before:opacity-0",
-          "before:[position-anchor:--vs-hl] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
+          highlightAnchor,
           "before:transition-[top,right,bottom,left,opacity] before:duration-[calc(260ms*var(--vs-speed,1))] before:ease-spring",
           "has-[[data-highlighted]]:before:opacity-100",
           "motion-reduce:before:transition-none!",

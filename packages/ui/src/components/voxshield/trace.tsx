@@ -13,6 +13,7 @@ import {
   TraceTitle as TraceTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/trace"
 import { Collapsible, CollapsiblePanel } from "@workspace/ui/components/voxshield/collapsible"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -95,7 +96,7 @@ function TraceCollapsibleTrigger({ className, ...props }: React.ComponentProps<t
           "hover:text-foreground data-open:text-foreground",
           "has-[[data-status=error]]:text-[color:var(--trace-error,var(--destructive))]",
           "*:data-[slot=trace-chevron]:text-muted-foreground/70 data-disabled:cursor-default data-disabled:*:data-[slot=trace-chevron]:opacity-0",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}

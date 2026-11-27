@@ -35,6 +35,7 @@ import {
 import * as React from "react"
 
 import { ChevronDownIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
+import { outlineShadow, popoverShadow, popoverShadowDark, sheetFrame, sheetHandle, sheetInset } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -98,7 +99,7 @@ function ComboboxInput({
       className={withClass(
         cn(
           "h-[var(--combobox-height,2.25rem)] w-full min-w-0 rounded-[10px] bg-[var(--combobox-face,var(--background))] px-3 text-[13px] text-[color:var(--combobox-ink,var(--foreground))] outline-none placeholder:text-muted-foreground",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+          outlineShadow,
           "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
           "hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",
           "focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:focus-visible:shadow-[0_0_0_1px_var(--ring)]",
@@ -175,12 +176,12 @@ function ComboboxContent({
         cn(
           "group/content flex w-(--anchor-width) min-w-[200px] flex-col rounded-[var(--combobox-radius,14px)] bg-[var(--combobox-face,var(--popover))] text-[color:var(--combobox-ink,var(--popover-foreground))] outline-none",
           "[--list-height:var(--available-height)]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
-    "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
-    "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
+          popoverShadow,
+          popoverShadowDark,
+    sheetFrame,
+    sheetInset,
     "data-[presentation=sheet]:[&>[data-slot=combobox-header]]:px-3 data-[presentation=sheet]:[&>[data-slot=combobox-header]]:pb-1",
-    "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
+    sheetHandle,
         ),
         className,
       )}
@@ -395,7 +396,7 @@ function ComboboxChips({
       className={withClass(
         cn(
           "flex min-h-[var(--combobox-height,2.25rem)] w-full min-w-0 flex-wrap items-center gap-1 rounded-[10px] bg-[var(--combobox-face,var(--background))] p-1 text-[13px]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+          outlineShadow,
           "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
           "hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",
           "has-[input:focus-visible]:shadow-[0_0_0_1px_var(--ring)] has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/25 dark:has-[input:focus-visible]:shadow-[0_0_0_1px_var(--ring)]",

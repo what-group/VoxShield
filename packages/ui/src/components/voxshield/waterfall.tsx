@@ -17,6 +17,7 @@ import {
   WaterfallRowHeader as WaterfallRowHeaderPrimitive,
   WaterfallTick as WaterfallTickPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/waterfall"
+import { popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -33,7 +34,7 @@ function Waterfall({ speed, className, ...props }: React.ComponentProps<typeof W
           cn(
             "relative grid grid-cols-[minmax(8rem,auto)_minmax(0,1fr)] overflow-hidden rounded-[var(--waterfall-radius,14px)] bg-[var(--waterfall-face,var(--card))] py-1 text-[12.5px] text-[color:var(--waterfall-ink,var(--card-foreground))]",
             "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.12)]",
-            "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+            popoverShadowDark,
           ),
           className,
         )}

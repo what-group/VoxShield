@@ -5,6 +5,7 @@ export * from "@workspace/ui/components/voxshield/primitives/textarea"
 import * as React from "react"
 
 import { Textarea as TextareaPrimitive, createInputController } from "@workspace/ui/components/voxshield/primitives/textarea"
+import { fieldLine, fieldLineHover, fieldShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -23,9 +24,9 @@ function Textarea({
           cn(
             "block max-h-[var(--textarea-max-height,220px)] min-h-[var(--textarea-min-height,76px)] w-full min-w-0 resize-none rounded-[var(--textarea-radius,10px)] bg-[var(--textarea-face,var(--background))] px-3 py-2 text-[13px] leading-5 text-[color:var(--textarea-ink,var(--foreground))] placeholder:text-[color:var(--textarea-ink,color-mix(in_oklab,var(--muted-foreground)_70%,transparent))]",
             "outline-0 outline-[color:var(--textarea-ring,var(--ring))] aria-invalid:outline-destructive focus-visible:outline-[3px] focus-visible:outline-[color:color-mix(in_oklab,var(--textarea-ring,var(--ring))_30%,transparent)] aria-invalid:focus-visible:outline-destructive/30",
-            "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-            "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
-            "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+            fieldLine,
+            fieldShadow,
+            fieldLineHover,
             "focus-visible:[--field-line:var(--textarea-ring,var(--ring))] dark:focus-visible:[--field-line:var(--textarea-ring,var(--ring))]",
             "aria-invalid:[--field-line:var(--destructive)] dark:aria-invalid:[--field-line:var(--destructive)]",
             "data-readonly:bg-[var(--textarea-face,color-mix(in_oklab,var(--muted)_50%,transparent))]",

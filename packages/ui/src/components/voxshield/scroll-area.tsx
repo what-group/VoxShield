@@ -14,6 +14,7 @@ import {
   ScrollAreaViewport as ScrollAreaViewportPart,
 } from "@workspace/ui/components/voxshield/primitives/scroll-area"
 export { createScrollAreaController } from "@workspace/ui/components/voxshield/primitives/scroll-area"
+import { focusRing, keyShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -124,14 +125,14 @@ function ScrollAreaScrollToEnd({
         cn(
           "absolute bottom-3 left-1/2 z-10 inline-flex h-7 -translate-x-1/2 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--scroll-area-radius,9999px)] bg-[var(--scroll-area-key,var(--background))] px-3",
           "text-[12px] leading-none font-medium whitespace-nowrap text-[color:var(--scroll-area-ink,var(--foreground))] outline-none select-none [&_svg]:size-3.5 [&_svg]:shrink-0",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          keyShadow,
           "dark:bg-[var(--scroll-area-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
           "origin-bottom transition-[opacity,translate,scale,filter,box-shadow] duration-[calc(220ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!",
           "not-data-visible:pointer-events-none not-data-visible:translate-y-1 not-data-visible:scale-[0.96] not-data-visible:opacity-0 not-data-visible:blur-[calc(4px*var(--vs-flourish,1))] not-data-visible:duration-[calc(140ms*var(--vs-speed,1))]",
           "active:translate-y-[calc(1px*var(--vs-flourish,1))] active:scale-[calc(1-0.015*var(--vs-flourish,1))] active:duration-[calc(100ms*var(--vs-speed,1))]",
           "active:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.04),0_1px_2px_-1px_rgb(0_0_0/0.06)]",
           "dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.09),inset_0_1px_0_rgb(255_255_255/0.04),0_1px_2px_-1px_rgb(0_0_0/0.6)]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}

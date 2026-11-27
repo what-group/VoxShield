@@ -15,6 +15,7 @@ import {
   createNumberInputController,
 } from "@workspace/ui/components/voxshield/primitives/number-input"
 import { StrokeIcon } from "@workspace/ui/lib/icons"
+import { fieldLine, fieldLineHover, fieldShadow, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -37,9 +38,9 @@ function NumberInputGroup({
         cn(
           "flex h-[var(--number-input-height,2.25rem)] w-full min-w-0 items-center gap-1 rounded-[var(--number-input-radius,10px)] bg-[var(--number-input-surface,var(--background))] p-1 text-[13px]",
           "outline-0 outline-[color:var(--number-input-focus,var(--ring))]",
-          "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-          "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
-          "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+          fieldLine,
+          fieldShadow,
+          fieldLineHover,
           "has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-[color:color-mix(in_oklab,var(--number-input-focus,var(--ring))_30%,transparent)] has-[input:focus-visible]:[--field-line:var(--number-input-focus,var(--ring))] dark:has-[input:focus-visible]:[--field-line:var(--number-input-focus,var(--ring))]",
           "data-scrubbing:outline-[3px] data-scrubbing:outline-[color:color-mix(in_oklab,var(--number-input-focus,var(--ring))_30%,transparent)] data-scrubbing:[--field-line:var(--number-input-focus,var(--ring))] dark:data-scrubbing:[--field-line:var(--number-input-focus,var(--ring))]",
           "has-aria-invalid:outline-destructive has-aria-invalid:has-[input:focus-visible]:outline-destructive/30 has-aria-invalid:[--field-line:var(--destructive)] dark:has-aria-invalid:[--field-line:var(--destructive)]",
@@ -77,7 +78,7 @@ const stepKey = cn(
   "dark:bg-[var(--number-input-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
   "hover:bg-[color-mix(in_oklab,var(--number-input-key,var(--muted))_60%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--number-input-key,var(--accent))_80%,transparent)]",
   "active:translate-y-px active:shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_0_1px_rgb(0_0_0/0.08)] dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_0_1px_rgb(0_0_0/0.6)]",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  focusRing,
   "data-disabled:cursor-not-allowed data-disabled:translate-y-0 data-disabled:bg-transparent data-disabled:text-muted-foreground/50 data-disabled:shadow-none dark:data-disabled:bg-transparent dark:data-disabled:shadow-none",
   "[&_svg]:size-3.5 [&_svg]:shrink-0",
 )

@@ -21,6 +21,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/command"
 import * as React from "react"
 
+import { disabledFaded, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -32,8 +33,8 @@ function Command({ speed, className, ...props }: React.ComponentProps<typeof Com
         className={withClass(
           cn(
             "group/command flex w-full flex-col overflow-hidden rounded-[var(--command-radius,14px)] bg-[var(--command-face,var(--popover))] text-[color:var(--command-ink,var(--popover-foreground))]",
-            "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-            "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+            popoverShadow,
+            popoverShadowDark,
           ),
           className,
         )}
@@ -112,7 +113,7 @@ function CommandItem({
         cn(
           "group/item relative flex h-[var(--command-row-height,2.25rem)] cursor-default items-center gap-[var(--command-gap,0.625rem)] rounded-[8px] px-2.5 text-[13px] leading-none outline-none select-none",
           "data-highlighted:text-accent-foreground",
-          "data-disabled:pointer-events-none data-disabled:opacity-40",
+          disabledFaded,
           "data-pending:cursor-progress data-pending:opacity-60",
         ),
         className,

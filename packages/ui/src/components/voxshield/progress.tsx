@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/progress"
 import * as React from "react"
 
+import { wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -56,8 +57,8 @@ function ProgressTrack({ className, ...props }: React.ComponentProps<typeof Prog
       className={withClass(
         cn(
           "relative col-span-full h-[var(--progress-height,0.375rem)] w-full rounded-[var(--progress-radius,9999px)] bg-[var(--progress-track,var(--muted))]",
-          "shadow-[inset_0_1px_2px_rgb(0_0_0/0.07),inset_0_0_0_1px_rgb(0_0_0/0.035)]",
-          "dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.04)]",
+          wellShadow,
+          wellShadowDark,
         ),
         className,
       )}

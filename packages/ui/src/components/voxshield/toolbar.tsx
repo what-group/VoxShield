@@ -14,6 +14,7 @@ import {
   ToolbarToggle as TogglePart,
   ToolbarToggleGroup as ToggleGroupPart,
 } from "@workspace/ui/components/voxshield/primitives/toolbar"
+import { outlineShadow, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -43,8 +44,8 @@ function Toolbar({
             row,
             "w-fit rounded-[var(--toolbar-radius,12px)] bg-[var(--toolbar-face,var(--popover))] p-1 text-[color:var(--toolbar-ink,var(--popover-foreground))]",
             "before:rounded-[var(--toolbar-item-radius,8px)] before:bg-[var(--toolbar-accent,var(--accent))] dark:before:bg-[color-mix(in_oklab,var(--toolbar-accent,var(--accent))_70%,transparent)]",
-            "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-            "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+            popoverShadow,
+            popoverShadowDark,
           ),
           className,
         )}
@@ -126,7 +127,7 @@ function ToolbarInput({
       className={withClass(
         cn(
           "h-[var(--toolbar-height,1.75rem)] min-w-0 rounded-[var(--toolbar-item-radius,8px)] bg-[var(--toolbar-key,var(--background))] px-2 text-[13px] text-[color:var(--toolbar-ink,var(--foreground))] outline-none placeholder:text-[color:var(--toolbar-ink,var(--muted-foreground))]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+          outlineShadow,
           "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] motion-reduce:transition-none!",
           "not-data-disabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)] dark:not-data-disabled:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.18)]",
           "focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25",

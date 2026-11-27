@@ -9,6 +9,7 @@ import {
   CollapsiblePanel as CollapsiblePanelPart,
   CollapsibleTrigger as CollapsibleTriggerPart,
 } from "@workspace/ui/components/voxshield/primitives/collapsible"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -35,7 +36,7 @@ function CollapsibleTrigger({
           "not-data-disabled:hover:bg-[var(--collapsible-face,color-mix(in_oklab,var(--foreground)_4.5%,transparent))] not-data-disabled:hover:text-[color:var(--collapsible-ink,var(--foreground))]",
           "not-data-disabled:active:scale-[calc(1-0.02*var(--vs-flourish,1))] not-data-disabled:active:bg-[color-mix(in_oklab,var(--collapsible-face,transparent),var(--foreground)_7%)]",
           "data-open:text-[color:var(--collapsible-ink,var(--foreground))]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "data-disabled:cursor-not-allowed data-disabled:opacity-40",
         ),
         className,

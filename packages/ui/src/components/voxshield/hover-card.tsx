@@ -10,6 +10,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/hover-card"
 import * as React from "react"
 
+import { focusRing, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -33,7 +34,7 @@ function HoverCardTrigger({
           "cursor-pointer rounded-[3px] font-medium text-[color:var(--hover-card-link,var(--foreground))] underline decoration-foreground/25 decoration-1 underline-offset-[3px] outline-none",
           "transition-[text-decoration-color,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house",
           "hover:decoration-foreground/70 data-open:decoration-foreground/70",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "motion-reduce:transition-none!",
         ),
         className,
@@ -56,8 +57,8 @@ function HoverCardContent<Payload = unknown>({
         cn(
           "m-0 w-[var(--hover-card-width,18rem)] max-w-[calc(100vw-16px)] border-0 p-[var(--hover-card-padding,1rem)] text-[13px] outline-none",
           "rounded-[var(--hover-card-radius,14px)] bg-[var(--hover-card-surface,var(--popover))] text-[color:var(--hover-card-ink,var(--popover-foreground))]",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+          popoverShadow,
+          popoverShadowDark,
         ),
         className,
       )}

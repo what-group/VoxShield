@@ -15,6 +15,7 @@ import {
   ImageCropperViewport as ImageCropperViewportPrimitive,
   ImageCropperZoom as ImageCropperZoomPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/image-cropper"
+import { focusRing, wellShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -39,7 +40,7 @@ function ImageCropperViewport({ className, ...props }: React.ComponentProps<type
         cn(
           "box-border w-full rounded-[var(--image-cropper-radius,14px)] bg-[var(--image-cropper-canvas,oklch(0.24_0_0))] p-[var(--image-cropper-padding,0.625rem)] aspect-(--image-cropper-aspect-ratio,4/3) dark:bg-[var(--image-cropper-canvas,var(--muted))]",
           "shadow-[inset_0_1px_2px_rgb(0_0_0/0.3),inset_0_0_0_1px_rgb(0_0_0/0.1)]",
-          "dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.04)]",
+          wellShadowDark,
         ),
         className,
       )}
@@ -133,7 +134,7 @@ const keyButton = cn(
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-none font-medium outline-none",
   "bg-[var(--image-cropper-key,var(--background))] shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
   "dark:bg-[var(--image-cropper-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  focusRing,
   "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
 )
 

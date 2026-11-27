@@ -9,6 +9,7 @@ import {
   CheckboxGroup as CheckboxGroupPrimitive,
   CheckboxIndicator as CheckboxIndicatorPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/checkbox"
+import { chosenShadowDark, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -30,7 +31,7 @@ function Checkbox({
             "not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.24),0_1px_2px_rgb(0_0_0/0.06)]",
             "dark:not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.24)]",
             "transition-[box-shadow,scale] motion-reduce:transition-none!",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:cursor-default",
           ),
           className,
@@ -55,7 +56,7 @@ function CheckboxIndicator({
         cn(
           "pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] [--vs-dash:1] [&_svg]:size-3",
           "bg-[var(--checkbox-accent,var(--primary))] text-[color:var(--checkbox-ink,var(--primary-foreground))] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
-          "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5)]",
+          chosenShadowDark,
           "[[data-slot=checkbox]:not([data-disabled]):not([data-readonly]):hover>&]:bg-[color-mix(in_oklab,var(--checkbox-accent,var(--primary)),var(--background)_10%)]",
         ),
         className,

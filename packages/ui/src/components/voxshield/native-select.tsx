@@ -9,6 +9,7 @@ import {
   NativeSelectOptGroup as NativeSelectOptGroupPrimitive,
   NativeSelectOption as NativeSelectOptionPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/native-select"
+import { fieldLine, fieldLineHover, fieldShadow } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -16,9 +17,9 @@ import { cn } from "@workspace/ui/lib/utils"
 const field = cn(
   "h-[var(--native-select-height,2.25rem)] cursor-pointer rounded-[var(--native-select-radius,10px)] bg-[var(--native-select-face,var(--background))] ps-[var(--native-select-inset-start,0.75rem)] pe-9 text-[length:var(--native-select-font,13px)] outline-0 outline-ring",
   "data-[size=sm]:h-8 data-[size=sm]:rounded-[9px] data-[size=sm]:ps-2.5 data-[size=sm]:pe-8 data-[size=sm]:text-[12.5px]",
-  "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)]",
-  "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)]",
-  "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]",
+  fieldLine,
+  fieldShadow,
+  fieldLineHover,
   "focus-visible:outline-[3px] focus-visible:outline-ring/30 focus-visible:[--field-line:var(--ring)] dark:focus-visible:[--field-line:var(--ring)]",
   "aria-invalid:outline-destructive aria-invalid:focus-visible:outline-destructive/30 aria-invalid:[--field-line:var(--destructive)] dark:aria-invalid:[--field-line:var(--destructive)]",
   "disabled:cursor-not-allowed disabled:bg-muted disabled:[--field-line:rgb(0_0_0/0.06)] dark:disabled:[--field-line:rgb(255_255_255/0.06)]",

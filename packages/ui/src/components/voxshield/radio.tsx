@@ -9,6 +9,7 @@ import {
   RadioGroup as RadioGroupPrimitive,
   RadioIndicator as RadioIndicatorPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/radio"
+import { chosenShadowDark, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -47,7 +48,7 @@ function Radio({
             "not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.24),0_1px_2px_rgb(0_0_0/0.06)]",
             "dark:not-data-disabled:not-data-readonly:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.24)]",
             "transition-[box-shadow,scale] motion-reduce:transition-none!",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            focusRing,
             "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:cursor-default",
           ),
           className,
@@ -68,7 +69,7 @@ function RadioIndicator({ className, ...props }: React.ComponentProps<typeof Rad
         cn(
           "pointer-events-none absolute inset-0 grid place-items-center rounded-[var(--radio-radius,9999px)]",
           "bg-[var(--radio-selected,var(--primary))] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
-          "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5)]",
+          chosenShadowDark,
           "after:size-[var(--radio-dot-size,7px)] after:rounded-[var(--radio-radius,9999px)] after:bg-[var(--radio-dot,var(--primary-foreground))] after:content-['']",
         ),
         className,

@@ -30,6 +30,7 @@ import {
 import * as React from "react"
 
 import { CheckIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
+import { outlineShadow, popoverShadow, popoverShadowDark, sheetFrame, sheetHandle, sheetInset } from "@workspace/ui/lib/styles"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -39,12 +40,12 @@ const sheet = cn(
   "[--list-height:var(--available-height)]",
   "not-has-[[data-slot=select-list]]:max-h-[min(calc(var(--list-height,100vh)-8px),18rem)] not-has-[[data-slot=select-list]]:scroll-py-1.5 not-has-[[data-slot=select-list]]:overflow-y-auto not-has-[[data-slot=select-list]]:overscroll-contain not-has-[[data-slot=select-list]]:p-1.5",
   "rounded-[14px] bg-[var(--select-face,var(--popover))] text-[color:var(--select-ink,var(--popover-foreground))]",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-  "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+  popoverShadow,
+  popoverShadowDark,
   "before:rounded-[8px] before:bg-[var(--select-accent,var(--accent))] has-[[data-disabled][data-highlighted]]:before:bg-[color-mix(in_oklab,var(--select-accent,var(--accent))_50%,transparent)]",
-  "data-[presentation=sheet]:m-0 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:min-w-0! data-[presentation=sheet]:max-w-none! data-[presentation=sheet]:rounded-b-none",
-  "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-  "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
+  sheetFrame,
+  sheetInset,
+  sheetHandle,
 )
 
 const row = cn(
@@ -56,7 +57,7 @@ const row = cn(
 
 const field = cn(
   "flex h-[var(--select-height,2.25rem)] w-full min-w-0 items-center gap-2 rounded-[var(--select-radius,10px)] bg-[var(--select-face,var(--background))] px-3 text-[13px] text-[color:var(--select-ink,var(--foreground))] outline-none",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]",
+  outlineShadow,
   "[transition:box-shadow_calc(150ms*var(--vs-speed,1)),background-color_calc(150ms*var(--vs-speed,1)),scale_calc(200ms*var(--vs-speed,1))_var(--ease-pop)] motion-reduce:transition-none!",
 )
 

@@ -13,6 +13,7 @@ import {
   BreadcrumbPage as BreadcrumbPagePrimitive,
   BreadcrumbSeparator as BreadcrumbSeparatorPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/breadcrumb"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -44,7 +45,7 @@ function BreadcrumbLink({ className, ...props }: React.ComponentProps<typeof Bre
       className={withClass(
         cn(
           "inline-flex items-center gap-[var(--breadcrumb-item-gap,0.375rem)] rounded-[var(--breadcrumb-radius,4px)] outline-none hover:text-[color:var(--breadcrumb-current,var(--foreground))] focus-visible:text-[color:var(--breadcrumb-current,var(--foreground))] [&_svg]:size-[var(--breadcrumb-icon-size,0.875rem)] [&_svg]:shrink-0",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}

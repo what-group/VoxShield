@@ -10,6 +10,7 @@ import * as React from "react"
 
 import { MenuContentDefaults } from "@workspace/ui/components/voxshield/menu"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 
@@ -51,7 +52,7 @@ function MenuTrigger({
         cn(
           "inline-flex h-[var(--menubar-height,1.75rem)] shrink-0 cursor-default items-center justify-center gap-1.5 rounded-[var(--menubar-item-radius,8px)] px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--menubar-ink,var(--foreground))] outline-none select-none [&_svg]:size-4 [&_svg]:shrink-0",
           "hover:text-[color:var(--menubar-ink,var(--accent-foreground))] data-open:text-[color:var(--menubar-ink,var(--accent-foreground))]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
           "aria-disabled:pointer-events-none aria-disabled:opacity-40 data-disabled:pointer-events-none data-disabled:opacity-40",
         ),
         className,

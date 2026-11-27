@@ -14,6 +14,7 @@ import {
   TimelineTitle as TimelineTitlePart,
   createTimelineController,
 } from "@workspace/ui/components/voxshield/primitives/timeline"
+import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -43,7 +44,7 @@ function TimelineItem({ className, ...props }: React.ComponentProps<typeof Timel
         cn(
           "relative -mx-2 grid grid-cols-[20px_minmax(0,1fr)_auto] content-start gap-x-[var(--timeline-gap,0.75rem)] rounded-[var(--timeline-radius,10px)] px-2 pt-1.5 pb-4 outline-none last:pb-1.5",
           "data-[orientation=horizontal]:mx-0 data-[orientation=horizontal]:grid-cols-[minmax(0,1fr)] data-[orientation=horizontal]:px-0 data-[orientation=horizontal]:pr-4 data-[orientation=horizontal]:pb-1.5",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          focusRing,
         ),
         className,
       )}

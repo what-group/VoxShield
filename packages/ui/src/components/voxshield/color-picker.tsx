@@ -22,6 +22,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/color-picker"
 import * as React from "react"
 
+import { disabledDimmed, focusRing, keyShadow, popoverShadow, popoverShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -206,7 +207,7 @@ function ColorPickerEyeDropper({
       className={withClass(
         cn(
           "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[9px] bg-[var(--color-picker-face,var(--background))] text-[color:var(--color-picker-ink,var(--foreground))] outline-none",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          keyShadow,
           "dark:bg-[var(--color-picker-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
           "hover:bg-[var(--color-picker-face,var(--accent))]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
@@ -278,10 +279,10 @@ function ColorPickerTrigger({
       className={withClass(
         cn(
           "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[10px] bg-[var(--color-picker-face,var(--background))] pr-3 pl-1.5 text-[13px] leading-none font-medium text-[color:var(--color-picker-ink,var(--foreground))] outline-none",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          keyShadow,
           "dark:bg-[var(--color-picker-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "data-disabled:pointer-events-none data-disabled:opacity-50",
+          focusRing,
+          disabledDimmed,
           "*:data-[slot=color-picker-swatch]:size-6 *:data-[slot=color-picker-swatch]:rounded-[6px]",
           "[&>svg]:size-4 [&>svg]:text-muted-foreground",
         ),
@@ -304,8 +305,8 @@ function ColorPickerContent({
       className={withClass(
         cn(
           "flex w-[var(--color-picker-width,16rem)] flex-col gap-[var(--color-picker-gap,0.75rem)] rounded-[var(--color-picker-radius,14px)] bg-[var(--color-picker-face,var(--popover))] p-3 text-[color:var(--color-picker-ink,var(--popover-foreground))] outline-none",
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.7)]",
+          popoverShadow,
+          popoverShadowDark,
         ),
         className,
       )}

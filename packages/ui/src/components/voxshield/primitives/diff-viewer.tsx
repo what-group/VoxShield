@@ -8,6 +8,7 @@ import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/
 import { type DiffBlock, type DiffLine, type DiffView, diffViewer, segmentsOf, splitRows, type SplitRow } from "@workspace/ui/components/voxshield/core/diff-viewer-core"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { CopyStateIcon, StrokeIcon } from "@workspace/ui/lib/icons"
+import { highlightTint } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(diffViewer, { root: "div", header: "div", title: "div", actions: "div" })
@@ -101,7 +102,7 @@ function DiffViewerViewSwitch({ className, children, ...props }: PartProps<"div"
         cn(
           "relative isolate grid grid-cols-2",
           "before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:-z-10 before:w-1/2 before:content-['']",
-          "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
+          highlightTint,
           "before:transition-[translate] before:duration-[calc(320ms*var(--vs-speed,1))] before:ease-spring motion-reduce:before:transition-none",
           "data-[view=split]:before:translate-x-full rtl:data-[view=split]:before:-translate-x-full",
         ),
