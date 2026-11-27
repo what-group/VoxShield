@@ -4,17 +4,8 @@ export * from "@workspace/ui/components/voxshield/primitives/date-picker"
 
 import * as React from "react"
 
+import { CalendarMonths } from "@workspace/ui/components/voxshield/calendar"
 import {
-  CalendarDay as CalendarDayPrimitive,
-  CalendarGrid as CalendarGridPrimitive,
-  CalendarHeading as CalendarHeadingPrimitive,
-  CalendarMonthSelect as CalendarMonthSelectPrimitive,
-  CalendarNext as CalendarNextPrimitive,
-  CalendarPrevious as CalendarPreviousPrimitive,
-  CalendarWeekday as CalendarWeekdayPrimitive,
-  CalendarWeekdays as CalendarWeekdaysPrimitive,
-  CalendarWeeks as CalendarWeeksPrimitive,
-  CalendarYearSelect as CalendarYearSelectPrimitive,
   DatePicker as DatePickerPrimitive,
   DatePickerClear as DatePickerClearPrimitive,
   DatePickerContent as DatePickerContentPrimitive,
@@ -24,7 +15,7 @@ import {
   DatePickerTrigger as DatePickerTriggerPrimitive,
   createDatePickerController,
 } from "@workspace/ui/components/voxshield/primitives/date-picker"
-import { ChevronLeftIcon, ChevronRightIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
+import { StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -35,31 +26,15 @@ const PickerContext = React.createContext<{
   setField: (element: HTMLElement | null) => void
 } | null>(null)
 
+const calendarTheme =
+  "[--calendar-ink:var(--date-picker-ink)] [--calendar-accent:var(--date-picker-accent)] [--calendar-size:var(--date-picker-day-size)] [--calendar-gap:0.125rem] [--vs-calendar-key:var(--date-picker-face)] [--vs-calendar-surface:var(--popover)]"
+
 const fieldBox =
   "rounded-[10px] bg-[var(--date-picker-face,var(--background))] text-[13px] " +
   "[--field-line:rgb(0_0_0/0.09)] dark:[--field-line:rgb(255_255_255/0.1)] " +
   "shadow-[0_0_0_1px_var(--field-line),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow,background-color] duration-[calc(150ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none! " +
   "hover:[--field-line:rgb(0_0_0/0.16)] dark:hover:[--field-line:rgb(255_255_255/0.18)]"
-
-const stepKey = cn(
-  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-[var(--date-picker-face,var(--background))] text-muted-foreground outline-none select-none [&_svg]:size-4",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
-  "dark:bg-[var(--date-picker-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
-  "hover:text-[color:var(--date-picker-ink,var(--foreground))] active:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_1px_rgb(0_0_0/0.04)]",
-  "dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.6)]",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
-  "data-disabled:pointer-events-none data-disabled:opacity-40",
-)
-
-const selectField = cn(
-  "h-7 cursor-pointer appearance-none rounded-[8px] bg-[var(--date-picker-face,var(--background))] px-2 text-[13px] font-medium text-[color:var(--date-picker-ink,var(--foreground))] outline-none",
-  "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)]",
-  "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",
-  "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25",
-  "dark:focus-visible:shadow-[0_0_0_1px_var(--ring)]",
-  "data-disabled:pointer-events-none data-disabled:opacity-40 motion-reduce:transition-none!",
-)
 
 function CalendarIcon() {
   return (
@@ -244,7 +219,6 @@ function DatePickerContent({
   ...props
 }: React.ComponentProps<typeof DatePickerContentPrimitive>) {
   const picker = React.useContext(PickerContext)
-  const months = picker?.months ?? 1
   return (
     <DatePickerContentPrimitive
       sideOffset={sideOffset}
@@ -259,195 +233,14 @@ function DatePickerContent({
     "data-[presentation=sheet]:pt-6 data-[presentation=sheet]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
     "data-[presentation=sheet]:after:pointer-events-none data-[presentation=sheet]:after:absolute data-[presentation=sheet]:after:top-2 data-[presentation=sheet]:after:left-1/2 data-[presentation=sheet]:after:h-1 data-[presentation=sheet]:after:w-9 data-[presentation=sheet]:after:-translate-x-1/2 data-[presentation=sheet]:after:rounded-full data-[presentation=sheet]:after:bg-foreground/15 data-[presentation=sheet]:after:content-['']",
           "data-[presentation=sheet]:items-center",
+          calendarTheme,
         ),
         className,
       )}
       {...props} style={useSpeedStyle(style)}
     >
-      {children ?? (
-        <>
-          <CalendarHeader>
-            <CalendarPrevious />
-            <CalendarHeading />
-            <CalendarNext />
-          </CalendarHeader>
-          <div className="flex gap-4">
-            {Array.from({ length: months }, (_, offset) => (
-              <CalendarGrid key={offset} offset={offset} />
-            ))}
-          </div>
-        </>
-      )}
+      {children ?? <CalendarMonths months={picker?.months ?? 1} />}
     </DatePickerContentPrimitive>
-  )
-}
-
-function CalendarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="calendar-header"
-      className={cn("flex h-7 items-center gap-1.5", className)}
-      {...props}
-    />
-  )
-}
-
-function CalendarHeading({
-  className,
-  ...props
-}: React.ComponentProps<typeof CalendarHeadingPrimitive>) {
-  return (
-    <CalendarHeadingPrimitive
-      className={withClass("order-first mr-auto pl-1.5 text-[15px] font-semibold tracking-tight tabular-nums", className)}
-      {...props}
-    />
-  )
-}
-
-function CalendarPrevious({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CalendarPreviousPrimitive>) {
-  return (
-    <CalendarPreviousPrimitive className={withClass(stepKey, className)} {...props}>
-      {children ?? <ChevronLeftIcon />}
-    </CalendarPreviousPrimitive>
-  )
-}
-
-function CalendarNext({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CalendarNextPrimitive>) {
-  return (
-    <CalendarNextPrimitive className={withClass(stepKey, className)} {...props}>
-      {children ?? <ChevronRightIcon />}
-    </CalendarNextPrimitive>
-  )
-}
-
-function CalendarMonthSelect({
-  className,
-  ...props
-}: React.ComponentProps<typeof CalendarMonthSelectPrimitive>) {
-  return <CalendarMonthSelectPrimitive className={withClass(selectField, className)} {...props} />
-}
-
-function CalendarYearSelect({
-  className,
-  ...props
-}: React.ComponentProps<typeof CalendarYearSelectPrimitive>) {
-  return (
-    <CalendarYearSelectPrimitive
-      className={withClass(
-        cn(
-          selectField, "tabular-nums",
-        ),
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-const chosenKey = cn(
-  "before:rounded-[9px] before:bg-[var(--date-picker-accent,var(--primary))] after:rounded-[9px] after:bg-[var(--date-picker-accent,var(--primary))]",
-  "before:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)] after:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25)]",
-  "dark:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5)] dark:after:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_1px_2px_rgb(0_0_0/0.5)]",
-)
-
-function CalendarGrid({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CalendarGridPrimitive>) {
-  return (
-    <CalendarGridPrimitive
-      className={withClass(
-        cn(
-          "border-separate border-spacing-x-0 border-spacing-y-0.5 data-disabled:opacity-50",
-          chosenKey,
-        ),
-        className,
-      )}
-      {...props}
-    >
-      {children ?? (
-        <>
-          <CalendarWeekdays />
-          <CalendarWeeks />
-        </>
-      )}
-    </CalendarGridPrimitive>
-  )
-}
-
-function CalendarWeekdays({
-  children,
-  ...props
-}: React.ComponentProps<typeof CalendarWeekdaysPrimitive>) {
-  return (
-    <CalendarWeekdaysPrimitive {...props}>
-      {children ?? ((index) => <CalendarWeekday index={index} />)}
-    </CalendarWeekdaysPrimitive>
-  )
-}
-
-function CalendarWeekday({
-  className,
-  ...props
-}: React.ComponentProps<typeof CalendarWeekdayPrimitive>) {
-  return (
-    <CalendarWeekdayPrimitive
-      className={withClass("h-7 w-[var(--date-picker-day-size,2rem)] p-0 text-center text-[11px] font-medium text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
-function CalendarWeeks({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof CalendarWeeksPrimitive>) {
-  return (
-    <CalendarWeeksPrimitive
-      className={className}
-      {...props}
-    >
-      {children ?? ((cell) => <CalendarDay value={cell.date} />)}
-    </CalendarWeeksPrimitive>
-  )
-}
-
-function CalendarDay({
-  className,
-  ...props
-}: React.ComponentProps<typeof CalendarDayPrimitive>) {
-  return (
-    <CalendarDayPrimitive
-      className={withClass(
-        cn(
-          "relative size-[var(--date-picker-day-size,2rem)] cursor-pointer rounded-[9px] p-0 text-center align-middle text-[13px] leading-none font-medium text-[color:var(--date-picker-ink,var(--foreground))] tabular-nums outline-none select-none",
-          "transition-[color,background-color,scale] duration-[calc(200ms*var(--vs-speed,1))]",
-          "not-data-selected:not-data-range-start:not-data-range-end:hover:bg-foreground/[0.06]",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          "data-selected:not-data-range-middle:text-primary-foreground data-range-start:text-primary-foreground data-range-end:text-primary-foreground",
-          "data-today:font-semibold data-today:after:absolute data-today:after:bottom-[3px] data-today:after:left-1/2 data-today:after:size-1 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-foreground",
-          "data-selected:not-data-range-middle:after:bg-primary-foreground data-range-start:after:bg-primary-foreground data-range-end:after:bg-primary-foreground",
-          "data-range-middle:rounded-none data-range-middle:bg-accent data-range-middle:text-accent-foreground data-range-middle:first:rounded-l-[9px] data-range-middle:last:rounded-r-[9px]",
-          "data-preview:not-data-range-start:not-data-range-end:rounded-none data-preview:not-data-range-start:not-data-range-end:bg-accent/70 data-preview:first:rounded-l-[9px] data-preview:last:rounded-r-[9px]",
-          "data-outside:text-muted-foreground/55",
-          "data-disabled:cursor-default data-disabled:text-muted-foreground/45 data-disabled:hover:bg-transparent",
-          "data-unavailable:line-through",
-          "motion-reduce:transition-none!",
-        ),
-        className,
-      )}
-      {...props}
-    />
   )
 }
 
@@ -456,6 +249,7 @@ export {
   CalendarGrid,
   CalendarHeader,
   CalendarHeading,
+  CalendarMonths,
   CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,
@@ -463,6 +257,8 @@ export {
   CalendarWeekdays,
   CalendarWeeks,
   CalendarYearSelect,
+} from "@workspace/ui/components/voxshield/calendar"
+export {
   DatePicker,
   DatePickerClear,
   DatePickerContent,

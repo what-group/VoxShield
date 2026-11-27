@@ -16,6 +16,7 @@ import {
   CalendarWeekdays as CalendarWeekdaysPrimitive,
   CalendarWeeks as CalendarWeeksPrimitive,
   CalendarYearSelect as CalendarYearSelectPrimitive,
+  monthCount,
 } from "@workspace/ui/components/voxshield/primitives/calendar"
 import { ChevronLeftIcon, ChevronRightIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
@@ -23,17 +24,17 @@ import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const stepKey = cn(
-  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-background text-muted-foreground outline-none select-none [&_svg]:size-4",
+  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-[var(--vs-calendar-key,var(--background))] text-muted-foreground outline-none select-none [&_svg]:size-4",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
-  "dark:bg-accent dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
+  "dark:bg-[var(--vs-calendar-key,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
   "hover:text-[color:var(--calendar-ink,var(--foreground))] active:shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_1px_rgb(0_0_0/0.04)]",
   "dark:active:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.6)]",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--vs-calendar-surface,var(--card))]",
   "data-disabled:pointer-events-none data-disabled:opacity-40",
 )
 
 const selectField = cn(
-  "h-7 cursor-pointer appearance-none rounded-[8px] bg-background px-2 text-[13px] font-medium text-[color:var(--calendar-ink,var(--foreground))] outline-none",
+  "h-7 cursor-pointer appearance-none rounded-[8px] bg-[var(--vs-calendar-key,var(--background))] px-2 text-[13px] font-medium text-[color:var(--calendar-ink,var(--foreground))] outline-none",
   "shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_1px_2px_rgb(0_0_0/0.05)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.05)]",
   "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.16)]",
   "transition-shadow duration-[calc(150ms*var(--vs-speed,1))] focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:ring-[3px] focus-visible:ring-ring/25",
@@ -47,7 +48,6 @@ function Calendar({
   children,
   ...props
 }: React.ComponentProps<typeof CalendarPrimitive> & SpeedProps) {
-  const months = Math.max(1, Math.floor(props.months ?? 1) || 1)
   return (
     <Speed speed={speed}>
       <CalendarPrimitive
@@ -61,22 +61,26 @@ function Calendar({
         )}
         {...props}
       >
-        {children ?? (
-          <>
-            <CalendarHeader>
-              <CalendarPrevious />
-              <CalendarHeading />
-              <CalendarNext />
-            </CalendarHeader>
-            <div className="flex gap-4">
-              {Array.from({ length: months }, (_, offset) => (
-                <CalendarGrid key={offset} offset={offset} />
-              ))}
-            </div>
-          </>
-        )}
+        {children ?? <CalendarMonths months={monthCount(props.months)} />}
       </CalendarPrimitive>
     </Speed>
+  )
+}
+
+function CalendarMonths({ months }: { months: number }) {
+  return (
+    <>
+      <CalendarHeader>
+        <CalendarPrevious />
+        <CalendarHeading />
+        <CalendarNext />
+      </CalendarHeader>
+      <div className="flex gap-4">
+        {Array.from({ length: months }, (_, offset) => (
+          <CalendarGrid key={offset} offset={offset} />
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -256,6 +260,7 @@ export {
   CalendarGrid,
   CalendarHeader,
   CalendarHeading,
+  CalendarMonths,
   CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,

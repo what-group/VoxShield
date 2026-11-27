@@ -17,7 +17,36 @@ import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/calendar"
 
+type MonthDirection = "next" | "previous" | "none"
+
 const ShownMonthContext = React.createContext<React.RefObject<string | null> | null>(null)
+
+function monthCount(months: number | undefined) {
+  return Math.max(1, Math.floor(months ?? 1) || 1)
+}
+
+function useMonthDirection<M extends string, D>(onMonthChange?: (month: M, details: D) => void) {
+  const shown = React.useRef<string | null>(null)
+  const [direction, setDirection] = React.useState<MonthDirection>("none")
+  const handleMonthChange = (month: M, details: D) => {
+    setDirection(shown.current && month < shown.current ? "previous" : "next")
+    onMonthChange?.(month, details)
+  }
+  return { shown, direction, setDirection, handleMonthChange }
+}
+
+function CalendarMonths({ months }: { months: number }) {
+  return (
+    <>
+      <CalendarPrevious />
+      <CalendarHeading />
+      <CalendarNext />
+      {Array.from({ length: months }, (_, offset) => (
+        <CalendarGrid key={offset} offset={offset} />
+      ))}
+    </>
+  )
+}
 
 function Calendar({
   className,
@@ -25,32 +54,18 @@ function Calendar({
   onMonthChange,
   ...props
 }: React.ComponentProps<typeof CalendarRoot>) {
-  const shown = React.useRef<string | null>(null)
-  const [direction, setDirection] = React.useState<"next" | "previous" | "none">("none")
-  const months = Math.max(1, Math.floor(props.months ?? 1) || 1)
+  const { shown, direction, handleMonthChange } = useMonthDirection(onMonthChange)
   return (
-    <ShownMonthContext.Provider value={shown}>
+    <ShownMonthContext value={shown}>
       <CalendarRoot
         data-direction={direction}
         className={withClass("group/calendar", className)}
-        onMonthChange={(month, details) => {
-          setDirection(shown.current && month < shown.current ? "previous" : "next")
-          onMonthChange?.(month, details)
-        }}
+        onMonthChange={handleMonthChange}
         {...props}
       >
-        {children ?? (
-          <>
-            <CalendarPrevious />
-            <CalendarHeading />
-            <CalendarNext />
-            {Array.from({ length: months }, (_, offset) => (
-              <CalendarGrid key={offset} offset={offset} />
-            ))}
-          </>
-        )}
+        {children ?? <CalendarMonths months={monthCount(props.months)} />}
       </CalendarRoot>
-    </ShownMonthContext.Provider>
+    </ShownMonthContext>
   )
 }
 
@@ -81,12 +96,12 @@ function CalendarGrid({
           "before:pointer-events-none before:absolute before:-z-10 before:opacity-0 before:content-[''] before:[position-anchor:--vs-day-a]",
           "before:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
           "before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]",
-          "before:[transition:top_calc(300ms*var(--vs-speed,1))_var(--ease-spring),right_calc(300ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(300ms*var(--vs-speed,1))_var(--ease-spring),left_calc(300ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(220ms*var(--vs-speed,1))_var(--ease-house)_calc(180ms*var(--vs-speed,1))]",
+          "before:[transition:top_calc(300ms*var(--vs-speed,1))_var(--ease-spring),right_calc(300ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(300ms*var(--vs-speed,1))_var(--ease-spring),left_calc(300ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(220ms*var(--vs-speed,1))_var(--ease-house)_calc(180ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
           "motion-reduce:before:[transition:none]!",
           "after:pointer-events-none after:absolute after:-z-10 after:opacity-0 after:content-[''] after:[position-anchor:--vs-day-b]",
           "after:bg-[color-mix(in_oklch,currentColor_9%,transparent)]",
           "after:top-[anchor(top)] after:right-[anchor(right)] after:bottom-[anchor(bottom)] after:left-[anchor(left)]",
-          "after:[transition:top_calc(300ms*var(--vs-speed,1))_var(--ease-spring),right_calc(300ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(300ms*var(--vs-speed,1))_var(--ease-spring),left_calc(300ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(220ms*var(--vs-speed,1))_var(--ease-house)_calc(180ms*var(--vs-speed,1))]",
+          "after:[transition:top_calc(300ms*var(--vs-speed,1))_var(--ease-spring),right_calc(300ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(300ms*var(--vs-speed,1))_var(--ease-spring),left_calc(300ms*var(--vs-speed,1))_var(--ease-spring),opacity_calc(220ms*var(--vs-speed,1))_var(--ease-house)_calc(180ms*var(--vs-speed,1)*var(--vs-flourish,1))]",
           "motion-reduce:after:[transition:none]!",
           "has-[[data-slot=calendar-day][data-selected]:not([data-range-middle]),[data-slot=calendar-day][data-range-start]]:before:opacity-100",
           "has-[[data-slot=calendar-day][data-range-end]]:after:opacity-100",
@@ -153,4 +168,16 @@ function CalendarDay({ className, ...props }: React.ComponentProps<typeof Calend
   )
 }
 
-export { Calendar, CalendarDay, CalendarGrid, CalendarNext, CalendarPrevious, CalendarWeeks }
+export {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarMonths,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeeks,
+  monthCount,
+  type MonthDirection,
+  ShownMonthContext,
+  useMonthDirection,
+}
