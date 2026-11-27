@@ -6,7 +6,7 @@ import * as React from "react"
 
 import { descriptionList, descriptionListCopy, type DescriptionListCopyOptions } from "@workspace/ui/components/voxshield/core/description-list-core"
 import { withClass } from "@workspace/ui/lib/class-name"
-import { CopyIcon } from "@workspace/ui/lib/icons"
+import { CopyStateIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -20,7 +20,6 @@ const {
 
 const keyframes =
   "@keyframes vs-dl-in{from{opacity:0;translate:0 6px;filter:blur(4px)}}" +
-  "@keyframes vs-dl-tick{from{stroke-dashoffset:1}}" +
   Array.from({ length: 12 }, (_, i) => `[data-slot=description-list]>[data-slot=description-list-item]:nth-of-type(${i + 1}){--vs-dl:${i}}`).join("") +
   "[data-slot=description-list]>[data-slot=description-list-item]:nth-of-type(n+13){--vs-dl:12}"
 
@@ -47,9 +46,6 @@ function DescriptionListItem({ className, ...props }: React.ComponentProps<typeo
   )
 }
 
-const swapIn = "transition-[opacity,scale,filter] duration-[calc(420ms*var(--vs-speed,1))] ease-pop motion-reduce:transition-none!"
-const swapOut = "transition-[opacity,scale,filter] duration-[calc(160ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!"
-
 function DescriptionListCopy({
   value,
   label,
@@ -72,27 +68,7 @@ function DescriptionListCopy({
       children:
         children ??
         ((state) => (
-          <span className="grid place-items-center *:[grid-area:1/1]">
-            <CopyIcon className={cn("size-3.5", state.copied ? cn(swapOut, "scale-[calc(1-0.5*var(--vs-flourish,1))] opacity-0 blur-[calc(3px*var(--vs-flourish,1))]") : swapIn)} />
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-              className={cn("size-3.5", state.copied ? swapIn : cn(swapOut, "scale-[calc(1-0.4*var(--vs-flourish,1))] opacity-0"))}
-            >
-              {state.copied && (
-                <path
-                  d="M3.5 8.5 6.5 11.5 12.5 4.75"
-                  pathLength={1}
-                  className="[stroke-dasharray:1] animate-[vs-dl-tick_calc(300ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_calc(80ms*var(--vs-speed,1)*var(--vs-flourish,1))_backwards] motion-reduce:animate-none"
-                />
-              )}
-            </svg>
-          </span>
+          <CopyStateIcon copied={state.copied} className="size-3.5" />
         )),
     },
     "button",

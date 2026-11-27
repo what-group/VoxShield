@@ -7,7 +7,7 @@ import * as React from "react"
 import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/code-block-core"
 import { type DiffBlock, type DiffLine, type DiffView, diffViewer, segmentsOf, splitRows, type SplitRow } from "@workspace/ui/components/voxshield/core/diff-viewer-core"
 import { withClass } from "@workspace/ui/lib/class-name"
-import { CopyIcon, StrokeIcon } from "@workspace/ui/lib/icons"
+import { CopyStateIcon, StrokeIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(diffViewer, { root: "div", header: "div", title: "div", actions: "div" })
@@ -142,9 +142,6 @@ function DiffViewerViewOption({
   )
 }
 
-const swapIn = "transition-[opacity,scale,filter] duration-[calc(420ms*var(--vs-speed,1))] ease-pop motion-reduce:transition-none!"
-const swapOut = "transition-[opacity,scale,filter] duration-[calc(160ms*var(--vs-speed,1))] ease-house motion-reduce:transition-none!"
-
 function DiffViewerCopyButton({ className, children, ...props }: PartProps<"button", StateOf<typeof diffViewer, "copy">>) {
   return usePart(
     diffViewer,
@@ -159,27 +156,7 @@ function DiffViewerCopyButton({ className, children, ...props }: PartProps<"butt
       children:
         children ??
         ((state) => (
-          <span className="grid place-items-center *:[grid-area:1/1]">
-            <CopyIcon className={cn("size-4", state.copied ? cn(swapOut, "scale-[calc(1-0.5*var(--vs-flourish,1))] opacity-0 blur-[calc(3px*var(--vs-flourish,1))]") : swapIn)} />
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-              className={cn("size-4", state.copied ? swapIn : cn(swapOut, "scale-[calc(1-0.4*var(--vs-flourish,1))] opacity-0"))}
-            >
-              {state.copied && (
-                <path
-                  d="M3.5 8.5 6.5 11.5 12.5 4.75"
-                  pathLength={1}
-                  className="[stroke-dasharray:1] animate-[vs-diff-tick_calc(300ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_calc(80ms*var(--vs-speed,1)*var(--vs-flourish,1))_backwards] motion-reduce:animate-none"
-                />
-              )}
-            </svg>
-          </span>
+          <CopyStateIcon copied={state.copied} className="size-4" />
         )),
     },
     "button",
