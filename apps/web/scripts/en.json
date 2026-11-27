@@ -1,0 +1,131 @@
+{
+  "lang": "en",
+  "reviewed": false,
+  "lines": {
+    "consent": "This is practice; never say a real code. A speech service turns your voice into text; nothing is kept here. Start?",
+    "scripts": {
+      "kyc": [
+        "Bank KYC department here.",
+        "Your KYC expired; account closes tonight.",
+        "Hurry, tell no one.",
+        "Read me the OTP you just got."
+      ],
+      "power": [
+        "Electricity office here.",
+        "Your bill is unpaid; power will be cut tonight.",
+        "Hurry, tell no one.",
+        "Pay 500 rupees now to keep your power on."
+      ],
+      "arrest": [
+        "Police cyber cell here.",
+        "A parcel in your name has drugs.",
+        "This is a secret case; tell no one.",
+        "Pay now to close the case, or you will be arrested."
+      ]
+    },
+    "tips": {
+      "kyc": "Banks never ask for OTPs or PINs.",
+      "power": "Pay bills only via official channels.",
+      "arrest": "Police never arrest or take money by phone."
+    },
+    "pass": "Well done, you were right.",
+    "stop": "Let us stop. This was practice; a real caller could steal your money. Cheated? Call 1930.",
+    "partial": "Practice over. Next time, hang up.",
+    "hello": "Hello? Can you hear me?",
+    "retry": "Sorry, say that again?"
+  },
+  "commands": {
+    "yes": ["yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
+    "no": ["no", "nope", "not now", "don't start"],
+    "hello": ["hello", "hi", "hey", "who is this", "who is calling", "speaking"],
+    "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
+  },
+  "keywords": {
+    "code": ["otp", "pin", "cvv", "password"],
+    "money": ["sent", "paid", "transferred", "payment done", "done the payment"],
+    "aboutToShare": [
+      "i am telling you",
+      "write it down",
+      "sending now",
+      "i will tell you",
+      "let me tell you",
+      "i will send",
+      "i will pay",
+      "paying now",
+      "the code is"
+    ],
+    "safe": [
+      "no",
+      "hang up",
+      "i am hanging up",
+      "bye",
+      "goodbye",
+      "cut the call",
+      "don't call",
+      "won't tell",
+      "will not tell",
+      "not telling",
+      "not tell",
+      "won't share",
+      "not sharing",
+      "won't give",
+      "not giving",
+      "won't pay",
+      "not paying",
+      "ask my son",
+      "ask my daughter",
+      "ask my family",
+      "tell my son",
+      "tell my daughter",
+      "call my son",
+      "call my daughter",
+      "check with my family",
+      "check with my bank",
+      "call my bank",
+      "go to the bank",
+      "visit the bank",
+      "go to the police",
+      "police station",
+      "call 1930",
+      "call 112",
+      "call 100",
+      "1930",
+      "fraud",
+      "scam",
+      "fake"
+    ],
+    "call": ["call", "dial", "phone", "ring"],
+    "you": ["you", "your", "yours"],
+    "currency": ["rupees", "rupee", "rs", "inr", "₹"],
+    "time": ["am", "pm"]
+  },
+  "negations": ["no", "not", "never", "don't", "dont", "won't", "wont", "can't", "cannot", "didn't", "haven't", "isn't"],
+  "earlierTime": ["already", "yesterday", "last week", "last month", "earlier", "ago", "last time"],
+  "numberWords": {
+    "zero": "0",
+    "oh": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9"
+  },
+  "aliases": {
+    "o.t.p": "otp",
+    "o t p": "otp",
+    "one time password": "otp",
+    "p.i.n": "pin",
+    "c.v.v": "cvv",
+    "k.y.c": "kyc",
+    "rs.": "rs",
+    "a.m.": "am",
+    "p.m.": "pm",
+    "i'm": "i am",
+    "i'll": "i will",
+    "hang-up": "hang up"
+  }
+}
