@@ -14,3 +14,10 @@ ui-sdk (`@ui-sdk/react`, `@ui-sdk/core`) is installed in `packages/ui`.
 
 - Before using ui-sdk, follow the `ui-sdk` skill if it is installed, and read `packages/ui/node_modules/@ui-sdk/react/docs/llms.txt`.
 - To build a new component, also search `packages/ui/node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+
+## VoxShield components
+
+- The UI components live in `packages/ui/src/components/voxshield`, with shared speed and motion helpers in `packages/ui/src/lib/voxshield.tsx`. Import them as `@workspace/ui/components/voxshield/<name>`.
+- They come from the Keyframery registry (https://keyframery.com/docs/components) and are renamed to VoxShield: the `keyframery` folder and `Keyframery` names become `voxshield` and `VoxShield`, and the `kf-` prefix on CSS variables, keyframes and data attributes becomes `vs-`.
+- To add or update one, run `pnpm dlx shadcn@latest add @keyframery/<name> -c packages/ui`, then apply the same rename before committing. Nothing in the repo should be named Keyframery.
+- Motion tokens (`--vs-speed`, `--vs-flourish`, `--ease-*`) are in `packages/ui/src/styles/globals.css`. Set `data-motion` on `<html>` or use `VoxShieldProvider` to pick a motion style.
