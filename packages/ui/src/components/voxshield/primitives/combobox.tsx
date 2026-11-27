@@ -14,101 +14,36 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
-import { highlightAnchor, popupExit, sheetStill } from "@workspace/ui/lib/styles"
-import { cn } from "@workspace/ui/lib/utils"
+import { listClear, listHighlight, listPopup, listPress, listRow, listTrigger } from "@workspace/ui/lib/list-popup"
 
 export * from "@ui-sdk/react/combobox"
 
-const press =
-  "transition-[scale,color,background-color,opacity] duration-[calc(200ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.1*var(--vs-flourish,1))] motion-reduce:transition-none!"
-
-const row = cn(
-  "transition-[opacity,translate,filter] duration-[calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))] ease-spring [transition-delay:calc((min(sibling-index(),10)-1)*calc(32ms*var(--vs-speed,1))*var(--vs-flourish,1))]",
-  "group-data-starting-style/vs-content:translate-y-2 group-data-starting-style/vs-content:opacity-0 group-data-starting-style/vs-content:blur-[4px]",
-  "group-data-ending-style/vs-content:[transition-delay:0ms]",
-  "group-data-starting-style/vs-content:transition-none",
-  "data-highlighted:[anchor-name:--vs-hl]",
-  "motion-reduce:transition-none!",
-)
-
 function ComboboxContent({ className, ...props }: React.ComponentProps<typeof ComboboxContentPart>) {
-  return (
-    <ComboboxContentPart
-      className={withClass(
-        cn(
-          "group/vs-content origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-[calc(380ms*var(--vs-speed,1))] ease-spring",
-          "data-starting-style:scale-[calc(0.95-0.09*var(--vs-flourish,1))] data-starting-style:opacity-0 data-starting-style:blur-[calc(6px*var(--vs-flourish,1))]",
-          "data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=top]:data-starting-style:translate-y-2",
-          "data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2",
-          sheetStill,
-          popupExit,
-          "motion-reduce:transition-none!",
-        ),
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <ComboboxContentPart className={withClass(listPopup, className)} {...props} />
 }
 
 function ComboboxList({ className, ...props }: React.ComponentProps<typeof ComboboxListPart>) {
-  return (
-    <ComboboxListPart
-      className={withClass(
-        cn(
-          "relative isolate [anchor-scope:--vs-hl]",
-          "before:pointer-events-none before:absolute before:-z-10 before:bg-[color-mix(in_oklch,currentColor_9%,transparent)] before:opacity-0",
-          highlightAnchor,
-          "before:transition-[top,right,bottom,left,opacity] before:duration-[calc(260ms*var(--vs-speed,1))] before:ease-spring",
-          "has-[[data-highlighted]]:before:opacity-100",
-          "motion-reduce:before:transition-none!",
-        ),
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <ComboboxListPart className={withClass(listHighlight, className)} {...props} />
 }
 
 function ComboboxItem<T = string>({ className, ...props }: React.ComponentProps<typeof ComboboxItemPart<T>>) {
-  return <ComboboxItemPart<T> className={withClass(row, className)} {...props} />
+  return <ComboboxItemPart<T> className={withClass(listRow, className)} {...props} />
 }
 
 function ComboboxCreate({ className, ...props }: React.ComponentProps<typeof ComboboxCreatePart>) {
-  return <ComboboxCreatePart className={withClass(row, className)} {...props} />
+  return <ComboboxCreatePart className={withClass(listRow, className)} {...props} />
 }
 
 function ComboboxSelectAll({ className, ...props }: React.ComponentProps<typeof ComboboxSelectAllPart>) {
-  return <ComboboxSelectAllPart className={withClass(row, className)} {...props} />
+  return <ComboboxSelectAllPart className={withClass(listRow, className)} {...props} />
 }
 
 function ComboboxTrigger({ className, ...props }: React.ComponentProps<typeof ComboboxTriggerPart>) {
-  return (
-    <ComboboxTriggerPart
-      className={withClass(
-        cn(
-          press,
-          "[&_svg]:transition-[rotate] [&_svg]:duration-[calc(420ms*var(--vs-speed,1))] [&_svg]:ease-spring data-open:[&_svg]:rotate-180 motion-reduce:[&_svg]:transition-none",
-        ),
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <ComboboxTriggerPart className={withClass(listTrigger, className)} {...props} />
 }
 
 function ComboboxClear({ className, ...props }: React.ComponentProps<typeof ComboboxClearPart>) {
-  return (
-    <ComboboxClearPart
-      className={withClass(
-        cn(
-          press, "duration-[calc(360ms*var(--vs-speed,1))] starting:scale-[calc(1-0.5*var(--vs-flourish,1))] starting:opacity-0",
-        ),
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <ComboboxClearPart className={withClass(listClear, className)} {...props} />
 }
 
 function ComboboxChip<T = string>({ className, ...props }: React.ComponentProps<typeof ComboboxChipPart<T>>) {
@@ -121,7 +56,7 @@ function ComboboxChip<T = string>({ className, ...props }: React.ComponentProps<
 }
 
 function ComboboxChipRemove({ className, ...props }: React.ComponentProps<typeof ComboboxChipRemovePart>) {
-  return <ComboboxChipRemovePart className={withClass(press, className)} {...props} />
+  return <ComboboxChipRemovePart className={withClass(listPress, className)} {...props} />
 }
 
 export {
