@@ -18,6 +18,7 @@ import {
   createPaginationController,
   paginationRange,
 } from "@workspace/ui/components/voxshield/primitives/pagination"
+import { ChevronLeftIcon, ChevronRightIcon, StrokeIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -35,35 +36,19 @@ const step = cn(
   "hover:bg-foreground/[0.045] data-disabled:cursor-default data-disabled:opacity-40 data-disabled:hover:bg-transparent data-disabled:hover:text-[color:var(--pagination-ink,var(--muted-foreground))]",
 )
 
-function ChevronLeftIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9.5 3.5 5 8l4.5 4.5" />
-    </svg>
-  )
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M6.5 3.5 11 8l-4.5 4.5" />
-    </svg>
-  )
-}
-
 function ChevronsLeftIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <path d="M8 3.5 3.5 8 8 12.5M12.5 3.5 8 8l4.5 4.5" />
-    </svg>
+    </StrokeIcon>
   )
 }
 
 function ChevronsRightIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <path d="M8 3.5 12.5 8 8 12.5M3.5 3.5 8 8l-4.5 4.5" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

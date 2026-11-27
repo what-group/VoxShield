@@ -14,6 +14,7 @@ import {
   NumberInputScrubAreaCursor as NumberInputScrubAreaCursorPart,
   createNumberInputController,
 } from "@workspace/ui/components/voxshield/primitives/number-input"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -83,18 +84,10 @@ const stepKey = cn(
 
 function StepIcon({ plus }: { plus?: boolean }) {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <StrokeIcon>
       <path d="M3.5 8h9" />
       {plus && <path d="M8 3.5v9" />}
-    </svg>
+    </StrokeIcon>
   )
 }
 

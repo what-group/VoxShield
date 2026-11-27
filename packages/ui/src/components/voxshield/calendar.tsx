@@ -17,6 +17,7 @@ import {
   CalendarWeeks as CalendarWeeksPrimitive,
   CalendarYearSelect as CalendarYearSelectPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/calendar"
+import { ChevronLeftIcon, ChevronRightIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -39,22 +40,6 @@ const selectField = cn(
   "dark:focus-visible:shadow-[0_0_0_1px_var(--ring)]",
   "data-disabled:pointer-events-none data-disabled:opacity-40 motion-reduce:transition-none!",
 )
-
-function ChevronLeftIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9.5 3.5 5 8l4.5 4.5" />
-    </svg>
-  )
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M6.5 3.5 11 8l-4.5 4.5" />
-    </svg>
-  )
-}
 
 function Calendar({
   speed,

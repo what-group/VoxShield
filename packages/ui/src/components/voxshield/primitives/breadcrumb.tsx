@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { breadcrumb } from "@workspace/ui/components/voxshield/core/breadcrumb-core"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -90,13 +91,13 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<typeof Bre
 
 function Chevron() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100">
+    <StrokeIcon className="rtl:-scale-x-100">
       <path
         d="m6.5 3.5 4.5 4.5-4.5 4.5"
         pathLength={1}
         className="[stroke-dasharray:1] [stroke-dashoffset:0] starting:[stroke-dashoffset:1] [transition:stroke-dashoffset_calc(300ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-house)_calc(80ms*var(--vs-speed,1)*var(--vs-flourish,1))] motion-reduce:[transition:none]!"
       />
-    </svg>
+    </StrokeIcon>
   )
 }
 

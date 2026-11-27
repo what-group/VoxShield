@@ -14,6 +14,7 @@ import {
   DiffViewerTitle as DiffViewerTitlePrimitive,
   DiffViewerViewSwitch as DiffViewerViewSwitchPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/diff-viewer"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -88,10 +89,10 @@ function DiffViewerHeader({ className, ...props }: React.ComponentProps<typeof D
 
 function FileIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <path d="M9 2.75H5A1.25 1.25 0 0 0 3.75 4v8c0 .69.56 1.25 1.25 1.25h6c.69 0 1.25-.56 1.25-1.25V6L9 2.75Z" />
       <path d="M9 2.75V6h3.25" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

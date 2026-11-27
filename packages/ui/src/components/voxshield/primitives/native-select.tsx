@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { nativeSelect, type NativeSelectOptions } from "@workspace/ui/components/voxshield/core/native-select-core"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -88,9 +89,9 @@ function NativeSelectValue({
 
 function ChevronDown() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <StrokeIcon>
       <path d="m4.5 6.25 3.5 3.5 3.5-3.5" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

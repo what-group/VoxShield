@@ -25,6 +25,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/menu"
 import * as React from "react"
 
+import { CheckIcon, StrokeIcon } from "@workspace/ui/lib/icons"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -53,35 +54,9 @@ const shortcut = "ms-auto ps-5 text-[12px] leading-4 tracking-[0.04em] text-mute
 
 function Chevron({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className={className}
-    >
+    <StrokeIcon className={className}>
       <path d="m6 3.5 4.5 4.5L6 12.5" />
-    </svg>
-  )
-}
-
-function Check() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className="size-4"
-    >
-      <path d="m3.5 8.5 3 3 6-7" />
-    </svg>
+    </StrokeIcon>
   )
 }
 
@@ -256,7 +231,7 @@ function MenuItemIndicator({
       className={withClass("order-last ms-auto flex size-4 shrink-0 items-center justify-center ps-0 [&>svg]:size-4", className)}
       {...props}
     >
-      {children ?? <Check />}
+      {children ?? <CheckIcon className="size-4" />}
     </MenuItemIndicatorPart>
   )
 }

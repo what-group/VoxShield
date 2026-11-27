@@ -16,6 +16,7 @@ import {
   AttachmentTrigger as AttachmentTriggerPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/attachment"
 import { Button } from "@workspace/ui/components/voxshield/button"
+import { XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -154,14 +155,6 @@ function AttachmentAction({
       )}
       {...props}
     />
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
   )
 }
 

@@ -16,17 +16,10 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/listbox"
 import * as React from "react"
 
+import { CheckIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m3.5 8.5 3 3 6-7" />
-    </svg>
-  )
-}
 
 function Listbox<T = string, Multiple extends boolean | undefined = false>({
   speed,

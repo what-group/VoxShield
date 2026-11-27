@@ -11,6 +11,7 @@ import {
   useDirection,
   type Dir,
 } from "@workspace/ui/components/voxshield/primitives/direction"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -25,10 +26,10 @@ function Direction({ speed, ...props }: React.ComponentProps<typeof DirectionPri
 
 function MirrorIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <path d="M3 5.5h9.5M10 3l2.5 2.5L10 8" />
       <path d="M13 10.5H3.5M6 8l-2.5 2.5L6 13" opacity="0.5" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

@@ -34,6 +34,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/combobox"
 import * as React from "react"
 
+import { ChevronDownIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -44,27 +45,11 @@ const row =
 const key =
   "bg-[var(--combobox-face,var(--background))] shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)] dark:bg-[var(--combobox-face,var(--accent))] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]"
 
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m4 6 4 4 4-4" />
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
-  )
-}
-
 function CheckIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <StrokeIcon>
       <path d="m3.5 8.5 3 3 6-7" pathLength={1} />
-    </svg>
+    </StrokeIcon>
   )
 }
 
@@ -150,7 +135,7 @@ function ComboboxTrigger({
       )}
       {...props}
     >
-      {children ?? <ChevronIcon />}
+      {children ?? <ChevronDownIcon />}
     </ComboboxTriggerPart>
   )
 }

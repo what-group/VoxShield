@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { descriptionList, descriptionListCopy, type DescriptionListCopyOptions } from "@workspace/ui/components/voxshield/core/description-list-core"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { CopyIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -43,15 +44,6 @@ function DescriptionListItem({ className, ...props }: React.ComponentProps<typeo
       )}
       {...props}
     />
-  )
-}
-
-function CopyIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
-      <rect x="5.25" y="5.25" width="8" height="8" rx="2" />
-      <path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9c0 .97.78 1.75 1.75 1.75h.75" />
-    </svg>
   )
 }
 

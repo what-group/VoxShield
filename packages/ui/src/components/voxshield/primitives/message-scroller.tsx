@@ -13,6 +13,7 @@ import {
   ScrollAreaViewport,
 } from "@workspace/ui/components/voxshield/primitives/scroll-area"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 type ScrollAreaController = ReturnType<typeof createScrollAreaController>
@@ -118,9 +119,9 @@ function MessageScrollerLabel({ children, ...props }: PartProps<"span", StateOf<
 
 function ArrowDown() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <path d="M8 3v10M3.75 8.75 8 13l4.25-4.25" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

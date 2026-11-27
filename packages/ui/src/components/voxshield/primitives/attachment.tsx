@@ -6,6 +6,7 @@ import * as React from "react"
 import { attachment, attachmentGroup } from "@workspace/ui/components/voxshield/core/attachment-core"
 import { Button } from "@workspace/ui/components/voxshield/primitives/button"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { XIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -102,14 +103,6 @@ function AttachmentActions(props: React.ComponentProps<typeof AttachmentActionsP
 
 function AttachmentAction(props: React.ComponentProps<typeof Button>) {
   return <Button data-slot="attachment-action" {...props} />
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
-  )
 }
 
 function AttachmentRemove({ children, ...props }: React.ComponentProps<typeof Button>) {

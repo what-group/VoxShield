@@ -7,6 +7,7 @@ import * as React from "react"
 import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/code-block-core"
 import { type DiffBlock, type DiffLine, type DiffView, diffViewer, segmentsOf, splitRows, type SplitRow } from "@workspace/ui/components/voxshield/core/diff-viewer-core"
 import { withClass } from "@workspace/ui/lib/class-name"
+import { CopyIcon, StrokeIcon } from "@workspace/ui/lib/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(diffViewer, { root: "div", header: "div", title: "div", actions: "div" })
@@ -138,15 +139,6 @@ function DiffViewerViewOption({
       children: children ?? (value === "split" ? "Split" : "Unified"),
     },
     "button",
-  )
-}
-
-function CopyIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
-      <rect x="5.25" y="5.25" width="8" height="8" rx="2" />
-      <path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9c0 .97.78 1.75 1.75 1.75h.75" />
-    </svg>
   )
 }
 
@@ -310,9 +302,9 @@ function DiffViewerGap({ value, className, ...props }: { value: string } & Omit<
 
 function UnfoldIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+    <StrokeIcon className={className}>
       <path d="M5 5.5 8 2.5l3 3M5 10.5l3 3 3-3M8 2.5v4M8 13.5v-4" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

@@ -37,6 +37,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
+    "./lib/icons": "./src/lib/icons.tsx",
     "./lib/voxshield": "./src/lib/voxshield.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./components/voxshield/core/*": "./src/components/voxshield/core/*.ts",

@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/dialog"
 import * as React from "react"
 
+import { XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -63,22 +64,6 @@ const closeVariants: Record<DialogCloseVariant, string> = {
     keySurface,
     "absolute top-3.5 right-3.5 size-7 rounded-[8px] text-muted-foreground not-data-disabled:hover:text-foreground [&_svg]:size-3.5",
   ),
-}
-
-function XIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  )
 }
 
 function Dialog({ speed, ...props }: React.ComponentProps<typeof DialogRoot> & SpeedProps) {

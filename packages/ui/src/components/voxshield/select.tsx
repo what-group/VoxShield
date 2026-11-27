@@ -29,6 +29,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/select"
 import * as React from "react"
 
+import { CheckIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -61,34 +62,18 @@ const field = cn(
 
 function ChevronIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <StrokeIcon>
       <path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" />
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m3.5 8.5 3 3 6-7" />
-    </svg>
+    </StrokeIcon>
   )
 }
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <StrokeIcon>
       <circle cx="7" cy="7" r="4.25" />
       <path d="m10.25 10.25 3.25 3.25" />
-    </svg>
+    </StrokeIcon>
   )
 }
 

@@ -24,25 +24,10 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/autocomplete"
 import * as React from "react"
 
+import { ChevronDownIcon, XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m4 6 4 4 4-4" />
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
-  )
-}
 
 function Autocomplete({ speed, presentation = "auto", ...props }: React.ComponentProps<typeof AutocompleteRoot> & SpeedProps) {
   return (
@@ -127,7 +112,7 @@ function AutocompleteTrigger({
       )}
       {...props}
     >
-      {children ?? <ChevronIcon />}
+      {children ?? <ChevronDownIcon />}
     </AutocompleteTriggerPart>
   )
 }

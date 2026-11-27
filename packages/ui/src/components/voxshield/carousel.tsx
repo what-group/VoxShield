@@ -15,6 +15,7 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/carousel"
 import * as React from "react"
 
+import { StrokeIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -77,17 +78,9 @@ const roundKey = [
 
 function Chevron({ d }: { d: string }) {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <StrokeIcon>
       <path d={d} />
-    </svg>
+    </StrokeIcon>
   )
 }
 

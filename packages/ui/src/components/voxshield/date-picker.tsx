@@ -24,6 +24,7 @@ import {
   DatePickerTrigger as DatePickerTriggerPrimitive,
   createDatePickerController,
 } from "@workspace/ui/components/voxshield/primitives/date-picker"
+import { ChevronLeftIcon, ChevronRightIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -60,36 +61,12 @@ const selectField = cn(
   "data-disabled:pointer-events-none data-disabled:opacity-40 motion-reduce:transition-none!",
 )
 
-function ChevronLeftIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9.5 3.5 5 8l4.5 4.5" />
-    </svg>
-  )
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M6.5 3.5 11 8l-4.5 4.5" />
-    </svg>
-  )
-}
-
 function CalendarIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <StrokeIcon>
       <rect x="2.5" y="3.5" width="11" height="10" rx="2" />
       <path d="M2.5 6.75h11M5.5 2v2.5M10.5 2v2.5" />
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m4.5 4.5 7 7m0-7-7 7" />
-    </svg>
+    </StrokeIcon>
   )
 }
 
