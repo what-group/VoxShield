@@ -68,6 +68,9 @@ type MenuShared = {
 }
 const MenuSharedContext = React.createContext<MenuShared | null>(null)
 
+type MenuContentProps = React.ComponentProps<typeof MenuContentPart>
+const MenuContentDefaults = React.createContext<Pick<MenuContentProps, "align" | "sideOffset"> & { className?: string }>({})
+
 function useMenuPart(kind: MenuPartKind) {
   const shared = React.useContext(MenuSharedContext)
   const register = shared?.register
@@ -142,18 +145,21 @@ function MenuContextTrigger({
 function MenuSheet<Payload = unknown>({
   className,
   sideOffset,
+  align,
   style,
   children,
   ...props
 }: React.ComponentProps<typeof MenuContentPart<Payload>>) {
   const shared = React.useContext(MenuSharedContext)
+  const defaults = React.useContext(MenuContentDefaults)
   const fromPointer = shared?.fromPointer ?? false
   return (
     <MenuContentPart<Payload>
-      sideOffset={sideOffset ?? (fromPointer ? 2 : 6)}
+      sideOffset={sideOffset ?? defaults.sideOffset ?? (fromPointer ? 2 : 6)}
+      align={align ?? defaults.align}
       className={withClass(
         cn(
-          sheet, fromPointer && contextMenuMotion,
+          sheet, defaults.className, fromPointer && contextMenuMotion,
         ),
         className,
       )}
@@ -328,10 +334,11 @@ function MenuSubContent<Payload = unknown>({
   style,
   ...props
 }: React.ComponentProps<typeof MenuSubContentPart<Payload>>) {
+  const defaults = React.useContext(MenuContentDefaults)
   return (
     <MenuSubContentPart<Payload>
       sideOffset={sideOffset}
-      className={withClass(sheet, className)}
+      className={withClass(cn(sheet, defaults.className), className)}
       {...props} style={useSpeedStyle(style)}
     />
   )
@@ -413,6 +420,7 @@ export {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuContentDefaults,
   MenuContextTrigger,
   MenuGroup,
   MenuGroupLabel,

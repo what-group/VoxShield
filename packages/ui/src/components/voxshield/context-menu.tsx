@@ -4,11 +4,11 @@ export * from "@workspace/ui/components/voxshield/primitives/context-menu"
 
 import * as React from "react"
 
-import { contextMenuMotion } from "@workspace/ui/components/voxshield/primitives/context-menu"
 import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuContentDefaults,
   MenuContextTrigger,
   MenuGroup,
   MenuGroupLabel,
@@ -24,42 +24,23 @@ import {
   MenuSubContent,
   MenuSubTrigger,
 } from "@workspace/ui/components/voxshield/menu"
-import { useSpeedStyle } from "@workspace/ui/lib/voxshield"
+import { contextMenuMotion } from "@workspace/ui/components/voxshield/primitives/context-menu"
 import { withClass } from "@workspace/ui/lib/class-name"
-import { cn } from "@workspace/ui/lib/utils"
 
 const contextTheme = "[--menu-surface:var(--context-menu-face,var(--popover))] [--menu-ink:var(--context-menu-ink,var(--popover-foreground))] [--menu-highlight:var(--context-menu-accent,var(--accent))] [--menu-danger:var(--context-menu-danger,var(--destructive))] [--menu-radius:var(--context-menu-radius,14px)] [--menu-item-radius:var(--context-menu-item-radius,8px)] [--menu-row-height:var(--context-menu-row-height,2rem)]"
 
-function ContextMenuSubContent<Payload = unknown>({ className, ...props }: React.ComponentProps<typeof MenuSubContent<Payload>>) {
-  return <MenuSubContent<Payload> className={withClass(contextTheme, className)} {...props} />
-}
+const contentDefaults = { sideOffset: 2, className: contextTheme }
 
-function ContextMenu({ children, ...props }: React.ComponentProps<typeof Menu>) {
-  const hasContent = React.Children.toArray(children).some(
-    (child) => React.isValidElement(child) && (child.type === ContextMenuContent || child.type === MenuContent),
-  )
+function ContextMenu(props: React.ComponentProps<typeof Menu>) {
   return (
-    <Menu {...props}>
-      {children}
-      {props.items && !hasContent ? (
-        <MenuContent className={contextTheme} />
-      ) : null}
-    </Menu>
+    <MenuContentDefaults value={contentDefaults}>
+      <Menu {...props} />
+    </MenuContentDefaults>
   )
 }
 
-function ContextMenuContent<Payload = unknown>({
-  className,
-  sideOffset = 2,
-  style,
-  ...props
-}: React.ComponentProps<typeof MenuContent<Payload>>) {
-  return <MenuContent<Payload> sideOffset={sideOffset} className={withClass(
-    cn(
-      contextMenuMotion, contextTheme,
-    ),
-    className,
-  )} {...props} style={useSpeedStyle(style)} />
+function ContextMenuContent<Payload = unknown>({ className, ...props }: React.ComponentProps<typeof MenuContent<Payload>>) {
+  return <MenuContent<Payload> className={withClass(contextMenuMotion, className)} {...props} />
 }
 
 export {
@@ -77,7 +58,7 @@ export {
   MenuSeparator as ContextMenuSeparator,
   MenuShortcut as ContextMenuShortcut,
   MenuSub as ContextMenuSub,
-  ContextMenuSubContent,
+  MenuSubContent as ContextMenuSubContent,
   MenuSubTrigger as ContextMenuSubTrigger,
   MenuContextTrigger as ContextMenuTrigger,
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  contextMenuMotion,
   Menu,
   MenuCheckboxItem,
   MenuContent as MenuContentPart,
@@ -21,15 +22,8 @@ import {
 import * as React from "react"
 
 import { withClass } from "@workspace/ui/lib/class-name"
-import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@workspace/ui/components/voxshield/primitives/menu"
-
-const contextMenuMotion = cn(
-  "data-starting-style:[translate:0_0] data-starting-style:scale-[calc(0.95-0.35*var(--vs-flourish,1))] data-starting-style:blur-[calc(8px*var(--vs-flourish,1))]",
-  "data-ending-style:scale-[0.94]",
-  "motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:scale-100",
-)
 
 function ContextMenuContent<Payload = unknown>({
   className,
