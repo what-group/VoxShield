@@ -16,11 +16,8 @@ import {
   useFieldControl,
 } from "@workspace/ui/components/voxshield/primitives/field"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const fieldBox =
   "h-[var(--field-height,2.25rem)] w-full min-w-0 rounded-[var(--field-radius,10px)] bg-[var(--field-face,var(--background))] px-3 text-[13px] text-[color:var(--field-ink,var(--foreground))] placeholder:text-[color:color-mix(in_oklab,var(--field-muted,var(--muted-foreground))_70%,transparent)] " +

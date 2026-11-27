@@ -10,11 +10,8 @@ import {
   SegmentedControlItem as SegmentedControlItemPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/segmented-control"
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const itemBox =
   "inline-flex h-[var(--segmented-control-height,2rem)] shrink-0 items-center justify-center gap-1.5 rounded-[var(--segmented-control-key-radius,9px)] px-[var(--segmented-control-item-padding,0.75rem)] text-[13px] leading-none font-medium whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"

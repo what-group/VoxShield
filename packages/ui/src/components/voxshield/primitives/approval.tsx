@@ -5,12 +5,8 @@ import { type PartProps, usePart, usePrimitive, type PrimitiveHandle } from "@ui
 import * as React from "react"
 
 import { approval, type ApprovalOptions } from "@workspace/ui/components/voxshield/core/approval-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = [
   "@keyframes vs-approval-in{from{opacity:0;translate:0 calc(4px + 8px*var(--vs-flourish,1));scale:calc(0.985 - 0.015*var(--vs-flourish,1));filter:blur(calc(4px*var(--vs-flourish,1)))}}",

@@ -7,13 +7,10 @@ import {
 } from "@ui-sdk/react/radio"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/radio"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPart>) {
   return (

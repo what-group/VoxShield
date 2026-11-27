@@ -23,13 +23,10 @@ import {
   FilterValues as FilterValuesPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/filter"
 import { Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const icon = { size: 14, strokeWidth: 1.75, "aria-hidden": true } as const
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 type FilterItem = FilterOptionData & { icon?: React.ReactNode }
 

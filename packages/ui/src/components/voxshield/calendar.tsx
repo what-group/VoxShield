@@ -18,11 +18,8 @@ import {
   CalendarYearSelect as CalendarYearSelectPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/calendar"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const stepKey = cn(
   "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[9px] bg-background text-muted-foreground outline-none select-none [&_svg]:size-4",

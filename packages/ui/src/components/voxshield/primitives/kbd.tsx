@@ -5,14 +5,11 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { kbd, kbdCombo, keyLabel } from "@workspace/ui/components/voxshield/core/kbd-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: KbdRoot } = createParts(kbd, { root: "kbd" })
 const { Root: KbdComboRoot } = createParts(kbdCombo, { root: "span", key: "kbd" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const kbdMotion = cn(
   "inline-flex origin-bottom",

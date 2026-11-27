@@ -5,6 +5,7 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { card } from "@workspace/ui/components/voxshield/core/card-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const keyframes =
@@ -22,10 +23,6 @@ const parts = createParts(card, {
 })
 
 type CardRootState = StateOf<typeof card, "root">
-
-function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
-  return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
-}
 
 const cardMotion = cn(
   "group/card relative isolate",

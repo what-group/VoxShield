@@ -14,11 +14,8 @@ import {
   type ReasoningProps,
 } from "@workspace/ui/components/voxshield/primitives/reasoning"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Reasoning({ speed, className, ...props }: ReasoningProps & SpeedProps) {
   return (

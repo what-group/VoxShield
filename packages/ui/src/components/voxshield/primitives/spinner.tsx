@@ -5,13 +5,7 @@ import { type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { spinner, type SpinnerOptions, type SpinnerVariant } from "@workspace/ui/components/voxshield/core/spinner-core"
-import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<C>(className: C, ...base: string[]): C {
-  return (typeof className === "function"
-    ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
-    : cn(...base, className as string | undefined)) as C
-}
+import { withClass } from "@workspace/ui/lib/class-name"
 
 const keyframes =
   "@keyframes vs-spinner-in{from{opacity:0;scale:0.4;filter:blur(2px)}}" +
@@ -86,7 +80,7 @@ function Spinner({
         {},
         {
           ...props,
-          className: withClass(className, "inline-flex shrink-0 animate-[vs-spinner-in_calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] motion-reduce:animate-none"),
+          className: withClass("inline-flex shrink-0 animate-[vs-spinner-in_calc(420ms*var(--vs-speed,1)*var(--vs-flourish,1))_var(--ease-pop)_backwards] motion-reduce:animate-none", className),
           children: children ?? (variant === "spokes" ? <Spokes /> : <Ring />),
         },
         "span",

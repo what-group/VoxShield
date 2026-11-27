@@ -6,11 +6,8 @@ import * as React from "react"
 
 import { Sparkline as SparklinePrimitive, SparklinePlot as SparklinePlotPrimitive } from "@workspace/ui/components/voxshield/primitives/sparkline"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const look = cn(
   "h-[var(--sparkline-height,2.5rem)] w-full text-[12px]",

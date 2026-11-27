@@ -6,14 +6,10 @@ import * as React from "react"
 
 import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/code-block-core"
 import { type DiffBlock, type DiffLine, type DiffView, diffViewer, segmentsOf, splitRows, type SplitRow } from "@workspace/ui/components/voxshield/core/diff-viewer-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(diffViewer, { root: "div", header: "div", title: "div", actions: "div" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = [
   "@keyframes vs-diff-in{from{opacity:0;translate:0 calc(10px*var(--vs-flourish,1));filter:blur(calc(4px*var(--vs-flourish,1)))}}",

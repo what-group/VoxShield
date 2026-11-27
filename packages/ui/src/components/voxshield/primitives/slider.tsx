@@ -7,13 +7,10 @@ import {
 } from "@ui-sdk/react/slider"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/slider"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const follow =
   "[transition:left_calc(420ms*var(--vs-speed,1))_var(--ease-spring),right_calc(420ms*var(--vs-speed,1))_var(--ease-spring),width_calc(420ms*var(--vs-speed,1))_var(--ease-spring),bottom_calc(420ms*var(--vs-speed,1))_var(--ease-spring),height_calc(420ms*var(--vs-speed,1))_var(--ease-spring),scale_calc(260ms*var(--vs-speed,1))_var(--ease-pop)]"

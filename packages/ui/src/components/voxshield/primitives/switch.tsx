@@ -3,13 +3,10 @@
 import { Switch as SwitchPart, SwitchThumb as SwitchThumbPart } from "@ui-sdk/react/switch"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/switch"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPart>) {
   return (

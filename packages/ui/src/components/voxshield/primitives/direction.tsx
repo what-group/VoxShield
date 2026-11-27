@@ -4,13 +4,10 @@ import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { type Dir, direction, directionOf, watchDirection } from "@workspace/ui/components/voxshield/core/direction-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: DirectionRoot, Toggle: DirectionTogglePart } = createParts(direction, { root: "div", toggle: "button" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-dir-rtl{from{opacity:0;translate:28px 0;filter:blur(6px)}}" +

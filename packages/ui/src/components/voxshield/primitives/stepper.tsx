@@ -4,11 +4,8 @@ import type { StateOf } from "@ui-sdk/core"
 import { type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 
 import { stepper, type StepperOptions, type StepperStep as StepperStepData } from "@workspace/ui/components/voxshield/core/stepper-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = "@keyframes vs-stepper-check{from{stroke-dashoffset:1}}"
 

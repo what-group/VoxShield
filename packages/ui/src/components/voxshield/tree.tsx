@@ -17,11 +17,8 @@ import {
   type TreeProps,
 } from "@workspace/ui/components/voxshield/primitives/tree"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const icon = {
   viewBox: "0 0 16 16",

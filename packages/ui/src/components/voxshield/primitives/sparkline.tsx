@@ -5,13 +5,10 @@ import { type PartProps, usePart, usePrimitive } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { sparkline, type SparklineOptions } from "@workspace/ui/components/voxshield/core/sparkline-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 type SparklinePart<Slot extends SlotName<typeof sparkline>, Tag extends keyof React.JSX.IntrinsicElements = "div"> = PartProps<Tag, StateOf<typeof sparkline, Slot>>
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Roll({ text, className }: { text: string; className?: string }) {
   const chars = text.split("")

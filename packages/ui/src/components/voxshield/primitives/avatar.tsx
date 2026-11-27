@@ -3,11 +3,8 @@
 import { Avatar as AvatarRoot, AvatarImage as AvatarImagePart } from "@ui-sdk/react/avatar"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 export * from "@ui-sdk/react/avatar"
 

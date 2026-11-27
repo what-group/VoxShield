@@ -3,13 +3,10 @@
 import { Label as LabelPart } from "@ui-sdk/react/label"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/label"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const INVALID = '[aria-invalid="true"],[data-invalid]'
 

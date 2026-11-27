@@ -5,6 +5,7 @@ import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/reac
 import * as React from "react"
 
 import { type SortDirection, table, tableHead, type TableHeadOptions } from "@workspace/ui/components/voxshield/core/table-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -15,10 +16,6 @@ const {
   Cell: TableCell,
   Caption: TableCaption,
 } = createParts(table, { header: "thead", body: "tbody", footer: "tfoot", row: "tr", cell: "td", caption: "caption" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-table-row{from{opacity:0;translate:0 6px;filter:blur(3px)}}" +

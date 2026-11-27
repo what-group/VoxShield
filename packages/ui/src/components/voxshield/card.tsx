@@ -14,11 +14,8 @@ import {
   CardTitle as CardTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/card"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
-  return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
-}
 
 const sheet = cn(
   "data-spotlight:before:bg-[radial-gradient(300px_circle_at_var(--vs-x,50%)_var(--vs-y,0%),var(--card-light,var(--vs-spotlight,color-mix(in_oklch,currentColor_13%,transparent))),transparent_70%)]",

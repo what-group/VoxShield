@@ -5,6 +5,7 @@ import { Separator as SeparatorPart } from "@ui-sdk/react/separator"
 import * as React from "react"
 
 import { item, itemGroup } from "@workspace/ui/components/voxshield/core/item-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -27,10 +28,6 @@ const {
   footer: "div",
 })
 const { Root: ItemGroupRoot } = createParts(itemGroup, { root: "div" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-item-in{from{opacity:0;translate:0 10px;filter:blur(5px)}}" +

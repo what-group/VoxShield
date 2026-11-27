@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { Skeleton as SkeletonPrimitive, SkeletonSwap as SkeletonSwapPrimitive } from "@workspace/ui/components/voxshield/primitives/skeleton"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const look = cn(
@@ -17,7 +18,7 @@ function Skeleton({ speed, className, ...props }: React.ComponentProps<typeof Sk
   return (
     <Speed speed={speed}>
       <SkeletonPrimitive
-        className={typeof className === "function" ? (state) => cn(look, className(state)) : cn(look, className)}
+        className={withClass(look, className)}
         {...props}
       />
     </Speed>

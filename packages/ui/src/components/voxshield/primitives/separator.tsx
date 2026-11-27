@@ -3,13 +3,10 @@
 import { Separator as SeparatorPart } from "@ui-sdk/react/separator"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/separator"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-separator-x{from{scale:0 1}}@keyframes vs-separator-y{from{scale:1 0}}@keyframes vs-separator-label{from{opacity:0;scale:0.9;filter:blur(4px)}}"

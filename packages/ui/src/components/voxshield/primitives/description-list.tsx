@@ -5,6 +5,7 @@ import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/reac
 import * as React from "react"
 
 import { descriptionList, descriptionListCopy, type DescriptionListCopyOptions } from "@workspace/ui/components/voxshield/core/description-list-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const {
@@ -15,10 +16,6 @@ const {
   Value: DescriptionListValue,
   Actions: DescriptionListActions,
 } = createParts(descriptionList, { root: "dl", item: "div", term: "dt", details: "dd", value: "span", actions: "span" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-dl-in{from{opacity:0;translate:0 6px;filter:blur(4px)}}" +

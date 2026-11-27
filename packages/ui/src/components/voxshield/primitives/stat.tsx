@@ -5,13 +5,10 @@ import { createParts, type PartProps, usePart, usePrimitive } from "@ui-sdk/reac
 import * as React from "react"
 
 import { stat, statGroup, type StatOptions } from "@workspace/ui/components/voxshield/core/stat-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 type StatPart<Slot extends "root" | "label" | "value" | "delta" | "comparison" | "icon" | "chart", Tag extends keyof React.JSX.IntrinsicElements = "div"> = PartProps<Tag, StateOf<typeof stat, Slot>>
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Roll({ text, className }: { text: string; className?: string }) {
   const chars = text.split("")

@@ -9,14 +9,10 @@ import {
   CollapsibleTrigger as CollapsibleTriggerPart,
 } from "@workspace/ui/components/voxshield/primitives/collapsible"
 import { trace } from "@workspace/ui/components/voxshield/core/trace-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(trace, { root: "div", line: "span", icon: "span", title: "span", description: "span" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = [
   "@keyframes vs-trace-row{from{opacity:0;translate:0 8px;filter:blur(4px)}}",

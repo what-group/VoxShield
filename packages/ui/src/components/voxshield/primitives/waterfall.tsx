@@ -10,13 +10,10 @@ import {
 } from "@ui-sdk/react/waterfall"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/waterfall"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = [
   "@keyframes vs-waterfall-row{from{opacity:0;translate:0 6px;filter:blur(3px)}}",

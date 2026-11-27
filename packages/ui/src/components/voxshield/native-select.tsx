@@ -10,11 +10,8 @@ import {
   NativeSelectOption as NativeSelectOptionPrimitive,
 } from "@workspace/ui/components/voxshield/primitives/native-select"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const field = cn(
   "h-[var(--native-select-height,2.25rem)] cursor-pointer rounded-[var(--native-select-radius,10px)] bg-[var(--native-select-face,var(--background))] ps-[var(--native-select-inset-start,0.75rem)] pe-9 text-[length:var(--native-select-font,13px)] outline-0 outline-ring",

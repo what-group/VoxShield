@@ -12,7 +12,7 @@ import {
   Preferences,
   usePreference,
 } from "@workspace/ui/components/voxshield/primitives/preferences"
-import { cn } from "@workspace/ui/lib/utils"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { SegmentedControl, SegmentedControlItem } from "@workspace/ui/components/voxshield/segmented-control"
 
 const words = (value: string) => value.replace(/[-_]+/g, " ").replace(/^./, (first) => first.toUpperCase())
@@ -46,7 +46,7 @@ function PreferenceSwitcher<Value extends string>({
         if (next) preference.set(next as Value, { reason: "press", event: details.event })
       }}
       {...props}
-      className={typeof className === "function" ? (state) => cn(appearance, className(state)) : cn(appearance, className)}
+      className={withClass(appearance, className)}
       style={typeof style === "function" ? (state) => ({ ...theme, ...style(state) }) : { ...theme, ...style }}
     >
       {preference.values.map((option) => (

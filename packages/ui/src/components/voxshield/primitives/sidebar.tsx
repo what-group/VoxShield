@@ -6,6 +6,7 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { sidebar, type SidebarMenuButtonOptions, type SidebarOptions, type SidebarState } from "@workspace/ui/components/voxshield/core/sidebar-core"
+import { type ClassName, withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(sidebar, {
@@ -21,12 +22,6 @@ const parts = createParts(sidebar, {
   "menu-badge": "span",
   inset: "main",
 })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-
-function motion<S>(base: string, className: ClassName<S>): string | ((state: S) => string) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const SidebarHandle = React.createContext<PrimitiveHandle<typeof sidebar> | null>(null)
 
@@ -69,7 +64,7 @@ function SidebarProvider({
     onOpenMobileChange,
     mobileBreakpoint,
   })
-  const shell = usePart(handle, "provider", {}, { ...props, className: motion("group/sidebar-provider relative flex", className) }, "div")
+  const shell = usePart(handle, "provider", {}, { ...props, className: withClass("group/sidebar-provider relative flex", className) }, "div")
   return <SidebarHandle value={handle}>{shell}</SidebarHandle>
 }
 
@@ -90,7 +85,7 @@ function Sidebar({ className, ...props }: PartProps<"aside", StateOf<typeof side
     {},
     {
       ...props,
-      className: motion(
+      className: withClass(
         cn(
           "group/sidebar flex w-(--sidebar-width,15rem) shrink-0 flex-col overflow-hidden",
           "data-collapsed:w-(--sidebar-width-collapsed,3.5rem)",
@@ -119,7 +114,7 @@ function SidebarTrigger({ className, ...props }: PartProps<"button", StateOf<typ
     {},
     {
       ...props,
-      className: motion(
+      className: withClass(
         "transition-[scale] duration-[calc(260ms*var(--vs-speed,1))] ease-pop active:scale-[calc(1-0.1*var(--vs-flourish,1))] active:duration-[calc(100ms*var(--vs-speed,1))] motion-reduce:transition-none!",
         className,
       ),
@@ -136,13 +131,13 @@ const SidebarMenu = parts.Menu
 const SidebarMenuItem = parts.MenuItem
 const SidebarLabel = parts.Label
 function SidebarInset({ className, ...props }: React.ComponentProps<typeof parts.Inset>) {
-  return <parts.Inset className={motion("min-w-0 flex-1", className)} {...props} />
+  return <parts.Inset className={withClass("min-w-0 flex-1", className)} {...props} />
 }
 
 function SidebarContent({ className, ...props }: React.ComponentProps<typeof parts.Content>) {
   return (
     <parts.Content
-      className={motion(
+      className={withClass(
         cn(
           "relative isolate min-h-0 flex-1 [anchor-scope:--vs-sidebar-key]",
           "[&_[data-slot=sidebar-menu-button][data-active]]:[anchor-name:--vs-sidebar-key]",
@@ -162,7 +157,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<typeof par
 function SidebarGroupLabel({ className, ...props }: React.ComponentProps<typeof parts.GroupLabel>) {
   return (
     <parts.GroupLabel
-      className={motion(
+      className={withClass(
         cn(
           "transition-[opacity,filter,translate] duration-[calc(300ms*var(--vs-speed,1))] ease-house",
           "group-data-collapsed/sidebar:pointer-events-none group-data-collapsed/sidebar:-translate-x-[calc(0.25rem*var(--vs-flourish,1))] group-data-collapsed/sidebar:opacity-0 group-data-collapsed/sidebar:blur-[calc(3px*var(--vs-flourish,1))] group-data-collapsed/sidebar:duration-[calc(140ms*var(--vs-speed,1))]",
@@ -199,7 +194,7 @@ function SidebarMenuButton({
     { id, isActive, tooltip, href },
     {
       ...props,
-      className: motion(
+      className: withClass(
         cn(
           "[transition:color_calc(150ms*var(--vs-speed,1))_var(--ease-house),background-color_calc(150ms*var(--vs-speed,1))_var(--ease-house),scale_calc(260ms*var(--vs-speed,1))_var(--ease-pop)]",
           "active:scale-[calc(1-0.03*var(--vs-flourish,1))] active:[transition-duration:calc(100ms*var(--vs-speed,1))]",
@@ -229,7 +224,7 @@ function SidebarMenuBadge({ className, children, ...props }: React.ComponentProp
   )
   return (
     <parts.MenuBadge
-      className={motion(
+      className={withClass(
         cn(
           "transition-[opacity,scale] duration-[calc(260ms*var(--vs-speed,1))] ease-pop",
           "group-data-collapsed/sidebar:scale-[calc(0.95-0.45*var(--vs-flourish,1))] group-data-collapsed/sidebar:opacity-0 group-data-collapsed/sidebar:duration-[calc(120ms*var(--vs-speed,1))]",

@@ -18,11 +18,8 @@ import {
 import * as React from "react"
 
 import { mapChildren, Speed, type SpeedProps, useSpeedStyle } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const topLevel =
   "relative inline-flex h-[var(--navigation-menu-height,2rem)] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[var(--navigation-menu-item-radius,9px)] px-3 text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--navigation-menu-muted,var(--muted-foreground))] outline-none select-none hover:text-[color:var(--navigation-menu-ink,var(--foreground))] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

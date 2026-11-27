@@ -28,11 +28,8 @@ import {
   useSidebar,
 } from "@workspace/ui/components/voxshield/primitives/sidebar"
 import { type SpeedProps, withSpeed } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function look<S>(className: string | ((state: S) => string | undefined) | undefined, ...base: string[]) {
-  return typeof className === "function" ? (state: S) => cn(...base, className(state)) : cn(...base, className)
-}
 
 const GroupContext = React.createContext(false)
 
@@ -43,10 +40,12 @@ function SidebarProvider({ speed, style, ...props }: React.ComponentProps<typeof
 function Sidebar({ className, ...props }: React.ComponentProps<typeof SidebarRoot>) {
   return (
     <SidebarRoot
-      className={look(
+      className={withClass(
+        cn(
+          "bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,transparent))] text-[color:var(--sidebar-ink,var(--foreground))] shadow-[inset_-1px_0_0_rgb(0_0_0/0.07)] dark:bg-[var(--sidebar-face,var(--card))] dark:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07)]",
+          "data-mobile:bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,var(--background)))] data-mobile:shadow-[inset_-1px_0_0_rgb(0_0_0/0.07),16px_0_40px_-16px_rgb(0_0_0/0.3)] dark:data-mobile:bg-card dark:data-mobile:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07),16px_0_40px_-12px_rgb(0_0_0/0.7)]",
+        ),
         className,
-        "bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,transparent))] text-[color:var(--sidebar-ink,var(--foreground))] shadow-[inset_-1px_0_0_rgb(0_0_0/0.07)] dark:bg-[var(--sidebar-face,var(--card))] dark:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07)]",
-        "data-mobile:bg-[var(--sidebar-face,color-mix(in_oklab,var(--muted)_45%,var(--background)))] data-mobile:shadow-[inset_-1px_0_0_rgb(0_0_0/0.07),16px_0_40px_-16px_rgb(0_0_0/0.3)] dark:data-mobile:bg-card dark:data-mobile:shadow-[inset_-1px_0_0_rgb(255_255_255/0.07),16px_0_40px_-12px_rgb(0_0_0/0.7)]",
       )}
       {...props}
     />
@@ -54,17 +53,19 @@ function Sidebar({ className, ...props }: React.ComponentProps<typeof SidebarRoo
 }
 
 function SidebarHeader({ className, ...props }: React.ComponentProps<typeof SidebarHeaderPart>) {
-  return <SidebarHeaderPart className={look(className, "flex h-12 shrink-0 items-center gap-2 px-2")} {...props} />
+  return <SidebarHeaderPart className={withClass("flex h-12 shrink-0 items-center gap-2 px-2", className)} {...props} />
 }
 
 function SidebarContent({ className, ...props }: React.ComponentProps<typeof SidebarContentPart>) {
   return (
     <SidebarContentPart
-      className={look(
+      className={withClass(
+        cn(
+          "flex flex-col gap-4 overflow-x-hidden overflow-y-auto px-2 py-1",
+          "before:rounded-[var(--sidebar-radius,9px)] before:bg-[var(--sidebar-key,var(--background))] before:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
+          "dark:before:bg-[var(--sidebar-key,var(--accent))] dark:before:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
+        ),
         className,
-        "flex flex-col gap-4 overflow-x-hidden overflow-y-auto px-2 py-1",
-        "before:rounded-[var(--sidebar-radius,9px)] before:bg-[var(--sidebar-key,var(--background))] before:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
-        "dark:before:bg-[var(--sidebar-key,var(--accent))] dark:before:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]",
       )}
       {...props}
     />
@@ -84,7 +85,7 @@ function SidebarGroup({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
-  const group = <SidebarGroupPart className={look(className, "flex flex-col")} {...props} />
+  const group = <SidebarGroupPart className={withClass("flex flex-col", className)} {...props} />
   if (!collapsible) return group
   return (
     <GroupContext.Provider value>
@@ -101,7 +102,7 @@ function SidebarGroupLabel({ className, children, ...props }: React.ComponentPro
   const collapsible = React.useContext(GroupContext)
   if (!collapsible)
     return (
-      <SidebarGroupLabelPart className={look(className, labelLook)} {...props}>
+      <SidebarGroupLabelPart className={withClass(labelLook, className)} {...props}>
         {children}
       </SidebarGroupLabelPart>
     )
@@ -140,19 +141,21 @@ function SidebarGroupContent({ className, ...props }: React.ComponentProps<typeo
 }
 
 function SidebarMenu({ className, ...props }: React.ComponentProps<typeof SidebarMenuPart>) {
-  return <SidebarMenuPart className={look(className, "flex flex-col gap-px")} {...props} />
+  return <SidebarMenuPart className={withClass("flex flex-col gap-px", className)} {...props} />
 }
 
 function SidebarMenuButton({ className, ...props }: React.ComponentProps<typeof SidebarMenuButtonPart>) {
   return (
     <SidebarMenuButtonPart
-      className={look(
+      className={withClass(
+        cn(
+          "flex h-[var(--sidebar-height,2rem)] w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--sidebar-radius,9px)] px-3 text-left text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--sidebar-ink,var(--muted-foreground))] outline-none select-none",
+          "not-data-active:hover:bg-foreground/[0.04] hover:text-[color:var(--sidebar-ink,var(--foreground))] data-active:text-[color:var(--sidebar-ink,var(--foreground))]",
+          "focus-visible:ring-2 focus-visible:ring-ring",
+          "disabled:pointer-events-none disabled:opacity-40",
+          "[&>svg]:size-4 [&>svg]:shrink-0 [&>[data-slot=sidebar-label]]:min-w-0 [&>[data-slot=sidebar-label]]:flex-1 [&>[data-slot=sidebar-label]]:truncate",
+        ),
         className,
-        "flex h-[var(--sidebar-height,2rem)] w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--sidebar-radius,9px)] px-3 text-left text-[13px] leading-none font-medium whitespace-nowrap text-[color:var(--sidebar-ink,var(--muted-foreground))] outline-none select-none",
-        "not-data-active:hover:bg-foreground/[0.04] hover:text-[color:var(--sidebar-ink,var(--foreground))] data-active:text-[color:var(--sidebar-ink,var(--foreground))]",
-        "focus-visible:ring-2 focus-visible:ring-ring",
-        "disabled:pointer-events-none disabled:opacity-40",
-        "[&>svg]:size-4 [&>svg]:shrink-0 [&>[data-slot=sidebar-label]]:min-w-0 [&>[data-slot=sidebar-label]]:flex-1 [&>[data-slot=sidebar-label]]:truncate",
       )}
       {...props}
     />
@@ -162,9 +165,9 @@ function SidebarMenuButton({ className, ...props }: React.ComponentProps<typeof 
 function SidebarMenuBadge({ className, ...props }: React.ComponentProps<typeof SidebarMenuBadgePart>) {
   return (
     <SidebarMenuBadgePart
-      className={look(
-        className,
+      className={withClass(
         "ml-auto grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-foreground/[0.07] px-1.5 text-[11px] leading-none font-medium text-[color:var(--sidebar-ink,var(--muted-foreground))] tabular-nums",
+        className,
       )}
       {...props}
     />
@@ -174,10 +177,12 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<typeof S
 function SidebarTrigger({ className, children, ...props }: React.ComponentProps<typeof SidebarTriggerPart>) {
   return (
     <SidebarTriggerPart
-      className={look(
+      className={withClass(
+        cn(
+          "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[8px] text-[color:var(--sidebar-ink,var(--muted-foreground))] outline-none hover:bg-foreground/[0.05] hover:text-[color:var(--sidebar-ink,var(--foreground))]",
+          "focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
+        ),
         className,
-        "grid size-8 shrink-0 cursor-pointer place-items-center rounded-[8px] text-[color:var(--sidebar-ink,var(--muted-foreground))] outline-none hover:bg-foreground/[0.05] hover:text-[color:var(--sidebar-ink,var(--foreground))]",
-        "focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
       )}
       {...props}
     >
@@ -194,14 +199,14 @@ function SidebarTrigger({ className, children, ...props }: React.ComponentProps<
 function SidebarFooter({ className, ...props }: React.ComponentProps<typeof SidebarFooterPart>) {
   return (
     <SidebarFooterPart
-      className={look(className, "shrink-0 p-2 shadow-[inset_0_1px_0_rgb(0_0_0/0.06)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]")}
+      className={withClass("shrink-0 p-2 shadow-[inset_0_1px_0_rgb(0_0_0/0.06)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]", className)}
       {...props}
     />
   )
 }
 
 function SidebarInset({ className, ...props }: React.ComponentProps<typeof SidebarInsetPart>) {
-  return <SidebarInsetPart className={look(className, "bg-background")} {...props} />
+  return <SidebarInsetPart className={withClass("bg-background", className)} {...props} />
 }
 
 export {

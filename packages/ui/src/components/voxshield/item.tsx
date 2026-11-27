@@ -17,11 +17,8 @@ import {
   ItemTitle as ItemTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/item"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Item({ speed, className, ...props }: React.ComponentProps<typeof ItemPrimitive> & SpeedProps) {
   return (

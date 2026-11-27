@@ -5,6 +5,7 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { badge, roll } from "@workspace/ui/components/voxshield/core/badge-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 type BadgeRootState = StateOf<typeof badge, "root">
@@ -14,10 +15,6 @@ const keyframes =
   "@keyframes vs-badge-in-b{from{opacity:0;scale:.6}}" +
   "@keyframes vs-badge-ping{from{opacity:.55;scale:1}to{opacity:0;scale:3.4}}" +
   "@keyframes vs-badge-ping-b{from{opacity:.55;scale:1}to{opacity:0;scale:3.4}}"
-
-function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
-  return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
-}
 
 const { Root: RollRoot, Digit: RollDigit } = createParts(roll, { root: "span", digit: "span" })
 

@@ -4,6 +4,7 @@ import { createParts } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { marker } from "@workspace/ui/components/voxshield/core/marker-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: MarkerRoot, Icon: MarkerIconPart, Content: MarkerContentPart } = createParts(marker, {
@@ -11,10 +12,6 @@ const { Root: MarkerRoot, Icon: MarkerIconPart, Content: MarkerContentPart } = c
   icon: "span",
   content: "span",
 })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-marker-in{from{opacity:0;translate:0 6px;filter:blur(4px)}}" +

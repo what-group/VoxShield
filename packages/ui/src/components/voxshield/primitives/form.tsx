@@ -12,13 +12,10 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/voxshield/primitives/field"
 import { form } from "@workspace/ui/components/voxshield/core/form-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const { Root: FormRoot } = createParts(form, { root: "form" })
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Form({ className, ...props }: React.ComponentProps<typeof FormRoot>) {
   return (

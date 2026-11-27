@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { Kbd as KbdPrimitive, KbdCombo as KbdComboPrimitive } from "@workspace/ui/components/voxshield/primitives/kbd"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const key = cn(
@@ -15,10 +16,6 @@ const key = cn(
   "data-pressed:bg-[color-mix(in_oklab,var(--kbd-face,var(--muted)),var(--foreground)_6%)] data-pressed:text-[color:var(--kbd-ink,var(--foreground))] data-pressed:shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_0_0_0_rgb(0_0_0/0.1),inset_0_1px_2px_0_rgb(0_0_0/0.12)]",
   "dark:data-pressed:bg-[color-mix(in_oklab,var(--kbd-face,var(--muted)),var(--foreground)_6%)] dark:data-pressed:shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_0_0_0_rgb(0_0_0/0.6),inset_0_1px_3px_0_rgb(0_0_0/0.5)]",
 )
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Kbd({ speed, className, ...props }: React.ComponentProps<typeof KbdPrimitive> & SpeedProps) {
   return (

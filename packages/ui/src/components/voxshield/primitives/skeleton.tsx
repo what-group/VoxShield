@@ -5,13 +5,10 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { skeleton, skeletonSwap } from "@workspace/ui/components/voxshield/core/skeleton-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const keyframes = "@keyframes vs-shimmer{0%{translate:-100% 0}62%,100%{translate:100% 0}}"
-
-function withClass<S>(ours: string, theirs: string | ((state: S) => string | undefined) | undefined) {
-  return typeof theirs === "function" ? (state: S) => cn(ours, theirs(state)) : cn(ours, theirs)
-}
 
 const { Root: SkeletonRoot } = createParts(skeleton, { root: "div" })
 const swap = createParts(skeletonSwap, { root: "div", fallback: "div", content: "div" })

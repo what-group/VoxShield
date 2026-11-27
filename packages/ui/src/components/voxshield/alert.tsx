@@ -11,19 +11,14 @@ import {
   AlertTitle as AlertTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/alert"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<C>(className: C, ...base: string[]): C {
-  return (typeof className === "function"
-    ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
-    : cn(...base, className as string | undefined)) as C
-}
 
 function Alert({ speed, className, ...props }: React.ComponentProps<typeof AlertPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
       <AlertPrimitive
-        className={withClass(className, "relative grid w-full grid-cols-[0_1fr] items-start gap-y-[var(--alert-gap,0.25rem)] rounded-[var(--alert-radius,14px)] bg-[var(--alert-face,var(--card))] px-[var(--alert-inset-x,1rem)] py-[var(--alert-inset-y,0.875rem)] text-[length:var(--alert-font,13px)] text-[color:var(--alert-ink,var(--card-foreground))]",
+        className={withClass(cn("relative grid w-full grid-cols-[0_1fr] items-start gap-y-[var(--alert-gap,0.25rem)] rounded-[var(--alert-radius,14px)] bg-[var(--alert-face,var(--card))] px-[var(--alert-inset-x,1rem)] py-[var(--alert-inset-y,0.875rem)] text-[length:var(--alert-font,13px)] text-[color:var(--alert-ink,var(--card-foreground))]",
           "has-[>svg]:grid-cols-[28px_1fr] has-[>svg]:gap-x-3 has-[>[data-slot=alert-close]]:pr-12",
           "shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_4px_12px_-6px_rgb(0_0_0/0.08)]",
           "dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_4px_12px_-6px_rgb(0_0_0/0.6)]",
@@ -31,7 +26,7 @@ function Alert({ speed, className, ...props }: React.ComponentProps<typeof Alert
           "data-[variant=destructive]:[&>svg]:bg-destructive/10 data-[variant=destructive]:[&>svg]:text-destructive",
           "dark:data-[variant=destructive]:[&>svg]:bg-destructive/20",
           "data-[variant=destructive]:shadow-[0_0_0_1px_color-mix(in_oklch,var(--destructive)_22%,transparent),0_1px_2px_rgb(0_0_0/0.04),0_4px_12px_-6px_rgb(0_0_0/0.08)]",
-          "dark:data-[variant=destructive]:shadow-[0_0_0_1px_color-mix(in_oklch,var(--destructive)_35%,transparent),0_4px_12px_-6px_rgb(0_0_0/0.6)]")}
+          "dark:data-[variant=destructive]:shadow-[0_0_0_1px_color-mix(in_oklch,var(--destructive)_35%,transparent),0_4px_12px_-6px_rgb(0_0_0/0.6)]"), className)}
         {...props}
       />
     </Speed>
@@ -41,8 +36,8 @@ function Alert({ speed, className, ...props }: React.ComponentProps<typeof Alert
 function AlertTitle({ className, ...props }: React.ComponentProps<typeof AlertTitlePrimitive>) {
   return (
     <AlertTitlePrimitive
-      className={withClass(className, "col-start-2 pt-[5px] text-[13.5px] leading-[18px] font-semibold tracking-tight",
-        "group-data-[variant=destructive]/alert:text-destructive")}
+      className={withClass(cn("col-start-2 pt-[5px] text-[13.5px] leading-[18px] font-semibold tracking-tight",
+        "group-data-[variant=destructive]/alert:text-destructive"), className)}
       {...props}
     />
   )
@@ -51,7 +46,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<typeof AlertTi
 function AlertDescription({ className, ...props }: React.ComponentProps<typeof AlertDescriptionPrimitive>) {
   return (
     <AlertDescriptionPrimitive
-      className={withClass(className, "col-start-2 grid justify-items-start gap-1.5 text-[length:var(--alert-font,13px)] leading-[1.5] text-[color:var(--alert-muted,var(--muted-foreground))] [&_p]:leading-[1.5]")}
+      className={withClass("col-start-2 grid justify-items-start gap-1.5 text-[length:var(--alert-font,13px)] leading-[1.5] text-[color:var(--alert-muted,var(--muted-foreground))] [&_p]:leading-[1.5]", className)}
       {...props}
     />
   )
@@ -61,10 +56,10 @@ function AlertClose({ className, children, ...props }: React.ComponentProps<type
   return (
     <AlertClosePrimitive
       aria-label="Dismiss"
-      className={withClass(className, "absolute top-3 right-3 inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--alert-muted,var(--muted-foreground))] outline-none",
+      className={withClass(cn("absolute top-3 right-3 inline-flex size-7 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--alert-muted,var(--muted-foreground))] outline-none",
         "hover:bg-foreground/[0.05] hover:text-foreground",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-        "[&_svg]:size-4")}
+        "[&_svg]:size-4"), className)}
       {...props}
     >
       {children ?? (

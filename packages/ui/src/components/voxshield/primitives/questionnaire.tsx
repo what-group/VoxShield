@@ -9,12 +9,8 @@ import { Checkbox, CheckboxGroup, CheckboxIndicator } from "@workspace/ui/compon
 import { Input } from "@workspace/ui/components/voxshield/primitives/input"
 import { Radio, RadioGroup, RadioIndicator } from "@workspace/ui/components/voxshield/primitives/radio"
 import { questionnaire, type QuestionnaireOptions } from "@workspace/ui/components/voxshield/core/questionnaire-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const HandleContext = React.createContext<PrimitiveHandle<typeof questionnaire> | null>(null)
 function useQuestionnaire() {

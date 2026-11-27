@@ -8,14 +8,10 @@ import { TriggerMenuInput } from "@ui-sdk/react/trigger-menu"
 import * as React from "react"
 
 import { promptComposer } from "@workspace/ui/components/voxshield/core/prompt-composer-core"
+import { type ClassName, withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(promptComposer, { root: "div", attachments: "div", toolbar: "div", drop: "div", count: "span" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function PromptComposer({ className, ...props }: React.ComponentProps<typeof parts.Root>) {
   return <parts.Root className={withClass("group/prompt-composer relative", className)} {...props} />

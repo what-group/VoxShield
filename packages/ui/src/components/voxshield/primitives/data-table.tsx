@@ -5,13 +5,10 @@ import { type PartProps, type PrimitiveHandle, usePart, usePrimitive } from "@ui
 import * as React from "react"
 
 import { type DataTableColumn, type DataTableOptions, dataTable } from "@workspace/ui/components/voxshield/core/data-table-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 type Part<Slot extends SlotName<typeof dataTable>, Tag extends keyof React.JSX.IntrinsicElements = "div"> = PartProps<Tag, StateOf<typeof dataTable, Slot>>
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes =
   "@keyframes vs-data-table-row{from{opacity:0;translate:0 var(--vs-dt-from,8px);filter:blur(3px)}}" +

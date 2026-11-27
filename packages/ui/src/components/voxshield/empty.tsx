@@ -13,19 +13,14 @@ import {
   EmptyTitle as EmptyTitlePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/empty"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<C>(className: C, ...base: string[]): C {
-  return (typeof className === "function"
-    ? (state: unknown) => cn(...base, (className as (state: unknown) => string | undefined)(state))
-    : cn(...base, className as string | undefined)) as C
-}
 
 function Empty({ speed, className, ...props }: React.ComponentProps<typeof EmptyPrimitive> & SpeedProps) {
   return (
     <Speed speed={speed}>
       <EmptyPrimitive
-        className={withClass(className, "flex min-w-0 flex-1 flex-col items-center justify-center gap-[var(--empty-gap,1.25rem)] rounded-[16px] p-[var(--empty-padding,2rem)] text-center text-balance")}
+        className={withClass("flex min-w-0 flex-1 flex-col items-center justify-center gap-[var(--empty-gap,1.25rem)] rounded-[16px] p-[var(--empty-padding,2rem)] text-center text-balance", className)}
         {...props}
       />
     </Speed>
@@ -33,30 +28,30 @@ function Empty({ speed, className, ...props }: React.ComponentProps<typeof Empty
 }
 
 function EmptyHeader({ className, ...props }: React.ComponentProps<typeof EmptyHeaderPrimitive>) {
-  return <EmptyHeaderPrimitive className={withClass(className, "flex max-w-[320px] flex-col items-center gap-1.5")} {...props} />
+  return <EmptyHeaderPrimitive className={withClass("flex max-w-[320px] flex-col items-center gap-1.5", className)} {...props} />
 }
 
 function EmptyMedia({ className, variant = "default", ...props }: React.ComponentProps<typeof EmptyMediaPrimitive>) {
   return (
     <EmptyMediaPrimitive
       variant={variant}
-      className={withClass(className, "mb-2.5 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      className={withClass(cn("mb-2.5 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "data-[variant=icon]:size-[var(--empty-media-size,3rem)] data-[variant=icon]:rounded-[var(--empty-radius,13px)] data-[variant=icon]:bg-[var(--empty-face,var(--background))] data-[variant=icon]:text-[color:var(--empty-ink,var(--foreground))] data-[variant=icon]:[&_svg:not([class*='size-'])]:size-[22px]",
         "data-[variant=icon]:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.05),0_3px_6px_-2px_rgb(0_0_0/0.1)]",
-        "dark:data-[variant=icon]:bg-[var(--empty-face,var(--accent))] dark:data-[variant=icon]:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]")}
+        "dark:data-[variant=icon]:bg-[var(--empty-face,var(--accent))] dark:data-[variant=icon]:shadow-[0_0_0_1px_rgb(255_255_255/0.07),inset_0_1px_0_rgb(255_255_255/0.08),0_2px_6px_-1px_rgb(0_0_0/0.6)]"), className)}
       {...props}
     />
   )
 }
 
 function EmptyTitle({ className, ...props }: React.ComponentProps<typeof EmptyTitlePrimitive>) {
-  return <EmptyTitlePrimitive className={withClass(className, "text-[length:var(--empty-font,15px)] leading-tight font-semibold tracking-tight")} {...props} />
+  return <EmptyTitlePrimitive className={withClass("text-[length:var(--empty-font,15px)] leading-tight font-semibold tracking-tight", className)} {...props} />
 }
 
 function EmptyDescription({ className, ...props }: React.ComponentProps<typeof EmptyDescriptionPrimitive>) {
   return (
     <EmptyDescriptionPrimitive
-      className={withClass(className, "text-[13px] leading-[1.55] text-[color:var(--empty-muted,var(--muted-foreground))] [&>a]:font-medium [&>a]:text-[color:var(--empty-ink,var(--foreground))] [&>a]:underline [&>a]:underline-offset-4")}
+      className={withClass("text-[13px] leading-[1.55] text-[color:var(--empty-muted,var(--muted-foreground))] [&>a]:font-medium [&>a]:text-[color:var(--empty-ink,var(--foreground))] [&>a]:underline [&>a]:underline-offset-4", className)}
       {...props}
     />
   )
@@ -65,7 +60,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<typeof E
 function EmptyContent({ className, ...props }: React.ComponentProps<typeof EmptyContentPrimitive>) {
   return (
     <EmptyContentPrimitive
-      className={withClass(className, "flex w-full max-w-[320px] min-w-0 flex-wrap items-center justify-center gap-2 text-[13px]")}
+      className={withClass("flex w-full max-w-[320px] min-w-0 flex-wrap items-center justify-center gap-2 text-[13px]", className)}
       {...props}
     />
   )

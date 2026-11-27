@@ -5,14 +5,10 @@ import { createParts, type PartProps, usePart } from "@ui-sdk/react/primitive"
 import * as React from "react"
 
 import { codeBlock } from "@workspace/ui/components/voxshield/core/code-block-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(codeBlock, { root: "div", header: "div", title: "div", actions: "div", footer: "div" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = [
   "@keyframes vs-code-line{from{opacity:0;translate:-10px 0;filter:blur(3px)}}",

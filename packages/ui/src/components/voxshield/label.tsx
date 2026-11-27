@@ -6,11 +6,8 @@ import * as React from "react"
 
 import { Label as LabelPrimitive, LabelMarker as LabelMarkerPrimitive } from "@workspace/ui/components/voxshield/primitives/label"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function Label({ speed, className, ...props }: React.ComponentProps<typeof LabelPrimitive> & SpeedProps) {
   return (

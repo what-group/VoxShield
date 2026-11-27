@@ -14,11 +14,8 @@ import {
   DescriptionListValue as DescriptionListValuePrimitive,
 } from "@workspace/ui/components/voxshield/primitives/description-list"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 function DescriptionList({ speed, className, ...props }: React.ComponentProps<typeof DescriptionListPrimitive> & SpeedProps) {
   return (

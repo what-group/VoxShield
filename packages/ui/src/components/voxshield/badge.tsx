@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { Badge as BadgePrimitive } from "@workspace/ui/components/voxshield/primitives/badge"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const variants = {
@@ -36,7 +37,7 @@ function Badge({
     <Speed speed={speed}>
       <BadgePrimitive
         data-variant={variant}
-        className={typeof className === "function" ? (state) => cn(look, className(state)) : cn(look, className)}
+        className={withClass(look, className)}
         {...props}
       />
     </Speed>

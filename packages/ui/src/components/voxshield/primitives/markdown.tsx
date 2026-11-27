@@ -12,14 +12,10 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/code-block"
 import type { CodeBlockLanguage } from "@workspace/ui/components/voxshield/core/code-block-core"
 import { markdown, parseMarkdown, type MarkdownBlock, type MarkdownInline } from "@workspace/ui/components/voxshield/core/markdown-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(markdown, { root: "div", caret: "span" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 type MarkdownCodeBlockProps = {
   code: string

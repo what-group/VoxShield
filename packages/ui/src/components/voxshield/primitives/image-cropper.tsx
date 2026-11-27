@@ -11,13 +11,10 @@ import {
 } from "@ui-sdk/react/image-cropper"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/image-cropper"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const press =
   "transition-[scale] duration-[calc(200ms*var(--vs-speed,1))] ease-pop not-disabled:active:scale-[calc(1-0.04*var(--vs-flourish,1))] motion-reduce:transition-none!"

@@ -10,14 +10,10 @@ import {
 } from "@workspace/ui/components/voxshield/primitives/collapsible"
 import { Markdown } from "@workspace/ui/components/voxshield/primitives/markdown"
 import { reasoning } from "@workspace/ui/components/voxshield/core/reasoning-core"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(reasoning, { root: "div", label: "span" })
-
-type ClassName<S> = string | ((state: S) => string | undefined) | undefined
-function withClass<S>(base: string, className: ClassName<S>) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const keyframes = "@keyframes vs-reasoning-shimmer{from{background-position:100% 0}to{background-position:0% 0}}"
 

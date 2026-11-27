@@ -3,13 +3,10 @@
 import { Rating as RatingRoot, RatingItem as RatingItemPart } from "@ui-sdk/react/rating"
 import * as React from "react"
 
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 export * from "@ui-sdk/react/rating"
-
-function withClass<S>(base: string, className: string | ((state: S) => string | undefined) | undefined) {
-  return typeof className === "function" ? (state: S) => cn(base, className(state)) : cn(base, className)
-}
 
 const css =
   `@property --rating-fill{syntax:"<number>";inherits:true;initial-value:0}` +
