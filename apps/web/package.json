@@ -4,7 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "vad:assets": "node vad-assets.mjs",
+    "predev": "node vad-assets.mjs",
     "dev": "next dev",
+    "prebuild": "node vad-assets.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
