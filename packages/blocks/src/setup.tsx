@@ -49,6 +49,7 @@ export type SetupViewProps = {
   onVoice: (voiceUri: string) => void
   onPreview: () => void
   onStart: () => void
+  extra?: React.ReactNode
 }
 
 const SWATCH: Record<ScriptId, string> = {
@@ -76,7 +77,7 @@ export function bestVoice<Voice extends CallerVoice>(voices: Voice[]): Voice | u
   )
 }
 
-function Label({ children }: { children: React.ReactNode }) {
+export function SetupLabel({ children }: { children: React.ReactNode }) {
   return (
     <h2 className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">
       {children}
@@ -98,6 +99,7 @@ export function SetupView({
   onVoice,
   onPreview,
   onStart,
+  extra,
 }: SetupViewProps) {
   const pack = packs.find((item) => item.lang === lang)
 
@@ -135,9 +137,9 @@ export function SetupView({
             aria-labelledby="script-label"
             className="flex flex-col gap-3"
           >
-            <Label>
+            <SetupLabel>
               <span id="script-label">The call</span>
-            </Label>
+            </SetupLabel>
             <RadioGroup
               aria-labelledby="script-label"
               value={script}
@@ -182,9 +184,9 @@ export function SetupView({
             aria-labelledby="voice-label"
             className="flex flex-col gap-3"
           >
-            <Label>
+            <SetupLabel>
               <span id="voice-label">Language and voice</span>
-            </Label>
+            </SetupLabel>
             <div className="flex flex-col gap-4 rounded-2xl bg-card p-4 ring-1 ring-border">
               <Select
                 value={lang}
@@ -271,6 +273,8 @@ export function SetupView({
             </Switch>
           </label>
 
+          {extra}
+
           <p className="text-[13px] leading-relaxed text-pretty text-muted-foreground">
             Replies are turned into text by a speech service to decide how the
             call goes. VoxShield saves neither the audio nor the text.
@@ -282,7 +286,7 @@ export function SetupView({
         <aside className="max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-5 max-lg:bg-gradient-to-t max-lg:from-background max-lg:via-background/95 max-lg:to-transparent max-lg:px-5 max-lg:pt-6 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))] lg:sticky lg:top-24 lg:self-start">
           <div className="flex flex-col gap-5 lg:rounded-3xl lg:bg-card lg:p-5 lg:ring-1 lg:ring-border">
             <div className="flex flex-col gap-4 max-lg:hidden">
-              <Label>Your call</Label>
+              <SetupLabel>Your call</SetupLabel>
               <div
                 className={cn(
                   "flex aspect-[4/3] flex-col justify-between rounded-2xl p-5",

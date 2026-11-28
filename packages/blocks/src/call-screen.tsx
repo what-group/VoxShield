@@ -1,5 +1,7 @@
 "use client"
 
+import type * as React from "react"
+
 import { Button } from "@workspace/ui/components/voxshield/button"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -90,20 +92,20 @@ function Consent({ state, send }: Props) {
   )
 }
 
-function Ringing({ state, send }: Props) {
+function Ringing({ status, onAccept, onDecline }: { status: string; onAccept: () => void; onDecline: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-between gap-10 pt-10 text-center">
       <div className="flex flex-col items-center gap-5">
         <CallerAvatar live className="size-28 text-4xl" />
         <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">incoming call</p>
         <p className="font-(family-name:--font-display) text-6xl leading-none">Unknown number</p>
-        <p className="text-muted-foreground">{STATUS[state.task.kind]}</p>
+        <p className="text-muted-foreground">{status}</p>
       </div>
       <div className="flex w-full max-w-xs justify-between">
-        <RoundButton tone="alarm" label="Decline" onClick={press(send, "decline")}>
+        <RoundButton tone="alarm" label="Decline" onClick={onDecline}>
           <EndCallIcon className="size-9" />
         </RoundButton>
-        <RoundButton tone="brand" label="Accept" onClick={press(send, "accept")}>
+        <RoundButton tone="brand" label="Accept" onClick={onAccept}>
           <AnswerIcon className="size-9" />
         </RoundButton>
       </div>
@@ -182,34 +184,57 @@ function Finished({ state, send }: Props) {
   )
 }
 
-export function CallScreen({ state, send }: Props) {
-  const { tag } = state.phase
-  const result = tag === "closing" || tag === "done" ? state.phase.result : null
+function Frame({ calm = false, action, children }: { calm?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="fixed inset-0 flex flex-col overflow-y-auto bg-background px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       <div
         aria-hidden
         className={cn(
           "pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60svh] transition-[background] duration-700",
-          result === "pass"
+          calm
             ? "bg-[radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklch,var(--brand)_18%,transparent),transparent)]"
             : "bg-[radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklch,var(--alarm)_16%,transparent),transparent)]",
         )}
       />
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex min-h-9 items-center justify-between">
           <span className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">practice call</span>
-          {tag !== "done" && (
-            <Button variant="ghost" size="sm" onClick={() => send({ type: "stop" })}>
-              Stop drill
-            </Button>
-          )}
+          {action}
         </div>
-        {tag === "consent" && <Consent state={state} send={send} />}
-        {tag === "ringing" && <Ringing state={state} send={send} />}
-        {tag === "call" && <Call state={state} send={send} />}
-        {(tag === "closing" || tag === "done") && <Finished state={state} send={send} />}
+        {children}
       </div>
     </main>
+  )
+}
+
+export function IncomingCall({ onAccept, onDecline }: { onAccept: () => void; onDecline: () => void }) {
+  return (
+    <Frame>
+      <Ringing status={STATUS.ring} onAccept={onAccept} onDecline={onDecline} />
+    </Frame>
+  )
+}
+
+export function CallScreen({ state, send }: Props) {
+  const { tag } = state.phase
+  const result = tag === "closing" || tag === "done" ? state.phase.result : null
+  return (
+    <Frame
+      calm={result === "pass"}
+      action={
+        tag !== "done" && (
+          <Button variant="ghost" size="sm" onClick={() => send({ type: "stop" })}>
+            Stop drill
+          </Button>
+        )
+      }
+    >
+      {tag === "consent" && <Consent state={state} send={send} />}
+      {tag === "ringing" && (
+        <Ringing status={STATUS[state.task.kind]} onAccept={press(send, "accept")} onDecline={press(send, "decline")} />
+      )}
+      {tag === "call" && <Call state={state} send={send} />}
+      {(tag === "closing" || tag === "done") && <Finished state={state} send={send} />}
+    </Frame>
   )
 }
