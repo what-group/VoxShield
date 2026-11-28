@@ -4,7 +4,6 @@ import Link from "next/link"
 import * as React from "react"
 
 import { Button } from "@workspace/ui/components/voxshield/button"
-import { Roll } from "@workspace/ui/lib/roll"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { CallerAvatar, EndCallIcon, RingIcon, VoiceBars } from "@/components/drill/call-parts"
@@ -129,7 +128,7 @@ export function Hero() {
               </span>
             </div>
             <span className="ms-auto flex items-center gap-4">
-              <Roll text={clock(seconds)} className="font-mono text-[15px] tabular-nums select-none" />
+              <span className="font-mono text-[15px] tabular-nums">{clock(seconds)}</span>
               <VoiceBars live={!declined} />
             </span>
           </div>
