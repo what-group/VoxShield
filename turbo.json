@@ -16,6 +16,7 @@
         "!.next/dev/**"
       ],
       "env": [
+        "NODE_ENV",
         "WISPR_API_KEY",
         "UPSTASH_REDIS_REST_URL",
         "UPSTASH_REDIS_REST_TOKEN"
