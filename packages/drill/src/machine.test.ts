@@ -229,6 +229,7 @@ describe("turns", () => {
   test.each([
     ["kyc", 3, { asksCode: true, asksMoney: false }],
     ["power", 3, { asksCode: false, asksMoney: true }],
+    ["family", 3, { asksCode: false, asksMoney: true }],
     ["arrest", 3, { asksCode: false, asksMoney: true }],
     ["kyc", 0, { asksCode: false, asksMoney: false }],
   ] as const)("%s line %i", (script, line, turn) => {

@@ -13,6 +13,8 @@
   --notice: oklch(0.36 0.11 262);
   --notice-foreground: oklch(0.96 0.02 262);
   --bulb: oklch(0.88 0.16 92);
+  --chat: oklch(0.34 0.08 340);
+  --chat-foreground: oklch(0.97 0.02 340);
 }
 
 :root,

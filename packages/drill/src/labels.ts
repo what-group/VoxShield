@@ -4,6 +4,7 @@ export const SCRIPT_LABELS: Record<ScriptId, string> = {
   kyc: "Bank KYC",
   power: "Power cut",
   arrest: "Arrest",
+  family: "Family emergency",
 }
 
 export const RESULT_LABELS: Record<Result, string> = {

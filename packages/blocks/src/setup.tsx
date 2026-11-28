@@ -55,12 +55,14 @@ const SWATCH: Record<ScriptId, string> = {
   kyc: "bg-(--lcd) text-(--lcd-foreground)",
   power: "bg-(--paper) text-(--paper-foreground)",
   arrest: "bg-(--notice) text-(--notice-foreground)",
+  family: "bg-(--chat) text-(--chat-foreground)",
 }
 
 const MARK: Record<ScriptId, string> = {
   kyc: "OTP",
   power: "₹500",
   arrest: "FIR",
+  family: "SOS",
 }
 
 export function bestVoice<Voice extends CallerVoice>(voices: Voice[]): Voice | undefined {

@@ -1,4 +1,4 @@
-export const SCRIPT_IDS = ["kyc", "power", "arrest"] as const
+export const SCRIPT_IDS = ["kyc", "power", "arrest", "family"] as const
 export type ScriptId = (typeof SCRIPT_IDS)[number]
 
 export const COMMANDS = ["yes", "no", "hello", "repeat"] as const
