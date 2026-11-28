@@ -65,7 +65,6 @@ function AccordionTrigger({
           <span className="min-w-0 flex-1">
             {typeof children === "function" ? children(state) : children}
           </span>
-          {}
           <span
             aria-hidden
             className={cn(

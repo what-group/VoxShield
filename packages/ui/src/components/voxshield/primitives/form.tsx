@@ -79,7 +79,6 @@ function FormSubmit({ className, children, pendingLabel = "Sending", successLabe
               {pendingLabel}
             </span>
             <span data-label="success" aria-hidden={at !== 2 || undefined} className={cn(label, place(2))}>
-              {}
               <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden>
                 <path
                   d="M3.5 8.5 6.5 11.5 12.5 4.5"

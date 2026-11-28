@@ -56,9 +56,7 @@ function TabsList({
       {mapChildren(children, (content) => (
         <>
           {content}
-          {}
           <TabsIndicator>
-            {}
             <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
               <span
                 className={cn(

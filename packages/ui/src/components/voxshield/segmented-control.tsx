@@ -45,9 +45,7 @@ function SegmentedControl({
         {mapChildren(children, (content) => (
           <>
             {content}
-            {}
             <SegmentedControlIndicator>
-              {}
               <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
                 <span
                   data-orientation={orientation ?? "horizontal"}
@@ -59,7 +57,6 @@ function SegmentedControl({
                     "w-[calc(var(--segmented-control-indicator-left,0px)+var(--segmented-control-indicator-width,0px)+var(--segmented-control-indicator-right,0px))]",
                   )}
                 >
-                  {}
                   {React.Children.map(content, (child) =>
                     React.isValidElement<{ children?: React.ReactNode; className?: unknown }>(child) ? (
                       <span
