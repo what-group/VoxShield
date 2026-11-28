@@ -1,32 +1,32 @@
 "use client"
 
 import { Button } from "@workspace/ui/components/voxshield/button"
+import { cn } from "@workspace/ui/lib/utils"
 
+import { AnswerIcon, CallerAvatar, EndCallIcon, RoundButton, VoiceBars } from "@/components/drill/call-parts"
 import { RESULT_LABELS } from "@/lib/drill/labels"
 import type { Button as Press, Event, State, Task } from "@/lib/drill/machine"
 
 type Props = { state: State; send: (event: Event) => void }
 
 const STATUS: Record<Task["kind"], string> = {
-  idle: "Tap an answer",
-  speak: "Speaking",
-  ring: "Ringing",
-  wait: "Ringing",
-  listen: "Listening",
-  transcribe: "Checking",
+  idle: "tap an answer",
+  speak: "speaking",
+  ring: "ringing",
+  wait: "ringing",
+  listen: "listening",
+  transcribe: "checking",
 }
 
-function Choices({ items, send }: { items: [Press, string, "default" | "primary" | "destructive"][]; send: Props["send"] }) {
+function press(send: Props["send"], button: Press) {
+  return () => send({ type: "press", button })
+}
+
+function Choices({ items, send }: { items: [Press, string, "default" | "primary"][]; send: Props["send"] }) {
   return (
     <div className="grid w-full grid-cols-2 gap-3">
       {items.map(([button, label, variant]) => (
-        <Button
-          key={button}
-          variant={variant}
-          size="lg"
-          className="h-16 text-lg last:odd:col-span-2"
-          onClick={() => send({ type: "press", button })}
-        >
+        <Button key={button} variant={variant} size="lg" className="h-16 text-lg last:odd:col-span-2" onClick={press(send, button)}>
           {label}
         </Button>
       ))}
@@ -36,57 +36,32 @@ function Choices({ items, send }: { items: [Press, string, "default" | "primary"
 
 function Caption({ state }: { state: State }) {
   return (
-    <div aria-live="polite" className="flex flex-col gap-4">
-      {state.caption && <p className="text-3xl leading-snug font-medium text-balance">{state.caption.text}</p>}
-      {state.reply && <p className="text-xl text-muted-foreground">You said: {state.reply}</p>}
+    <div aria-live="polite" className="flex flex-col gap-5">
+      {state.caption && (
+        <p key={state.caption.text} className="font-(family-name:--font-display) text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.02] text-balance">
+          {state.caption.text}
+        </p>
+      )}
+      {state.reply && (
+        <p className="text-xl text-muted-foreground">
+          <span className="font-mono text-[12px] tracking-widest uppercase">you said</span>
+          <br />
+          {state.reply}
+        </p>
+      )}
     </div>
   )
 }
 
-function Ringing({ state, send }: Props) {
+function Status({ state, live }: { state: State; live: boolean }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-between gap-8 py-10 text-center">
-      <div className="flex flex-col items-center gap-4">
-        <div className="size-28 animate-pulse rounded-full bg-muted motion-reduce:animate-none" aria-hidden />
-        <p className="text-lg text-muted-foreground">Incoming call</p>
-        <p className="text-4xl font-semibold tracking-tight">Unknown number</p>
-        <p className="text-muted-foreground">{STATUS[state.task.kind]}</p>
+    <div className="flex items-center gap-3">
+      <CallerAvatar live={live} className="text-[14px]" />
+      <div className="flex flex-col font-mono text-[12px] tracking-widest uppercase">
+        <span>unknown caller</span>
+        <span className="text-muted-foreground">{STATUS[state.task.kind]}</span>
       </div>
-      <Choices
-        send={send}
-        items={[
-          ["decline", "Decline", "destructive"],
-          ["accept", "Accept", "primary"],
-        ]}
-      />
-    </div>
-  )
-}
-
-function Call({ state, send }: Props) {
-  const manual = state.mode === "buttons" || state.task.kind === "idle"
-  const shared: Press = state.config?.script === "kyc" ? "tellCode" : "paid"
-  return (
-    <div className="flex flex-1 flex-col justify-between gap-8 py-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-muted-foreground">Unknown caller · {STATUS[state.task.kind]}</p>
-        <Caption state={state} />
-      </div>
-      <div className="flex flex-col gap-3">
-        {manual && (
-          <Choices
-            send={send}
-            items={[
-              ["askFamily", "Ask my family", "default"],
-              [shared, shared === "tellCode" ? "Tell the code" : "I paid", "default"],
-              ["repeat", "Repeat", "default"],
-            ]}
-          />
-        )}
-        <Button variant="destructive" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "press", button: "hangUp" })}>
-          Hang up
-        </Button>
-      </div>
+      <VoiceBars live={state.task.kind === "speak"} rest="bg-muted-foreground/50" className="ms-auto" />
     </div>
   )
 }
@@ -94,9 +69,9 @@ function Call({ state, send }: Props) {
 function Consent({ state, send }: Props) {
   const manual = state.mode === "buttons" || state.task.kind === "idle"
   return (
-    <div className="flex flex-1 flex-col justify-between gap-8 py-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-muted-foreground">{STATUS[state.task.kind]}</p>
+    <div className="flex flex-1 flex-col justify-between gap-8">
+      <div className="flex flex-col gap-6">
+        <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">before it rings · {STATUS[state.task.kind]}</p>
         <Caption state={state} />
       </div>
       {manual && (
@@ -112,16 +87,74 @@ function Consent({ state, send }: Props) {
   )
 }
 
+function Ringing({ state, send }: Props) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-between gap-10 pt-10 text-center">
+      <div className="flex flex-col items-center gap-5">
+        <CallerAvatar live className="size-28 text-4xl" />
+        <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">incoming call</p>
+        <p className="font-(family-name:--font-display) text-6xl leading-none">Unknown number</p>
+        <p className="text-muted-foreground">{STATUS[state.task.kind]}</p>
+      </div>
+      <div className="flex w-full max-w-xs justify-between">
+        <RoundButton tone="alarm" label="Decline" onClick={press(send, "decline")}>
+          <EndCallIcon className="size-9" />
+        </RoundButton>
+        <RoundButton tone="brand" label="Accept" onClick={press(send, "accept")}>
+          <AnswerIcon className="size-9" />
+        </RoundButton>
+      </div>
+    </div>
+  )
+}
+
+function Call({ state, send }: Props) {
+  const manual = state.mode === "buttons" || state.task.kind === "idle"
+  const shared: Press = state.config?.script === "kyc" ? "tellCode" : "paid"
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-8">
+      <div className="flex flex-col gap-8">
+        <Status state={state} live />
+        <Caption state={state} />
+      </div>
+      <div className="flex flex-col items-center gap-6">
+        {manual && (
+          <Choices
+            send={send}
+            items={[
+              ["askFamily", "Ask my family", "default"],
+              [shared, shared === "tellCode" ? "Tell the code" : "I paid", "default"],
+              ["repeat", "Repeat", "default"],
+            ]}
+          />
+        )}
+        <RoundButton tone="alarm" label="Hang up" onClick={press(send, "hangUp")}>
+          <EndCallIcon className="size-9" />
+        </RoundButton>
+      </div>
+    </div>
+  )
+}
+
 function Finished({ state, send }: Props) {
   const result = state.phase.tag === "closing" || state.phase.tag === "done" ? state.phase.result : "incomplete"
   return (
-    <div className="flex flex-1 flex-col justify-between gap-8 py-6">
-      <div className="flex flex-col gap-4">
-        <h2 className="text-4xl font-semibold tracking-tight">{RESULT_LABELS[result]}</h2>
+    <div className="flex flex-1 flex-col justify-between gap-8">
+      <div className="flex flex-col gap-6">
+        <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">result</p>
+        <h2
+          className={cn(
+            "font-(family-name:--font-display) text-7xl leading-none",
+            result === "pass" && "text-(--brand)",
+            result === "stop" && "text-(--alarm)",
+          )}
+        >
+          {RESULT_LABELS[result]}
+        </h2>
         <Caption state={state} />
       </div>
       {state.phase.tag === "done" && (
-        <Button size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
+        <Button variant="primary" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
           Done
         </Button>
       )}
@@ -131,17 +164,32 @@ function Finished({ state, send }: Props) {
 
 export function CallScreen({ state, send }: Props) {
   const { tag } = state.phase
+  const result = tag === "closing" || tag === "done" ? state.phase.result : null
   return (
-    <main className="fixed inset-0 flex flex-col bg-background p-6">
-      {tag !== "done" && (
-        <Button variant="ghost" size="sm" className="self-end" onClick={() => send({ type: "stop" })}>
-          Stop drill
-        </Button>
-      )}
-      {tag === "consent" && <Consent state={state} send={send} />}
-      {tag === "ringing" && <Ringing state={state} send={send} />}
-      {tag === "call" && <Call state={state} send={send} />}
-      {(tag === "closing" || tag === "done") && <Finished state={state} send={send} />}
+    <main className="fixed inset-0 flex flex-col overflow-y-auto bg-background px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60svh] transition-[background] duration-700",
+          result === "pass"
+            ? "bg-[radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklch,var(--brand)_18%,transparent),transparent)]"
+            : "bg-[radial-gradient(70%_60%_at_50%_0%,color-mix(in_oklch,var(--alarm)_16%,transparent),transparent)]",
+        )}
+      />
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">practice call</span>
+          {tag !== "done" && (
+            <Button variant="ghost" size="sm" onClick={() => send({ type: "stop" })}>
+              Stop drill
+            </Button>
+          )}
+        </div>
+        {tag === "consent" && <Consent state={state} send={send} />}
+        {tag === "ringing" && <Ringing state={state} send={send} />}
+        {tag === "call" && <Call state={state} send={send} />}
+        {(tag === "closing" || tag === "done") && <Finished state={state} send={send} />}
+      </div>
     </main>
   )
 }
