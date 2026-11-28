@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui/components/voxshield/button"
 
 import { Logo } from "@/components/site/logo"
 
-export function SiteHeader() {
+export function SiteHeader({ cta = true }: { cta?: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
@@ -18,9 +18,11 @@ export function SiteHeader() {
           <Button variant="ghost" size="sm" className="shadow-none max-sm:hidden" render={<Link href="/#rules" />}>
             Rules
           </Button>
-          <Button variant="primary" size="sm" render={<Link href="/drill" />}>
-            Try a call
-          </Button>
+          {cta && (
+            <Button variant="primary" size="sm" render={<Link href="/drill" />}>
+              Try a call
+            </Button>
+          )}
         </nav>
       </div>
     </header>

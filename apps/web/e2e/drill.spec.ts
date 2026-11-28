@@ -18,7 +18,7 @@ for (const run of runs) {
 
     await page.goto("/drill")
     await page.getByRole("radio", { name: run.script }).click()
-    await page.getByText("Start", { exact: true }).click()
+    await page.getByText("Start the call", { exact: true }).click()
 
     await expect(page.getByRole("heading", { name: run.result })).toBeVisible({ timeout: 170_000 })
     expect(replies).toEqual([])
