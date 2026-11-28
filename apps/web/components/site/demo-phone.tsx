@@ -42,7 +42,7 @@ function Screen({ state, press, start, reset }: { state: State; press: (button: 
     return (
       <>
         <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Bank KYC · English</p>
-        <p className="text-2xl leading-tight font-semibold tracking-tight text-balance">Take the call your parent would get.</p>
+        <p className="text-2xl leading-tight font-semibold tracking-tight text-balance">Take the call your parent would get</p>
         <p className="text-[13px] text-muted-foreground">This demo uses buttons and captions, so nothing is recorded.</p>
         <Button variant="primary" className="mt-auto h-12 w-full text-[15px]" onClick={start}>
           Ring this phone
@@ -171,7 +171,7 @@ export function DemoPhone({ className }: { className?: string }) {
         </div>
       </div>
       <figcaption className="max-w-[300px] text-center text-[13px] text-pretty text-muted-foreground">
-        The same call logic the app runs, here with buttons in place of your voice.
+        This runs the same call logic as the app, with buttons in place of your voice
       </figcaption>
     </figure>
   )

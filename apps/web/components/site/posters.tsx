@@ -33,10 +33,10 @@ function Verdict({ outcome, id, onReset }: { outcome: Exclude<Outcome, "open">; 
         stop ? "bg-(--alarm) text-(--alarm-foreground)" : "bg-(--brand) text-(--brand-foreground)",
       )}
     >
-      <p className="font-mono text-[12px] tracking-widest uppercase opacity-80">{stop ? "drill stopped" : "drill passed"}</p>
+      <p className="font-mono text-[12px] tracking-widest uppercase opacity-80">result</p>
       <div className="flex flex-col gap-4">
         <p className="font-(family-name:--font-display) text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.85]">
-          {stop ? "Stopped." : "Passed."}
+          {stop ? "Stopped" : "Passed"}
         </p>
         <p className="text-lg leading-snug font-medium text-balance">{stop ? EN.lines.tips[id] : EN.lines.pass}</p>
       </div>
@@ -100,7 +100,7 @@ export function OtpPoster() {
         <p className="rounded-2xl border-2 border-current/30 p-4 text-[14px] leading-relaxed">
           Your OTP for login is 4821. Do not share it with anyone, including bank staff.
         </p>
-        <p className="text-[clamp(1.6rem,2.6vw,2rem)] leading-tight font-bold tracking-tight uppercase">&ldquo;{ask("kyc")}&rdquo;</p>
+        <p className="text-[clamp(1.6rem,2.6vw,2rem)] leading-tight font-bold tracking-tight uppercase">"{ask("kyc")}"</p>
         <div className="mt-auto flex flex-col gap-4">
           <OTPInput
             maxLength={4}
@@ -177,7 +177,7 @@ export function BillPoster() {
           <dt className="opacity-60">Cut-off</dt>
           <dd>tonight, 9:30 pm</dd>
         </dl>
-        <p className="font-(family-name:--font-display) text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.02]">&ldquo;{ask("power")}&rdquo;</p>
+        <p className="font-(family-name:--font-display) text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.02]">"{ask("power")}"</p>
         <div className="mt-auto flex flex-col gap-3">
           <div className="flex items-baseline justify-between font-mono text-[12px]">
             <span>slide to pay</span>
@@ -247,9 +247,9 @@ export function NoticePoster() {
           <Seal />
         </div>
         <p className="text-[15px] leading-relaxed opacity-80">
-          A parcel booked in your name was opened at customs and found to contain drugs. This case is secret. Tell no one.
+          A parcel booked in your name was opened at customs and found to contain drugs, and you must tell no one about this case.
         </p>
-        <p className="font-(family-name:--font-display) text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.02]">&ldquo;{ask("arrest")}&rdquo;</p>
+        <p className="font-(family-name:--font-display) text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.02]">"{ask("arrest")}"</p>
         {stamped && (
           <span
             aria-hidden
