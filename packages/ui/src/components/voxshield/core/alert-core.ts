@@ -44,7 +44,7 @@ const alert = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { variant: AlertVariant; open: boolean }>({
+    root: slot<object, { variant: AlertVariant; open: boolean }>({
       role: "alert",
       present: (state) => state.open || state.shown,
       state: (state) => ({ variant: state.variant, open: state.open }),

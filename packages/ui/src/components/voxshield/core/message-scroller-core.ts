@@ -86,7 +86,7 @@ const messageScroller = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { unread: number }>({
+    root: slot<object, { unread: number }>({
       state: (state) => ({ unread: state.unread }),
       attrs: (state) => ({
         "data-unread": state.unread ? String(state.unread) : undefined,
@@ -102,7 +102,7 @@ const messageScroller = definePrimitive({
       }),
       bind: (el, part) => part.api.arrive(el, part.key, part.props.follow),
     }),
-    label: slot<{}, { unread: number }>({
+    label: slot<object, { unread: number }>({
       state: (state) => ({ unread: state.unread }),
       attrs: (state) => ({ "data-unread": state.unread ? String(state.unread) : undefined }),
     }),

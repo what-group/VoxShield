@@ -63,7 +63,7 @@ const direction = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { dir: Dir; flipped: boolean }>({
+    root: slot<object, { dir: Dir; flipped: boolean }>({
       state: (state) => ({ dir: state.dir, flipped: state.flips > 0 }),
       attrs: (state) => ({
         dir: state.dir,
@@ -72,7 +72,7 @@ const direction = definePrimitive({
         "data-flipped": state.flips > 0 ? "" : undefined,
       }),
     }),
-    toggle: slot<{}, { dir: Dir }>({
+    toggle: slot<object, { dir: Dir }>({
       role: "button",
       focus: "native",
       press: ({ api }, event) => api.toggle(event),

@@ -14,7 +14,7 @@ const aspectRatio = definePrimitive({
   controlled: ["ratio"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { ratio: number }>({
+    root: slot<object, { ratio: number }>({
       state: (state) => ({ ratio: state.ratio }),
       attrs: (state) => ({
         "data-orientation": state.ratio > 1 ? "landscape" : state.ratio < 1 ? "portrait" : "square",

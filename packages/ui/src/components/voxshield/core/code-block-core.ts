@@ -236,7 +236,7 @@ const codeBlock = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { copied: boolean; wrap: boolean; lineNumbers: boolean }>({
+    root: slot<object, { copied: boolean; wrap: boolean; lineNumbers: boolean }>({
       state: (state) => ({ copied: state.copied, wrap: state.wrap, lineNumbers: state.lineNumbers }),
       attrs: (state) => ({
         "data-language": state.language,
@@ -249,7 +249,7 @@ const codeBlock = definePrimitive({
     title: slot({}),
     actions: slot({}),
     footer: slot({}),
-    copy: slot<{}, { copied: boolean }>({
+    copy: slot<object, { copied: boolean }>({
       role: "button",
       focus: "native",
       state: (state) => ({ copied: state.copied }),
@@ -260,7 +260,7 @@ const codeBlock = definePrimitive({
       }),
       press: ({ api }) => void api.copy(),
     }),
-    content: slot<{}, { numbers: string[]; wrap: boolean }>({
+    content: slot<object, { numbers: string[]; wrap: boolean }>({
       state: (state, part) => ({ numbers: part.api.numbers(state), wrap: state.wrap }),
       attrs: (state) => ({
         tabindex: "0",

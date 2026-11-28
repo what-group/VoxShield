@@ -24,7 +24,7 @@ const table = definePrimitive({
     },
   }),
   slots: (slot) => ({
-    container: slot<{}, Pick<TableState, "scrollStart" | "scrollEnd">>({
+    container: slot<object, Pick<TableState, "scrollStart" | "scrollEnd">>({
       state: (state) => ({ scrollStart: state.scrollStart, scrollEnd: state.scrollEnd }),
       attrs: (state) => ({
         "data-scroll-start": state.scrollStart ? "" : undefined,
@@ -101,20 +101,20 @@ const tableHead = definePrimitive({
     }
   },
   slots: (slot) => ({
-    head: slot<{}, TableHeadState>({
+    head: slot<object, TableHeadState>({
       state: (state) => ({ sort: state.sort, sortable: state.sortable }),
       attrs: (state) => ({
         "aria-sort": state.sortable ? state.sort : undefined,
         "data-sort": state.sortable ? state.sort : undefined,
       }),
     }),
-    sort: slot<{}, { sort: SortDirection }>({
+    sort: slot<object, { sort: SortDirection }>({
       present: (state) => state.sortable,
       state: (state) => ({ sort: state.sort }),
       attrs: (state) => ({ type: "button", "data-sort": state.sort }),
       press: ({ api }, event) => api.toggleSort(event),
     }),
-    "sort-arrow": slot<{}, { sort: SortDirection }>({
+    "sort-arrow": slot<object, { sort: SortDirection }>({
       present: (state) => state.sortable,
       state: (state) => ({ sort: state.sort }),
       attrs: (state) => ({ "aria-hidden": "true", "data-sort": state.sort }),

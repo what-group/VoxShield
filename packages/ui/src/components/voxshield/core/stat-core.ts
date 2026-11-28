@@ -78,7 +78,7 @@ const stat = definePrimitive({
   sync: (options) => stateOf(options),
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { label: string; trend: StatTrend; tone: StatTone; loading: boolean }>({
+    root: slot<object, { label: string; trend: StatTrend; tone: StatTone; loading: boolean }>({
       role: "group",
       state: (state) => ({ label: state.label, trend: state.trend, tone: state.tone, loading: state.loading }),
       attrs: (state) => ({
@@ -89,15 +89,15 @@ const stat = definePrimitive({
         "data-loading": state.loading ? "" : undefined,
       }),
     }),
-    label: slot<{}, { label: string }>({
+    label: slot<object, { label: string }>({
       state: (state) => ({ label: state.label }),
       attrs: (state) => ({ "data-loading": state.loading ? "" : undefined }),
     }),
-    value: slot<{}, { text: string; value: number | null }>({
+    value: slot<object, { text: string; value: number | null }>({
       state: (state) => ({ text: state.valueText, value: state.value }),
       attrs: (state) => ({ "data-loading": state.loading ? "" : undefined }),
     }),
-    delta: slot<{}, { text: string; words: string; trend: StatTrend; tone: StatTone }>({
+    delta: slot<object, { text: string; words: string; trend: StatTrend; tone: StatTone }>({
       present: (state) => state.delta !== null || state.loading,
       state: (state) => ({ text: state.deltaText, words: deltaWords(state), trend: state.trend, tone: state.tone }),
       attrs: (state) => ({
@@ -112,7 +112,7 @@ const stat = definePrimitive({
     icon: slot({
       attrs: (state) => ({ "aria-hidden": "true", "data-loading": state.loading ? "" : undefined }),
     }),
-    chart: slot<{}, { trend: StatTrend; tone: StatTone }>({
+    chart: slot<object, { trend: StatTrend; tone: StatTone }>({
       state: (state) => ({ trend: state.trend, tone: state.tone }),
       attrs: (state) => ({ "data-tone": state.tone, "data-loading": state.loading ? "" : undefined }),
     }),

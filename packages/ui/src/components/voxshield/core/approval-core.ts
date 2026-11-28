@@ -99,7 +99,7 @@ const approval = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { status: ApprovalStatus; risk: ApprovalRisk; stage: "ask" | "reason" }>({
+    root: slot<object, { status: ApprovalStatus; risk: ApprovalRisk; stage: "ask" | "reason" }>({
       state: (state) => ({ status: state.status, risk: state.risk, stage: state.stage }),
       attrs: (state, part) => ({
         role: "group",
@@ -129,12 +129,12 @@ const approval = definePrimitive({
     title: slot({ attrs: (_state, part) => ({ id: `${part.id}-title` }) }),
     description: slot({ attrs: (_state, part) => ({ id: `${part.id}-description` }) }),
     target: slot({}),
-    risk: slot<{}, { risk: ApprovalRisk }>({
+    risk: slot<object, { risk: ApprovalRisk }>({
       state: (state) => ({ risk: state.risk }),
       attrs: (state) => ({ "data-risk": state.risk }),
     }),
     details: slot({}),
-    body: slot<{}, { status: ApprovalStatus }>({
+    body: slot<object, { status: ApprovalStatus }>({
       state: (state) => ({ status: state.status }),
       attrs: (state) => ({
         "data-resolved": state.status === "pending" ? undefined : "",
@@ -142,11 +142,11 @@ const approval = definePrimitive({
         "aria-hidden": state.status === "pending" ? undefined : "true",
       }),
     }),
-    actions: slot<{}, { stage: "ask" | "reason"; risk: ApprovalRisk; always: boolean; reason: string; status: ApprovalStatus }>({
+    actions: slot<object, { stage: "ask" | "reason"; risk: ApprovalRisk; always: boolean; reason: string; status: ApprovalStatus }>({
       state: (state) => ({ stage: state.stage, risk: state.risk, always: state.always, reason: state.reason, status: state.status }),
       attrs: (state) => ({ "data-stage": state.stage }),
     }),
-    summary: slot<{}, { status: ApprovalStatus; resolvedAt: number | undefined }>({
+    summary: slot<object, { status: ApprovalStatus; resolvedAt: number | undefined }>({
       present: (state) => state.status !== "pending",
       state: (state) => ({ status: state.status, resolvedAt: state.resolvedAt }),
       attrs: (state) => ({ "data-status": state.status }),

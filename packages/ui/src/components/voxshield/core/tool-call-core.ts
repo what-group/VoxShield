@@ -136,7 +136,7 @@ const toolCall = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { status: ToolCallStatus; open: boolean }>({
+    root: slot<object, { status: ToolCallStatus; open: boolean }>({
       state: (state) => ({ status: state.status, open: state.open }),
       attrs: (state, part) => ({
         "data-status": state.status,
@@ -160,7 +160,7 @@ const toolCall = definePrimitive({
     icon: slot({ attrs: () => ({ "aria-hidden": "true" }) }),
     title: slot({ attrs: (_state, part) => ({ id: `${part.id}-title` }) }),
     name: slot({ attrs: () => ({ translate: "no" }) }),
-    status: slot<{}, { status: ToolCallStatus }>({
+    status: slot<object, { status: ToolCallStatus }>({
       state: (state) => ({ status: state.status }),
       attrs: (state) => ({ "data-status": state.status }),
     }),

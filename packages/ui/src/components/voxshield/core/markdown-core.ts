@@ -543,7 +543,7 @@ const markdown = definePrimitive({
   controlled: ["content"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { streaming: boolean }>({
+    root: slot<object, { streaming: boolean }>({
       state: (state) => ({ streaming: state.streaming }),
       attrs: (state) => ({
         "data-streaming": state.streaming ? "" : undefined,

@@ -24,7 +24,7 @@ const bubble = definePrimitive({
   controlled: ["align", "content"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, Pick<BubbleState, "variant" | "align">>({
+    root: slot<object, Pick<BubbleState, "variant" | "align">>({
       state: (state) => ({ variant: state.variant, align: state.align }),
       attrs: (state) => ({ "data-variant": state.variant, "data-align": state.align }),
       bind: (el, part) => {
@@ -32,7 +32,7 @@ const bubble = definePrimitive({
         return bindAgentContent(el, (content) => part.store.set({ content }))
       },
     }),
-    content: slot<{}, Pick<BubbleState, "variant" | "align">>({
+    content: slot<object, Pick<BubbleState, "variant" | "align">>({
       state: (state) => ({ variant: state.variant, align: state.align }),
     }),
     reactions: slot<{ side?: "top" | "bottom"; align?: "start" | "end" }, { side: "top" | "bottom"; align: "start" | "end" }>({

@@ -317,7 +317,7 @@ const diffViewer = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { view: DiffView; narrow: boolean; copied: boolean }>({
+    root: slot<object, { view: DiffView; narrow: boolean; copied: boolean }>({
       state: (state) => ({ view: state.shown, narrow: state.narrow, copied: state.copied }),
       attrs: (state) => ({
         "data-view": state.shown,
@@ -339,10 +339,10 @@ const diffViewer = definePrimitive({
       },
     }),
     header: slot({}),
-    title: slot<{}, { filename: string }>({
+    title: slot<object, { filename: string }>({
       state: (state) => ({ filename: state.filename }),
     }),
-    stats: slot<{}, { additions: number; deletions: number }>({
+    stats: slot<object, { additions: number; deletions: number }>({
       state: (state) => ({ additions: state.additions, deletions: state.deletions }),
       attrs: (state) => ({
         role: "img",
@@ -350,7 +350,7 @@ const diffViewer = definePrimitive({
       }),
     }),
     actions: slot({}),
-    "view-switch": slot<{}, { view: DiffView; narrow: boolean }>({
+    "view-switch": slot<object, { view: DiffView; narrow: boolean }>({
       role: "group",
       state: (state) => ({ view: state.shown, narrow: state.narrow }),
       attrs: (state) => ({
@@ -377,7 +377,7 @@ const diffViewer = definePrimitive({
         void api.setView(key as DiffView, event)
       },
     }),
-    copy: slot<{}, { copied: boolean }>({
+    copy: slot<object, { copied: boolean }>({
       role: "button",
       focus: "native",
       state: (state) => ({ copied: state.copied }),
@@ -388,7 +388,7 @@ const diffViewer = definePrimitive({
       }),
       press: ({ api }) => void api.copy(),
     }),
-    content: slot<{}, { model: DiffModel; view: DiffView; expanded: string[]; review: boolean; language: CodeBlockLanguage; wordDiff: boolean }>({
+    content: slot<object, { model: DiffModel; view: DiffView; expanded: string[]; review: boolean; language: CodeBlockLanguage; wordDiff: boolean }>({
       state: (state) => ({
         model: state.model,
         view: state.shown,
@@ -451,7 +451,7 @@ const diffViewer = definePrimitive({
       },
       press: ({ api, key }) => void api.expandFold(key),
     }),
-    expanded: slot<{ value: string }, {}>({
+    expanded: slot<{ value: string }, object>({
       props: { value: "string" },
       attrs: (_state, part) => ({ "data-fold": part.key }),
     }),

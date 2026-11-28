@@ -234,7 +234,7 @@ function SidebarMenuBadge({ className, children, ...props }: React.ComponentProp
       )}
       {...props}
     >
-      {typeof children === "function" ? (state: {}) => pop(children(state)) : pop(children)}
+      {typeof children === "function" ? (state) => pop(children(state)) : pop(children)}
     </parts.MenuBadge>
   )
 }

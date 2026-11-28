@@ -84,7 +84,7 @@ const attachment = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, AttachmentState>({
+    root: slot<object, AttachmentState>({
       role: "group",
       state: (state) => ({ ...state }),
       attrs: (state, part) => ({
