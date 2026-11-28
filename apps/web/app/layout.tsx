@@ -15,7 +15,7 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "VoxShield",
-  description: "Practice scam calls for older parents, by voice.",
+  description: "Voice drills that let older parents practise saying no to a scam caller.",
 }
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }

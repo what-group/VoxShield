@@ -12,7 +12,7 @@ export function Reports({ reports }: { reports: Report[] }) {
         Past drills
       </h2>
       {reports.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No drills yet.</p>
+        <p className="text-sm text-muted-foreground">Finished drills appear here.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {reports.map((report) => (

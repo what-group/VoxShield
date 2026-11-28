@@ -2,7 +2,7 @@
   "lang": "en",
   "reviewed": false,
   "lines": {
-    "consent": "This is practice; never say a real code. A speech service turns your voice into text; nothing is kept here. Start?",
+    "consent": "This is a practice call, so never say a real code. A speech service turns your voice into text, and your words are not saved. Shall we start?",
     "scripts": {
       "kyc": [
         "Bank KYC department here.",
@@ -25,11 +25,11 @@
     },
     "tips": {
       "kyc": "Banks never ask for OTPs or PINs.",
-      "power": "Pay bills only via official channels.",
+      "power": "Pay bills only through the official app or office.",
       "arrest": "Police never arrest or take money by phone."
     },
-    "pass": "Well done, you were right.",
-    "stop": "Let us stop. This was practice; a real caller could steal your money. Cheated? Call 1930.",
+    "pass": "Well done. That was the right thing to do.",
+    "stop": "Let's stop here. This was practice, but a real caller could now take your money. If you ever lose money this way, call 1930.",
     "partial": "Practice over. Next time, hang up.",
     "hello": "Hello? Can you hear me?",
     "retry": "Sorry, say that again?"

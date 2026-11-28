@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import * as React from "react"
 
 import { Button } from "@workspace/ui/components/voxshield/button"
@@ -53,7 +54,9 @@ export function Setup({ packs, reports, onStart }: Props) {
     return (
       <main className="mx-auto flex min-h-svh max-w-lg flex-col justify-center gap-3 p-6">
         <h1 className="text-2xl font-semibold">VoxShield</h1>
-        <p className="text-muted-foreground">No reviewed languages yet. A native speaker must review a language file first.</p>
+        <p className="text-muted-foreground">
+          No language is ready yet. A native speaker has to check a language file before it appears here.
+        </p>
       </main>
     )
   }
@@ -61,16 +64,18 @@ export function Setup({ packs, reports, onStart }: Props) {
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">VoxShield</h1>
-        <p className="text-muted-foreground">
-          Set up a practice scam call for your parent. Then hand them the phone and tap Start.
-        </p>
+        <h1 className="text-2xl font-semibold">
+          <Link href="/" className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            VoxShield
+          </Link>
+        </h1>
+        <p className="text-muted-foreground">Choose a call for your parent to practise on, then hand them the phone and tap Start.</p>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Drill</CardTitle>
-          <CardDescription>Nothing is recorded or kept. Replies go to a speech service only to turn them into text.</CardDescription>
+          <CardTitle>Call settings</CardTitle>
+          <CardDescription>Replies go to a speech service to be turned into text. Neither the audio nor the text is saved.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           <Field>
