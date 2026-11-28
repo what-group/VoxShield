@@ -25,5 +25,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     reuseExistingServer: false,
+    env: { WISPR_API_KEY: "e2e" },
   },
 })

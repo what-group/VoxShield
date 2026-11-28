@@ -7,6 +7,7 @@ import { initialState, reducer, type Config } from "@/lib/drill/machine"
 import type { LanguagePack } from "@/lib/drill/types"
 import { closeMic, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
 import { listenSession, type Session, type VadSignal } from "@/lib/voice/listen"
+import { canRecognize, recognize, type Engine, type Listening } from "@/lib/voice/recognize"
 import { parseReports, readNoReports, readReports, saveReport, subscribeReports } from "@/lib/voice/reports"
 import { ring } from "@/lib/voice/ring"
 import { say } from "@/lib/voice/speech"
@@ -20,9 +21,18 @@ type Devices = {
   voice: SpeechSynthesisVoice | undefined
   release: () => void
   session: Session | null
+  listening: Listening | null
 }
 
-const none = (): Devices => ({ audio: null, mic: null, vad: null, voice: undefined, release: () => {}, session: null })
+const none = (): Devices => ({
+  audio: null,
+  mic: null,
+  vad: null,
+  voice: undefined,
+  release: () => {},
+  session: null,
+  listening: null,
+})
 
 function after(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
@@ -31,16 +41,18 @@ function after(ms: number, signal: AbortSignal): Promise<void> {
   })
 }
 
-export function useDrill() {
+export function useDrill(engine: Engine) {
   const [state, dispatch] = React.useReducer(reducer, initialState)
   const raw = React.useSyncExternalStore(subscribeReports, readReports, readNoReports)
   const reports = React.useMemo(() => parseReports(raw), [raw])
   const devices = React.useRef<Devices>(none())
   const saved = React.useRef(0)
+  const spoken = React.useRef("")
 
   const teardown = React.useCallback(() => {
     const current = devices.current
     current.session?.cancel()
+    current.listening?.cancel()
     current.vad?.destroy()
     closeMic(current.mic)
     void current.audio?.close()
@@ -54,13 +66,18 @@ export function useDrill() {
       teardown()
       const audio = unlockAudio()
       const release = keepAwake()
+      if (engine === "browser") {
+        devices.current = { ...none(), audio, voice, release }
+        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine })
+        return
+      }
       const mic = await openMic()
       const emit = (signal: VadSignal) => devices.current.session?.signal(signal)
       const vad = mic ? await createVad(mic, audio, config.slow, emit) : null
-      devices.current = { audio, mic, vad, voice, release, session: null }
+      devices.current = { audio, mic, vad, voice, release, session: null, listening: null }
       dispatch({ type: "start", config, pack, mic: vad !== null })
     },
-    [teardown],
+    [teardown, engine],
   )
 
   React.useEffect(() => {
@@ -89,6 +106,18 @@ export function useDrill() {
         void after(task.ms, signal).then(finished)
         break
       case "listen":
+        if (engine === "browser") {
+          current.listening = recognize(config.lang, task.ms, {
+            heard: (text) => {
+              if (signal.aborted) return
+              spoken.current = text
+              dispatch({ type: "heard", seq, audio: new Float32Array(0) })
+            },
+            silence: () => !signal.aborted && dispatch({ type: "silence", seq }),
+            lost: () => !signal.aborted && dispatch({ type: "micLost" }),
+          })
+          break
+        }
         if (!current.vad) {
           dispatch({ type: "micLost" })
           break
@@ -99,6 +128,10 @@ export function useDrill() {
         })
         break
       case "transcribe":
+        if (engine === "browser") {
+          void Promise.resolve(spoken.current).then((text) => !signal.aborted && dispatch({ type: "transcribed", seq, text }))
+          break
+        }
         transcribeAudio(task.audio, config.lang, signal).then(
           (text) => !signal.aborted && dispatch({ type: "transcribed", seq, text }),
           () => !signal.aborted && dispatch({ type: "failed", seq }),
@@ -109,8 +142,10 @@ export function useDrill() {
       controller.abort()
       current.session?.cancel()
       current.session = null
+      current.listening?.cancel()
+      current.listening = null
     }
-  }, [seq, task, config])
+  }, [seq, task, config, engine])
 
   React.useEffect(() => {
     if (state.phase.tag !== "done") return
