@@ -115,7 +115,7 @@ See `apps/video/README.md` for voices, recordings and each step.
 
 ## Languages
 
-Language files are named by a Wispr language code from `packages/drill/src/langs.ts`. English, Hindi and Kannada are included. Production lists only files marked `"reviewed": true`, and none is reviewed yet, so all three appear in development only. To add a language, copy `en.json`, translate every key and leave `reviewed` as `false` until a native speaker checks it.
+Language files are named by a Wispr language code from `packages/drill/src/langs.ts`. English, Hindi and Kannada are included. Production lists only files marked `"reviewed": true`. English is reviewed, while Hindi and Kannada appear in development only until a native speaker checks them. To add a language, copy `en.json`, translate every key and leave `reviewed` as `false` until a native speaker checks it.
 
 ## Agent skill
 

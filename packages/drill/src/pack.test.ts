@@ -9,8 +9,8 @@ describe("language packs", () => {
     expect(Object.values(pack.lines.scripts).every((lines) => lines.length === 4)).toBe(true)
   })
 
-  test.each(Object.values(packs))("$lang ships unreviewed", (pack) => {
-    expect(pack.reviewed).toBe(false)
+  test("production offers only the reviewed languages", () => {
+    expect(visible(Object.values(packs), true).map((pack) => pack.lang)).toEqual(["en"])
   })
 
   test("rejects a missing line", () => {
