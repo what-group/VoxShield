@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui/components/voxshield/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { AnswerIcon, CallerAvatar, EndCallIcon, RoundButton, VoiceBars } from "./call-parts"
-import { RESULT_LABELS } from "@workspace/drill/labels"
+import { RESULT_LABELS, shareMessage } from "@workspace/drill/labels"
 import type { Button as Press, Event, State, Task } from "@workspace/drill/machine"
 
 type Props = { state: State; send: (event: Event) => void }
@@ -157,9 +157,26 @@ function Finished({ state, send }: Props) {
         <Caption state={state} />
       </div>
       {state.phase.tag === "done" && (
-        <Button variant="primary" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
-          Done
-        </Button>
+        <div className="flex flex-col gap-3">
+          {state.phase.result !== "cancelled" && (
+            <Button
+              size="lg"
+              className="flex h-16 w-full text-lg"
+              render={
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(shareMessage(state.phase.result, state.passReason))}`}
+                  target="_blank"
+                  rel="noreferrer"
+                />
+              }
+            >
+              Tell family on WhatsApp
+            </Button>
+          )}
+          <Button variant="primary" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
+            Done
+          </Button>
+        </div>
       )}
     </div>
   )
