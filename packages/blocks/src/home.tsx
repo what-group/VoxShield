@@ -17,10 +17,10 @@ import { BillPoster, FamilyPoster, NoticePoster, OtpPoster } from "./posters"
 import { ReplyTester } from "./reply-tester"
 
 const STEPS = [
-  ["You set it up", "Choose a language, a voice and a script on your phone, and turn on slow mode if your parent needs more time to answer."],
-  ["It rings", "After a short line saying this is practice, the phone rings from an unknown number and your parent can answer or decline."],
+  ["You set it up once", "On your parent's phone, choose a language and how many calls they get, and they agree out loud before anything is scheduled."],
+  ["It rings unannounced", "A notification for a call from an unknown number arrives at a random time that week, and your parent can answer or decline."],
   ["The caller pushes", "The caller reads four lines that get more urgent, and the app listens for a reply after each one."],
-  ["It ends on their answer", "Saying no or calling family passes the drill, while giving a code or a payment stops it with the rule to remember."],
+  ["Your family hears how it went", "Saying no or asking family passes the drill, giving a code or a payment stops it, and your phone is told which one happened."],
 ]
 
 const FACTS = [
