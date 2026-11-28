@@ -54,15 +54,14 @@ function Reasoning({
     } else if (autoClose && chosen === undefined) setAuto(false)
   }
 
-  const report = React.useRef(onOpenChange)
-  report.current = onOpenChange
+  const report = React.useEffectEvent((next: boolean) => onOpenChange?.(next))
   const first = React.useRef(true)
   React.useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
-    report.current?.(auto)
+    report(auto)
   }, [auto])
 
   const open = controlled ?? chosen ?? auto
