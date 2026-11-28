@@ -41,7 +41,10 @@ function Screen({ state, press, start, reset }: { state: State; press: (button: 
   if (tag === "setup") {
     return (
       <>
-        <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">Bank KYC · English</p>
+        <p className="flex justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          <span>Bank KYC</span>
+          <span>English</span>
+        </p>
         <p className="text-2xl leading-tight font-semibold tracking-tight text-balance">Take the call your parent would get</p>
         <p className="text-[13px] text-muted-foreground">This demo uses buttons and captions, so nothing is recorded.</p>
         <Button variant="primary" className="mt-auto h-12 w-full text-[15px]" onClick={start}>
@@ -96,8 +99,9 @@ function Screen({ state, press, start, reset }: { state: State; press: (button: 
   if (tag === "call") {
     return (
       <>
-        <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
-          Unknown caller · {busy ? "speaking" : "your turn"}
+        <p className="flex justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+          <span>Unknown caller</span>
+          <span>{busy ? "speaking" : "your turn"}</span>
         </p>
         <p key={caption} className="text-xl leading-snug font-medium text-balance">
           {caption}

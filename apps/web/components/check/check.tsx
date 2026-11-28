@@ -62,8 +62,8 @@ function Row({ sample, pack }: { sample: Sample; pack: LanguagePack }) {
       <CardHeader>
         <CardTitle className="text-base">{sample.say}</CardTitle>
         <CardDescription>
-          {languageName(sample.lang)} · expected digits {sample.digits || "none"}
-          {sample.keep.length > 0 && ` · must keep ${sample.keep.join(", ")}`}
+          {languageName(sample.lang)}, expected digits {sample.digits || "none"}
+          {sample.keep.length > 0 && `, must keep ${sample.keep.join(", ")}`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

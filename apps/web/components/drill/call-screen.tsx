@@ -71,7 +71,10 @@ function Consent({ state, send }: Props) {
   return (
     <div className="flex flex-1 flex-col justify-between gap-8">
       <div className="flex flex-col gap-6">
-        <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">before it rings · {STATUS[state.task.kind]}</p>
+        <p className="flex justify-between font-mono text-[12px] tracking-widest text-muted-foreground uppercase">
+          <span>before it rings</span>
+          <span>{STATUS[state.task.kind]}</span>
+        </p>
         <Caption state={state} />
       </div>
       {manual && (

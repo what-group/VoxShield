@@ -200,7 +200,7 @@ export function Setup({ packs, reports, onStart }: Props) {
                 {packs.map((item) => (
                   <SelectItem key={item.lang} value={item.lang}>
                     {languageName(item.lang)}
-                    {item.reviewed ? "" : " · unreviewed"}
+                    {item.reviewed ? "" : " (unreviewed)"}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -251,7 +251,7 @@ export function Setup({ packs, reports, onStart }: Props) {
                     <SelectContent>
                       {voices.map((item) => (
                         <SelectItem key={item.voiceURI} value={item.voiceURI}>
-                          {item.name} · {item.lang}
+                          {item.name} ({item.lang})
                         </SelectItem>
                       ))}
                     </SelectContent>

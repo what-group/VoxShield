@@ -126,11 +126,12 @@ export function Hero() {
                 <span>
                   {declined ? "practice over" : SCRIPT_LABELS[current.id]}
                 </span>
-                <span>·</span>
-                <Roll text={clock(seconds)} />
               </span>
             </div>
-            <VoiceBars live={!declined} className="ms-auto" />
+            <span className="ms-auto flex items-center gap-4">
+              <Roll text={clock(seconds)} className="font-mono text-[15px] tabular-nums select-none" />
+              <VoiceBars live={!declined} />
+            </span>
           </div>
 
           <div className="min-h-[1.95em] text-[clamp(2.6rem,7.4vw,6.75rem)] max-sm:min-h-[2.9em]">
