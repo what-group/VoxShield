@@ -33,9 +33,23 @@
   }
 }
 
-@keyframes vs-scroll {
+@keyframes vs-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.25em);
+    filter: blur(6px);
+  }
+}
+
+@keyframes vs-voice {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes vs-marquee {
   to {
-    transform: translateX(360px);
+    transform: translateX(-50%);
   }
 }
 

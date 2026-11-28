@@ -4,30 +4,24 @@ import Link from "next/link"
 import * as React from "react"
 
 import { Button } from "@workspace/ui/components/voxshield/button"
-import { Toggle } from "@workspace/ui/components/voxshield/toggle"
-import { CheckIcon } from "@workspace/ui/lib/icons"
 import { Roll } from "@workspace/ui/lib/roll"
 import { cn } from "@workspace/ui/lib/utils"
 
-const BUBBLE =
-  "M9 3.5h22a6 6 0 0 1 6 6v11c0 8.4-7.6 14.6-17 18-2.6-.9-5-2.1-7.1-3.5L5 37.5l2.2-6.6C4.6 28 3 24.5 3 20.5v-11a6 6 0 0 1 6-6Z"
-const PERIOD = 360
-const AMPS = [10, 34, 18, 52, 26, 70, 40, 88, 30, 60, 20, 76, 46, 24, 64, 14, 38, 82, 28, 50]
+import { LINES_PER_SCRIPT } from "@/lib/drill/constants"
+import { SCRIPT_LABELS } from "@/lib/drill/labels"
+import { SCRIPT_IDS } from "@/lib/drill/types"
+import { EN } from "@/lib/site/pack"
 
-function wave(offset: number) {
-  const step = PERIOD / AMPS.length
-  return AMPS.map((amp, index) => {
-    const x = offset + index * step
-    const y = index % 2 === 0 ? 120 - amp : 120 + amp
-    return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y}`
-  }).join(" ")
-}
+const LINES = SCRIPT_IDS.flatMap((id) =>
+  EN.lines.scripts[id].map((text, step) => ({ id, text, step }))
+)
+const LINE_MS = 3200
 
 function clock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
 }
 
-function Handset({ className }: { className?: string }) {
+function EndCallIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className}>
       <path
@@ -38,111 +32,254 @@ function Handset({ className }: { className?: string }) {
   )
 }
 
-function Flatline({ ended }: { ended: boolean }) {
-  const id = React.useId()
+function RingIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 1200 240" className="h-auto w-full" role="img" aria-label="A scam caller's voice runs into the VoxShield bubble and comes out as a flat line">
-      <defs>
-        <clipPath id={id}>
-          <rect x="0" y="0" width="520" height="240" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${id})`}>
-        <g
-          className={cn(
-            "origin-[0_120px] transition-transform duration-700 ease-house",
-            ended ? "scale-y-[0.02]" : "scale-y-100",
-          )}
-        >
-          <path
-            d={`${wave(-PERIOD)} ${wave(0).replace("M", "L")} ${wave(PERIOD).replace("M", "L")}`}
-            fill="none"
-            className="stroke-(--alarm) animate-[vs-scroll_2.4s_linear_infinite] motion-reduce:animate-none"
-            strokeWidth="5"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </g>
-      </g>
-      <path d="M680 120H1200" className="stroke-(--brand)" strokeWidth="5" strokeLinecap="round" strokeDasharray={ended ? "0" : "2 14"} />
-      <g transform="translate(520 40) scale(4)">
-        <path d={BUBBLE} className="fill-(--brand)" />
-        <path
-          d="M12.2 18.2l5.6 6.4L28.6 11.6"
-          fill="none"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="stroke-(--brand-foreground)"
-        />
-      </g>
+    <svg viewBox="0 0 24 24" aria-hidden fill="none" className={className}>
+      <path
+        d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"
+        className="stroke-current"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
 
+function Caller({ live }: { live: boolean }) {
+  return (
+    <span
+      className="relative grid size-11 shrink-0 place-items-center"
+      aria-hidden
+    >
+      {live &&
+        [0, 1].map((ring) => (
+          <span
+            key={ring}
+            style={{ animationDelay: `${ring * 900}ms` }}
+            className="absolute inset-0 [animation:vs-wave_1.8s_ease-out_infinite] rounded-full border border-(--alarm) motion-reduce:hidden"
+          />
+        ))}
+      <span
+        className={cn(
+          "grid size-11 place-items-center rounded-full font-mono text-[15px] font-semibold transition-colors",
+          live
+            ? "bg-(--alarm) text-(--alarm-foreground)"
+            : "bg-(--brand) text-(--brand-foreground)"
+        )}
+      >
+        ?
+      </span>
+    </span>
+  )
+}
+
+function Voice({ live }: { live: boolean }) {
+  return (
+    <span aria-hidden className="ms-auto flex h-6 items-center gap-[3px]">
+      {[0.5, 0.9, 0.6, 1, 0.7, 0.4].map((height, index) => (
+        <span
+          key={index}
+          style={{
+            height: `${height * 100}%`,
+            animationDelay: `${index * 110}ms`,
+          }}
+          className={cn(
+            "w-[3px] origin-center rounded-full transition-colors",
+            live
+              ? "[animation:vs-voice_700ms_ease-in-out_infinite_alternate] bg-(--alarm) motion-reduce:[animation:none]"
+              : "scale-y-[0.2] bg-(--brand)"
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+function Steps({
+  step,
+  total,
+  done,
+}: {
+  step: number
+  total: number
+  done: boolean
+}) {
+  return (
+    <span aria-hidden className="flex gap-1.5">
+      {Array.from({ length: total }, (_, index) => (
+        <span
+          key={index}
+          className={cn(
+            "h-1 w-8 rounded-full transition-colors duration-500",
+            done ? "bg-(--brand)" : index <= step ? "bg-(--alarm)" : "bg-border"
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+function Words({ text, tone }: { text: string; tone: "caller" | "app" }) {
+  return (
+    <p
+      aria-hidden
+      className={cn(
+        "font-(family-name:--font-display) text-[clamp(2.6rem,7.4vw,6.75rem)] leading-[0.95] tracking-[-0.015em] text-balance",
+        tone === "app" && "text-(--brand)"
+      )}
+    >
+      {text.split(" ").map((word, index) => (
+        <span
+          key={`${word}-${index}`}
+          style={{ animationDelay: `${index * 70}ms` }}
+          className="inline-block [animation:vs-word_520ms_var(--ease-house)_both] motion-reduce:[animation:none]"
+        >
+          {word}&nbsp;
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export function Hero() {
-  const [ended, setEnded] = React.useState(false)
+  const [line, setLine] = React.useState(0)
   const [seconds, setSeconds] = React.useState(0)
+  const [declined, setDeclined] = React.useState(false)
 
   React.useEffect(() => {
-    if (ended) return
-    const timer = setInterval(() => setSeconds((value) => value + 1), 1000)
-    return () => clearInterval(timer)
-  }, [ended])
+    if (declined) return
+    const tick = setInterval(() => setSeconds((value) => value + 1), 1000)
+    const next = setInterval(
+      () => setLine((value) => (value + 1) % LINES.length),
+      LINE_MS
+    )
+    return () => {
+      clearInterval(tick)
+      clearInterval(next)
+    }
+  }, [declined])
+
+  const current = LINES[line] ?? LINES[0]!
+  const ring = () => {
+    setDeclined(false)
+    setSeconds(0)
+    setLine((value) => ((Math.floor(value / LINES_PER_SCRIPT) + 1) * LINES_PER_SCRIPT) % LINES.length)
+  }
 
   return (
-    <section aria-labelledby="hero" className="relative overflow-hidden">
+    <section
+      aria-labelledby="hero"
+      className="relative isolate overflow-hidden"
+    >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklch,var(--brand)_14%,transparent),transparent)]"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] transition-[background] duration-700",
+          declined
+            ? "bg-[radial-gradient(55%_60%_at_30%_10%,color-mix(in_oklch,var(--brand)_16%,transparent),transparent)]"
+            : "bg-[radial-gradient(55%_60%_at_30%_10%,color-mix(in_oklch,var(--alarm)_16%,transparent),transparent)]"
+        )}
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-16 sm:px-6 sm:pt-24">
-        <p className="flex items-center gap-2 font-mono text-[12px] tracking-widest text-muted-foreground uppercase" aria-live="polite">
-          <span className={cn("size-2 rounded-full", ended ? "bg-(--brand)" : "animate-pulse bg-(--alarm) motion-reduce:animate-none")} />
-          {ended ? "call ended at" : "incoming · unknown number ·"}
-          <Roll text={clock(seconds)} className="text-foreground" />
-        </p>
+      <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-14 sm:px-6 sm:pt-20">
         <h1
           id="hero"
-          className="max-w-[14ch] font-(family-name:--font-display) text-[clamp(3.4rem,10vw,9rem)] leading-[0.86] tracking-[-0.02em] text-balance"
+          className="max-w-xl text-xl leading-snug font-medium text-pretty sm:text-2xl"
         >
-          Practise the{" "}
-          <Toggle
-            pressed={ended}
-            onPressedChange={setEnded}
-            aria-label={ended ? "Call ended. Ring again" : "Hang up the call"}
-            className={cn(
-              "relative -top-[0.06em] inline-flex h-[0.78em] gap-[0.14em] rounded-full px-[0.3em] align-middle font-(family-name:--font-display) text-[1em] italic before:hidden",
-              "shadow-[0_0.2em_0.5em_-0.15em_var(--glow)] transition-[background-color,transform,box-shadow] active:translate-y-[0.03em]",
-              ended
-                ? "bg-(--brand)! text-(--brand-foreground) [--glow:color-mix(in_oklch,var(--brand)_55%,transparent)] hover:text-(--brand-foreground) data-pressed:text-(--brand-foreground)"
-                : "bg-(--alarm)! text-(--alarm-foreground) [--glow:color-mix(in_oklch,var(--alarm)_70%,transparent)] hover:text-(--alarm-foreground)",
-            )}
-          >
-            {ended ? <CheckIcon className="size-[0.55em]! stroke-[2.5]" /> : <Handset className="size-[0.62em]!" />}
-            hang-up
-          </Toggle>{" "}
-          before the real call.
+          VoxShield gives older parents a practice scam call, so the real one
+          sounds familiar when it comes
         </h1>
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-          <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-            VoxShield rings your parent with a fake scam call and listens to how they answer. Saying no ends it with a
-            well done. Reading out the OTP ends it too, with the rule that keeps the money safe next time.
-          </p>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button variant="primary" size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/drill" />}>
-              Start a practice call
-            </Button>
-            <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="#scripts" />}>
-              See the scripts
-            </Button>
+
+        <div className="flex flex-col gap-8 rounded-[2rem] border border-border/70 bg-card/40 p-6 backdrop-blur-sm sm:p-10">
+          <div className="flex items-center gap-4">
+            <Caller live={!declined} />
+            <div
+              className="flex flex-col gap-0.5 font-mono text-[12px] tracking-widest uppercase"
+              aria-live="polite"
+            >
+              <span className="text-foreground">
+                {declined ? "call declined" : "unknown number"}
+              </span>
+              <span className="flex gap-2 text-muted-foreground">
+                <span>
+                  {declined ? "practice over" : SCRIPT_LABELS[current.id]}
+                </span>
+                <span>·</span>
+                <Roll text={clock(seconds)} />
+              </span>
+            </div>
+            <Voice live={!declined} />
+          </div>
+
+          <div className="min-h-[1.95em] text-[clamp(2.6rem,7.4vw,6.75rem)] max-sm:min-h-[2.9em]">
+            {declined ? (
+              <Words key="pass" text={EN.lines.pass} tone="app" />
+            ) : (
+              <Words key={line} text={current.text} tone="caller" />
+            )}
+            <span className="sr-only">
+              {declined ? EN.lines.pass : `A scam caller says: ${current.text}`}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <Steps
+              step={current.step}
+              total={EN.lines.scripts[current.id].length}
+              done={declined}
+            />
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={declined ? ring : () => setDeclined(true)}
+                className={cn(
+                  "grid size-16 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 motion-reduce:transition-none",
+                  declined
+                    ? "bg-(--brand) text-(--brand-foreground)"
+                    : "bg-(--alarm) text-(--alarm-foreground)"
+                )}
+              >
+                {declined ? (
+                  <RingIcon className="size-7" />
+                ) : (
+                  <EndCallIcon className="size-8" />
+                )}
+                <span className="sr-only">
+                  {declined ? "Ring again" : "Decline the call"}
+                </span>
+              </button>
+              <span className="max-w-[16rem] text-[14px] leading-snug text-muted-foreground">
+                {declined
+                  ? "Ring again to hear the next caller"
+                  : "Press decline, the way you would want your parent to"}
+              </span>
+            </div>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          <Flatline ended={ended} />
-          <div className="flex justify-between font-mono text-[11px] tracking-widest text-muted-foreground uppercase">
-            <span>{ended ? "caller cut off" : "scam caller"}</span>
-            <span>{ended ? "silence" : "your parent"}</span>
+
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
+            The app rings your parent from an unknown number and plays one of
+            three scripts out loud. If they refuse or hang up, the call ends
+            with a well done, and if they start reading out a code it stops and
+            tells them what a real caller would have taken.
+          </p>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              variant="primary"
+              size="lg"
+              className="h-12 px-6 text-[15px]"
+              render={<Link href="/drill" />}
+            >
+              Start a practice call
+            </Button>
+            <Button
+              size="lg"
+              className="h-12 px-6 text-[15px]"
+              render={<Link href="#scripts" />}
+            >
+              See the scripts
+            </Button>
           </div>
         </div>
       </div>
