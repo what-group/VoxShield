@@ -16,7 +16,7 @@ for (const run of runs) {
       await route.fulfill({ json: { text: replies.shift() ?? "hmm" } })
     })
 
-    await page.goto("/")
+    await page.goto("/drill")
     await page.getByRole("radio", { name: run.script }).click()
     await page.getByText("Start", { exact: true }).click()
 
