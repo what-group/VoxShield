@@ -13,7 +13,7 @@ import { MAX_REPORTS } from "@workspace/drill/constants"
 
 import { DemoPhone } from "./demo-phone"
 import { Link } from "./link"
-import { BillPoster, NoticePoster, OtpPoster } from "./posters"
+import { BillPoster, FamilyPoster, NoticePoster, OtpPoster } from "./posters"
 import { ReplyTester } from "./reply-tester"
 
 const STEPS = [
@@ -62,10 +62,11 @@ export function ScriptsSection() {
           Play the parent on each card and see how the drill ends when you give the caller what they want, and when you refuse.
         </p>
       </div>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         <OtpPoster />
         <BillPoster />
         <NoticePoster />
+        <FamilyPoster />
       </div>
     </section>
   )

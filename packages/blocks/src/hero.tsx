@@ -190,7 +190,7 @@ export function Hero() {
             </h1>
             <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
               VoxShield rings your parent from an unknown number and plays one
-              of three scripts out loud. If they refuse or hang up, the call
+              of four scripts out loud. If they refuse or hang up, the call
               ends with a well done, and if they start reading out a code it
               stops and tells them what a real caller would have taken.
             </p>
