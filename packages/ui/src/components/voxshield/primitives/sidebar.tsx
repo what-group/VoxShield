@@ -6,7 +6,7 @@ import type { StateOf } from "@ui-sdk/core"
 import * as React from "react"
 
 import { sidebar, type SidebarMenuButtonOptions, type SidebarOptions, type SidebarState } from "@workspace/ui/components/voxshield/core/sidebar-core"
-import { type ClassName, withClass } from "@workspace/ui/lib/class-name"
+import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
 
 const parts = createParts(sidebar, {

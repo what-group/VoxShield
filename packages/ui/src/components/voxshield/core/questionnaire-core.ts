@@ -165,7 +165,8 @@ const questionnaire = definePrimitive({
         const name = activeOf(state)
         if (!name || definitionOf(state, name)?.required) return false
         if (state.value[name] !== undefined) {
-          const { [name]: _dropped, ...rest } = state.value
+          const rest = { ...state.value }
+          delete rest[name]
           change("value", rest, { reason: "skip-press", event })
         }
         if (!store.get().skipped.includes(name)) store.set({ skipped: [...store.get().skipped, name] })

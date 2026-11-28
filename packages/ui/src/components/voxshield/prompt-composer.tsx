@@ -262,7 +262,8 @@ function PromptComposer({
     m?.abort?.abort()
     if (m?.url) URL.revokeObjectURL(m.url)
     setMeta((all) => {
-      const { [idOf(file)]: _gone, ...rest } = all
+      const rest = { ...all }
+      delete rest[idOf(file)]
       return rest
     })
     fileInput.removeFile(file)
