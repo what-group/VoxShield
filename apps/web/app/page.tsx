@@ -14,21 +14,22 @@ import { DemoPhone } from "@/components/site/demo-phone"
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader } from "@/components/site/header"
 import { Hero } from "@/components/site/hero"
+import { Marquee } from "@/components/site/marquee"
 import { BillPoster, NoticePoster, OtpPoster } from "@/components/site/posters"
 import { ReplyTester } from "@/components/site/reply-tester"
 import { MAX_REPORTS } from "@/lib/drill/constants"
 
 const STEPS = [
-  ["You set it up", "Pick the language, the voice and one of three scripts. Slow mode talks slower and waits longer."],
-  ["It rings", "A short practice line, then an incoming call from an unknown number."],
-  ["The caller pushes", "Four lines, each harder than the last. The app listens after every one."],
-  ["It ends on their answer", "A no, a hang-up or a call to family passes. A code or a payment stops it with one rule to remember."],
+  ["You set it up", "Choose a language, a voice and a script on your phone, and turn on slow mode if your parent needs more time to answer."],
+  ["It rings", "After a short line saying this is practice, the phone rings from an unknown number and your parent can answer or decline."],
+  ["The caller pushes", "The caller reads four lines that get more urgent, and the app listens for a reply after each one."],
+  ["It ends on their answer", "Saying no or calling family passes the drill, while giving a code or a payment stops it with the rule to remember."],
 ]
 
 const FACTS = [
-  ["0", "recordings kept. Replies are turned into text and dropped."],
-  [String(MAX_REPORTS), "reports at most, saved only in this browser."],
-  ["1930", "the cyber fraud helpline, read out after every stopped drill."],
+  ["0", "recordings kept, because each reply is turned into text and then discarded"],
+  [String(MAX_REPORTS), "reports at most, and they stay in this browser"],
+  ["1930", "the cyber fraud helpline your parent hears after a stopped drill"],
 ]
 
 function Kicker({ index, children }: { index: string; children: React.ReactNode }) {
@@ -57,16 +58,19 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main className="flex flex-col gap-32 pb-32">
-        <Hero />
+        <div className="flex flex-col gap-16">
+          <Hero />
+          <Marquee />
+        </div>
 
         <section id="scripts" aria-labelledby="scripts-title" className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-12 px-4 sm:px-6">
           <div className="flex flex-col gap-5">
             <Kicker index="01">the scripts</Kicker>
             <Display id="scripts-title" className="max-w-4xl">
-              Three calls. Each one ends by asking for something.
+              Every script ends with the caller asking for a code or for money
             </Display>
             <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-              Play the parent. Give the scammer what they want, or don&apos;t, and see how each drill ends.
+              Play the parent on each card and see how the drill ends when you give the caller what they want, and when you refuse.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -80,10 +84,10 @@ export default function HomePage() {
           <DemoPhone className="lg:order-2" />
           <div className="flex flex-col gap-5">
             <Kicker index="02">the call</Kicker>
-            <Display id="call-title">Then hand over the phone.</Display>
+            <Display id="call-title">What your parent sees on the call</Display>
             <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground">
-              This is the screen your parent holds: one big caption, a status line, and an incoming call they can take or
-              decline. In the real drill they answer out loud. Here, tap through it.
+              Your parent holds a screen with one large caption and the call buttons. In the real drill they answer out
+              loud, and in this demo you can tap through the same call.
             </p>
           </div>
         </section>
@@ -92,11 +96,11 @@ export default function HomePage() {
           <div className="flex flex-col gap-5">
             <Kicker index="03">the rules</Kicker>
             <Display id="rules-title" className="max-w-4xl">
-              &ldquo;I won&apos;t tell you&rdquo; passes. &ldquo;Let me tell you&rdquo; doesn&apos;t.
+              "I won&apos;t tell you" passes and "let me tell you" stops the call
             </Display>
             <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-              No AI decides the result. Each reply is checked against word lists for its language, so the same answer always
-              gets the same verdict. These are the real lists, running in your browser.
+              Each reply is turned into text and checked against word lists for its language, with no AI model involved, so
+              the same answer always gets the same result. The tester below runs those lists in your browser.
             </p>
           </div>
           <ReplyTester />
@@ -105,7 +109,7 @@ export default function HomePage() {
         <section aria-labelledby="how-title" className="mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 md:grid-cols-[1fr_1.2fr]">
           <div className="flex flex-col gap-5">
             <Kicker index="04">the drill</Kicker>
-            <Display id="how-title">Short enough to run all three in one sitting.</Display>
+            <Display id="how-title">How one drill goes</Display>
           </div>
           <Timeline
             aria-label="How a drill goes"
@@ -135,7 +139,7 @@ export default function HomePage() {
 
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="relative flex flex-col items-start gap-8 overflow-hidden rounded-[2rem] bg-(--brand) p-8 text-(--brand-foreground) sm:p-14">
-            <Display className="max-w-3xl">Take one call yourself before you hand the phone over.</Display>
+            <Display className="max-w-3xl">Take one call yourself before you hand the phone over</Display>
             <Button size="lg" className="h-12 px-6 text-[15px] [--button-face:var(--brand-foreground)] [--button-ink:var(--brand)]" render={<Link href="/drill" />}>
               Start a practice call
             </Button>
