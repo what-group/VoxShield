@@ -1,0 +1,77 @@
+:root {
+  --brand: oklch(0.9 0.2 125);
+  --brand-foreground: oklch(0.16 0 0);
+  --alarm: oklch(0.64 0.22 33);
+  --alarm-foreground: oklch(0.99 0.01 33);
+  --safe: oklch(0.72 0.17 150);
+  --safe-foreground: oklch(0.2 0.05 150);
+  --lcd: oklch(0.8 0.12 128);
+  --lcd-foreground: oklch(0.27 0.06 135);
+  --paper: oklch(0.95 0.025 85);
+  --paper-foreground: oklch(0.24 0.02 60);
+  --paper-line: oklch(0.82 0.03 80);
+  --notice: oklch(0.36 0.11 262);
+  --notice-foreground: oklch(0.96 0.02 262);
+  --bulb: oklch(0.88 0.16 92);
+}
+
+:root,
+.dark {
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --ring: var(--brand);
+}
+
+@keyframes vs-wave {
+  from {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes vs-stamp {
+  from {
+    transform: rotate(-14deg) scale(1.9);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-14deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes vs-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes vs-wave {
+    from {
+      opacity: 0.5;
+    }
+    to {
+      opacity: 0.5;
+    }
+  }
+  @keyframes vs-shake {
+    from {
+      transform: none;
+    }
+    to {
+      transform: none;
+    }
+  }
+}
