@@ -2,7 +2,7 @@
 
 VoxShield is a mobile web app that runs practice scam calls for older parents. An adult child picks a script and a language on their phone and hands it over. The parent answers a scripted caller out loud, and the drill ends when they refuse, hang up, or start to share a code or a payment.
 
-Replies are transcribed by Wispr Flow and judged by fixed word rules for each language. No language model is involved, and no audio or transcript is stored.
+Replies are transcribed by Wispr Flow when a key is configured, or by the browser's own speech recognition when it is not, and judged by fixed word rules for each language. No language model is involved, and no audio or transcript is stored.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Requirements:
 
 - Node.js 20.9 or newer
 - pnpm 11
-- A Wispr Flow API key
+- A Wispr Flow API key, if you want Wispr transcription
 - Google Chrome, for the end-to-end tests
 
 ```bash
@@ -32,7 +32,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm dev
 ```
 
-Set `WISPR_API_KEY` in `apps/web/.env.local`. The landing page runs on `http://localhost:3000` and the drill on `/drill`.
+Set `WISPR_API_KEY` in `apps/web/.env.local` to use Wispr Flow. Without it, the drill uses the browser's speech recognition, which works in Chrome on desktop and Android. The landing page runs on `http://localhost:3000` and the drill on `/drill`.
 
 `predev` and `prebuild` run `apps/web/vad-assets.mjs`, which copies the Silero voice activity model and the ONNX Runtime WebAssembly files into `apps/web/public/vad`. That folder is generated and ignored by lint.
 
@@ -55,7 +55,7 @@ Run from the repository root. Turborepo runs each task in every package that def
 
 | Name | Required | Purpose |
 | --- | --- | --- |
-| `WISPR_API_KEY` | Yes | Server-side key for Wispr Flow transcription. Without it, every transcription fails and drills fall back to buttons. |
+| `WISPR_API_KEY` | No | Server-side key for Wispr Flow transcription. Without it, `/drill` uses the browser's speech recognition. |
 | `UPSTASH_REDIS_REST_URL` | In production | Redis for rate limiting `/api/transcribe` |
 | `UPSTASH_REDIS_REST_TOKEN` | In production | Token for the same Redis database |
 
@@ -102,6 +102,10 @@ The drill is one reducer in `lib/drill/machine.ts`. Each state carries a `phase`
 Slow mode sets the speech rate to 0.8 and the end-of-speech silence to 4.5 s instead of 3 s.
 
 The drill switches to buttons and keeps its place when there is no microphone, when the microphone is lost, or after two transcription failures in a row.
+
+### Speech engines
+
+`app/drill/page.tsx` picks the engine on the server. With `WISPR_API_KEY` set, the hook records each reply with the Silero voice activity model and sends it to `/api/transcribe`. Without it, `lib/voice/recognize.ts` runs the browser's `SpeechRecognition` for each listening window, using an `-IN` locale for Indian languages, and passes the text to the same reducer. A browser without `SpeechRecognition` falls back to buttons.
 
 ### Results
 
@@ -160,6 +164,6 @@ To add a language, copy `scripts/en.json` to `scripts/<code>.json`, translate ev
 
 ## Deployment
 
-- Set all three environment variables. Without Upstash the transcribe route refuses requests in production.
+- To use Wispr Flow, set all three environment variables. Without Upstash the transcribe route refuses requests in production. Without a Wispr key, the drill uses browser speech recognition and the route is not called.
 - Mark a language file as reviewed before you expect it to appear.
 - The app must be served over HTTPS for microphone access.
