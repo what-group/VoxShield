@@ -33,6 +33,12 @@
   }
 }
 
+@keyframes vs-scroll {
+  to {
+    transform: translateX(360px);
+  }
+}
+
 @keyframes vs-stamp {
   from {
     transform: rotate(-14deg) scale(1.9);
