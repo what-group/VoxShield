@@ -1,6 +1,6 @@
 import { announce, type ChangeDetails, createChange, definePrimitive, elements } from "@ui-sdk/core"
 
-type DataTableRow = any
+type DataTableRow = unknown
 
 type DataTableSortDirection = "ascending" | "descending"
 
@@ -124,7 +124,8 @@ const defaultRowId = (row: DataTableRow, index: number) => {
 function valueOf(column: DataTableColumn, row: DataTableRow): unknown {
   const { accessor } = column
   if (typeof accessor === "function") return accessor(row)
-  return row?.[(accessor ?? column.id) as string]
+  if (row === null || row === undefined) return undefined
+  return (row as Record<string, unknown>)[(accessor ?? column.id) as string]
 }
 
 function textOf(value: unknown): string {
