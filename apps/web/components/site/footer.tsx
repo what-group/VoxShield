@@ -10,7 +10,7 @@ const links = [
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
+    <footer className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
       <Separator />
       <div className="flex flex-col gap-4 pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
         <p className="max-w-md text-pretty">
