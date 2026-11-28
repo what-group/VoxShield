@@ -7,19 +7,11 @@ import { Button } from "@workspace/ui/components/voxshield/button"
 import { cascadeChildren, cascadeKeyframes } from "@workspace/ui/lib/styles"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { RESULT_LABELS } from "@/lib/drill/labels"
+import { RESULT_BADGES, RESULT_LABELS } from "@/lib/drill/labels"
 import { initialState, reducer, type Button as Press, type State } from "@/lib/drill/machine"
 import { EN } from "@/lib/site/pack"
 
 type Choice = [Press, string, "default" | "primary" | "destructive"]
-
-const BADGES = {
-  pass: "success",
-  stop: "destructive",
-  partial: "secondary",
-  incomplete: "outline",
-  cancelled: "outline",
-} as const
 
 function delay(state: State): number | null {
   const { task } = state
@@ -132,7 +124,7 @@ function Screen({ state, press, start, reset }: { state: State; press: (button: 
   const result = tag === "closing" || tag === "done" ? state.phase.result : "incomplete"
   return (
     <>
-      <Badge variant={BADGES[result]}>{RESULT_LABELS[result]}</Badge>
+      <Badge variant={RESULT_BADGES[result]}>{RESULT_LABELS[result]}</Badge>
       <p className="text-lg leading-snug font-medium text-pretty">{caption || "The drill was cancelled."}</p>
       {tag === "done" && (
         <Button className="mt-auto h-11 w-full" onClick={reset}>

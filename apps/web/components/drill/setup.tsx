@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch, SwitchThumb } from "@workspace/ui/components/voxshield/switch"
 
 import { Reports } from "@/components/drill/reports"
+import { LogoMark } from "@/components/site/logo"
 import { speechRate } from "@/lib/drill/constants"
 import { languageName, SCRIPT_LABELS } from "@/lib/drill/labels"
 import type { Config } from "@/lib/drill/machine"
@@ -65,7 +66,8 @@ export function Setup({ packs, reports, onStart }: Props) {
     <main className="mx-auto flex min-h-svh max-w-lg flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">
-          <Link href="/" className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href="/" className="inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <LogoMark className="size-8" />
             VoxShield
           </Link>
         </h1>

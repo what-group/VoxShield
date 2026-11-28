@@ -19,3 +19,11 @@ export function languageName(lang: string): string {
   const native = new Intl.DisplayNames([lang], { type: "language" }).of(lang) ?? lang
   return native === english ? english : `${native} (${english})`
 }
+
+export const RESULT_BADGES = {
+  pass: "success",
+  stop: "destructive",
+  partial: "secondary",
+  incomplete: "outline",
+  cancelled: "outline",
+} as const satisfies Record<Result, string>
