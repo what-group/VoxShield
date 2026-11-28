@@ -1,168 +1,142 @@
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/voxshield/button"
+import {
+  Timeline,
+  TimelineConnector,
+  TimelineDescription,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTitle,
+} from "@workspace/ui/components/voxshield/timeline"
 
 import { DemoPhone } from "@/components/site/demo-phone"
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader } from "@/components/site/header"
+import { Hero } from "@/components/site/hero"
+import { BillPoster, NoticePoster, OtpPoster } from "@/components/site/posters"
 import { ReplyTester } from "@/components/site/reply-tester"
-import { LINES_PER_SCRIPT } from "@/lib/drill/constants"
-import { SCRIPT_IDS, type ScriptId } from "@/lib/drill/types"
-import { EN } from "@/lib/site/pack"
-
-const POSTERS: Record<ScriptId, { name: string; plot: string }> = {
-  kyc: {
-    name: "an expired kyc",
-    plot: "The bank says your account closes tonight unless you act now.",
-  },
-  power: {
-    name: "a ₹500 power bill",
-    plot: "The electricity office says the lights go off tonight over an unpaid bill.",
-  },
-  arrest: {
-    name: "a parcel in your name",
-    plot: "The police say they found drugs in it and you are about to be arrested.",
-  },
-}
+import { MAX_REPORTS } from "@/lib/drill/constants"
 
 const STEPS = [
-  ["You set it up", "Language, voice and one of three scripts. Slow mode talks slower and waits longer."],
-  ["They pick up", "A short practice line, then the phone rings from an unknown number."],
+  ["You set it up", "Pick the language, the voice and one of three scripts. Slow mode talks slower and waits longer."],
+  ["It rings", "A short practice line, then an incoming call from an unknown number."],
   ["The caller pushes", "Four lines, each harder than the last. The app listens after every one."],
-  ["The call ends", "With a well done, or with a stop and one rule to remember."],
+  ["It ends on their answer", "A no, a hang-up or a call to family passes. A code or a payment stops it with one rule to remember."],
 ]
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="font-mono text-[12px] tracking-wide text-muted-foreground uppercase">{children}</p>
+const FACTS = [
+  ["0", "recordings kept. Replies are turned into text and dropped."],
+  [String(MAX_REPORTS), "reports at most, saved only in this browser."],
+  ["1930", "the cyber fraud helpline, read out after every stopped drill."],
+]
+
+function Kicker({ index, children }: { index: string; children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-3 font-mono text-[12px] tracking-widest text-muted-foreground uppercase">
+      <span className="text-(--brand)">{index}</span>
+      <span className="h-px w-8 bg-border" />
+      {children}
+    </p>
+  )
+}
+
+function Display({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className={`font-(family-name:--font-display) text-[clamp(2.6rem,6vw,5rem)] leading-[0.95] tracking-[-0.01em] text-balance ${className ?? ""}`}
+    >
+      {children}
+    </h2>
+  )
 }
 
 export default function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-col gap-28 pb-28">
-        <section
-          aria-labelledby="hero"
-          className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-[1.25fr_1fr]"
-        >
-          <div className="flex flex-col gap-7">
-            <Eyebrow>Scam-call drills for older parents</Eyebrow>
-            <h1
-              id="hero"
-              className="text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-balance"
-            >
-              Let them hang up on a fake scammer first.
-            </h1>
+      <main className="flex flex-col gap-32 pb-32">
+        <Hero />
+
+        <section id="scripts" aria-labelledby="scripts-title" className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-12 px-4 sm:px-6">
+          <div className="flex flex-col gap-5">
+            <Kicker index="01">the scripts</Kicker>
+            <Display id="scripts-title" className="max-w-4xl">
+              Three calls. Each one ends by asking for something.
+            </Display>
             <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-              VoxShield plays a scam call on your phone and your parent answers out loud. Refuse, and the call ends with a
-              well done. Start reading out the OTP, and it stops right there and says what a real caller was after.
+              Play the parent. Give the scammer what they want, or don&apos;t, and see how each drill ends.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/drill" />}>
-                Start a practice call
-              </Button>
-              <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/#scripts" />}>
-                How a call goes
-              </Button>
-            </div>
           </div>
-          <DemoPhone />
+          <div className="grid gap-6 md:grid-cols-3">
+            <OtpPoster />
+            <BillPoster />
+            <NoticePoster />
+          </div>
         </section>
 
-        <section aria-labelledby="scripts" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
-          <div className="flex flex-col gap-3">
-            <Eyebrow>Three scripts</Eyebrow>
-            <h2 id="scripts" className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-              Each one ends by asking for something you should never give.
-            </h2>
+        <section aria-labelledby="call-title" className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
+          <DemoPhone className="lg:order-2" />
+          <div className="flex flex-col gap-5">
+            <Kicker index="02">the call</Kicker>
+            <Display id="call-title">Then hand over the phone.</Display>
+            <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground">
+              This is the screen your parent holds: one big caption, a status line, and an incoming call they can take or
+              decline. In the real drill they answer out loud. Here, tap through it.
+            </p>
           </div>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {SCRIPT_IDS.map((id, index) => (
-              <li
-                key={id}
-                className="flex min-h-[26rem] flex-col justify-between gap-8 rounded-3xl bg-card p-6 ring-1 ring-border transition-transform duration-[calc(300ms*var(--vs-speed,1))] ease-spring hover:-translate-y-1 motion-reduce:transition-none"
-              >
-                <div className="flex items-baseline justify-between gap-4 font-mono text-[12px] text-muted-foreground">
-                  <span>{POSTERS[id].name}</span>
-                  <span className="tabular-nums">
-                    0{index + 1} / 0{SCRIPT_IDS.length}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-4">
-                  <p className="text-muted-foreground">{POSTERS[id].plot}</p>
-                  <p className="text-3xl leading-[1.1] font-semibold tracking-tight text-balance">
-                    &ldquo;{EN.lines.scripts[id][LINES_PER_SCRIPT - 1]}&rdquo;
-                  </p>
-                </div>
-                <p className="border-t border-border pt-4 text-[14px]">
-                  <span className="text-muted-foreground">They hear at the end: </span>
-                  {EN.lines.tips[id]}
-                </p>
-              </li>
-            ))}
-          </ol>
         </section>
 
-        <section aria-labelledby="reply" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
-          <div className="flex max-w-3xl flex-col gap-4">
-            <Eyebrow>Try the rules</Eyebrow>
-            <h2 id="reply" className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+        <section id="rules" aria-labelledby="rules-title" className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-12 px-4 sm:px-6">
+          <div className="flex flex-col gap-5">
+            <Kicker index="03">the rules</Kicker>
+            <Display id="rules-title" className="max-w-4xl">
               &ldquo;I won&apos;t tell you&rdquo; passes. &ldquo;Let me tell you&rdquo; doesn&apos;t.
-            </h2>
-            <p className="text-lg leading-relaxed text-pretty text-muted-foreground">
-              Every reply is turned into text and checked against word lists for that language, so the same answer always
-              gets the same result. These are the real lists, running in your browser.
+            </Display>
+            <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
+              No AI decides the result. Each reply is checked against word lists for its language, so the same answer always
+              gets the same verdict. These are the real lists, running in your browser.
             </p>
           </div>
           <ReplyTester />
         </section>
 
-        <section aria-labelledby="steps" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 sm:px-6">
-          <h2 id="steps" className="text-2xl font-semibold tracking-tight">
-            How a call goes
-          </h2>
-          <ol className="grid gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-labelledby="how-title" className="mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 md:grid-cols-[1fr_1.2fr]">
+          <div className="flex flex-col gap-5">
+            <Kicker index="04">the drill</Kicker>
+            <Display id="how-title">Short enough to run all three in one sitting.</Display>
+          </div>
+          <Timeline
+            aria-label="How a drill goes"
+            className="[--timeline-complete:var(--brand)] [--timeline-current:var(--brand)]"
+          >
             {STEPS.map(([title, body], index) => (
-              <li key={title} className="flex flex-col gap-3 bg-background p-6">
-                <span className="font-mono text-[40px] leading-none font-medium tracking-tighter text-muted-foreground tabular-nums">
-                  {index + 1}
-                </span>
-                <h3 className="font-semibold">{title}</h3>
-                <p className="leading-relaxed text-pretty text-muted-foreground">{body}</p>
-              </li>
+              <TimelineItem key={title} status={index === STEPS.length - 1 ? "current" : "complete"}>
+                <TimelineMarker />
+                <TimelineConnector />
+                <TimelineTitle className="text-[17px]">{title}</TimelineTitle>
+                <TimelineDescription className="text-[15px] leading-relaxed">{body}</TimelineDescription>
+              </TimelineItem>
             ))}
-          </ol>
+          </Timeline>
         </section>
 
-        <section aria-labelledby="privacy" className="mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 md:grid-cols-2">
-          <div className="flex flex-col gap-3">
-            <h2 id="privacy" className="text-2xl font-semibold tracking-tight">
-              What it keeps
-            </h2>
-            <p className="leading-relaxed text-pretty text-muted-foreground">
-              Replies go to Wispr Flow, a speech-to-text service, and come back as text. Neither the audio nor the text is
-              saved, and numbers are hidden on screen in case a real OTP slips out. The browser keeps a short report of
-              each drill: the script, the result, the time and the caller&apos;s last line.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            <h2 id="fallback" className="text-2xl font-semibold tracking-tight">
-              When the voice part fails
-            </h2>
-            <p className="leading-relaxed text-pretty text-muted-foreground">
-              With no microphone, a blocked permission or two failed transcriptions in a row, the call switches to the big
-              buttons from the demo above and carries on from the same line. A phone without a voice for the language
-              shows the caller&apos;s lines as captions.
-            </p>
-          </div>
+        <section aria-label="What it keeps" className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <dl className="grid gap-px overflow-hidden rounded-[2rem] bg-border ring-1 ring-border md:grid-cols-3">
+            {FACTS.map(([value, label]) => (
+              <div key={value} className="flex flex-col gap-3 bg-background p-8">
+                <dt className="font-(family-name:--font-display) text-7xl leading-none text-(--brand)">{value}</dt>
+                <dd className="max-w-[26ch] leading-relaxed text-pretty text-muted-foreground">{label}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col items-start gap-6 rounded-3xl bg-primary p-8 text-primary-foreground sm:p-12">
-            <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-              Take one call yourself before you hand the phone over.
-            </h2>
-            <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/drill" />}>
+          <div className="relative flex flex-col items-start gap-8 overflow-hidden rounded-[2rem] bg-(--brand) p-8 text-(--brand-foreground) sm:p-14">
+            <Display className="max-w-3xl">Take one call yourself before you hand the phone over.</Display>
+            <Button size="lg" className="h-12 px-6 text-[15px] [--button-face:var(--brand-foreground)] [--button-ink:var(--brand)]" render={<Link href="/drill" />}>
               Start a practice call
             </Button>
           </div>
