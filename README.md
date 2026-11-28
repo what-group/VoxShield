@@ -36,6 +36,12 @@ Set `WISPR_API_KEY` in `apps/web/.env.local` to use Wispr Flow. Without it, the 
 
 `predev` and `prebuild` run `apps/web/vad-assets.mjs`, which copies the Silero voice activity model and the ONNX Runtime WebAssembly files into `apps/web/public/vad`. That folder is generated and ignored by lint.
 
+The `.claude` folder is not tracked. `skills-lock.json` pins the ui-sdk agent skill, and you can install it with:
+
+```bash
+npx skills@latest add vercel-labs/ui --skill ui-sdk
+```
+
 Browsers only expose the microphone on secure origins. `localhost` qualifies. To test on a phone, serve the dev server over HTTPS, for example through a tunnel.
 
 ## Commands
