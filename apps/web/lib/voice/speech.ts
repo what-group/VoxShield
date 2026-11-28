@@ -1,6 +1,7 @@
 export function voicesFor(lang: string): SpeechSynthesisVoice[] {
   if (typeof speechSynthesis === "undefined") return []
-  return speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().split(/[-_]/)[0] === lang)
+  const matching = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().split(/[-_]/)[0] === lang)
+  return [...new Map(matching.map((voice) => [voice.voiceURI, voice])).values()]
 }
 
 export function onVoicesChanged(listener: () => void): () => void {
