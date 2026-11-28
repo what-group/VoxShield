@@ -48,6 +48,7 @@
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
   },
   "keywords": {
+    "family": ["ask my son", "ask my daughter", "ask my family", "tell my son", "tell my daughter", "call my son", "call my daughter", "check with my family", "code word", "call you back", "call back", "call him back", "call her back", "saved number"],
     "code": ["otp", "pin", "cvv", "password"],
     "money": ["sent", "paid", "transferred", "payment done", "done the payment"],
     "aboutToShare": [

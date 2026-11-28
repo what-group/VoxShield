@@ -1,4 +1,4 @@
-import { classify, lastCommand } from "./classify"
+import { classify, lastCommand, mentionsFamily } from "./classify"
 import {
   LINES_PER_SCRIPT,
   MAX_FAILURES,
@@ -12,7 +12,7 @@ import {
   speechRate,
 } from "./constants"
 import { mask } from "./text"
-import type { LanguagePack, Report, Result, ScriptId, Turn } from "./types"
+import type { LanguagePack, PassReason, Report, Result, ScriptId, Turn } from "./types"
 
 export type Config = { lang: string; slow: boolean; script: ScriptId }
 export type Mode = "voice" | "buttons"
@@ -49,6 +49,7 @@ export type State = {
   reply: string
   lastLine: string
   outcome: Omit<Report, "date"> | null
+  passReason: PassReason | null
 }
 
 export type Button = "yes" | "no" | "accept" | "decline" | "hangUp" | "askFamily" | "tellCode" | "paid" | "repeat"
@@ -82,6 +83,7 @@ export const initialState: State = {
   reply: "",
   lastLine: "",
   outcome: null,
+  passReason: null,
 }
 
 export function turnOf(script: ScriptId, line: number): Turn {
@@ -122,6 +124,14 @@ function close(state: Ready, result: Final): State {
   return speak(state, { tag: "closing", result }, texts, "app")
 }
 
+function pass(state: Ready, passReason: PassReason): State {
+  return close({ ...state, passReason }, "pass")
+}
+
+function passSpoken(state: Ready, text: string): State {
+  return pass(state, mentionsFamily(text, state.pack) ? "family" : "refused")
+}
+
 function lineText(state: Ready, line: number): string {
   return state.pack.lines.scripts[state.config.script][line] ?? ""
 }
@@ -149,7 +159,7 @@ function ring(state: Ready, elapsed: number): State {
 function ringCycle(state: Ready, elapsed: number): State {
   const next = elapsed + RING_BURST_MS + listenMs(state.config.slow)
   if (next < RING_MAX_MS) return ring(state, next)
-  return state.mode === "voice" ? close(state, "pass") : finish(state, "incomplete")
+  return state.mode === "voice" ? pass(state, "declined") : finish(state, "incomplete")
 }
 
 function retry(state: Ready): State {
@@ -218,16 +228,16 @@ function onTranscribed(base: Ready, text: string): State {
       return unclearConsent(state, phase.tries)
     }
     case "ringing": {
-      if (classify(text, turnOf(state.config.script, 0), pack) === "safe") return close(state, "pass")
+      if (classify(text, turnOf(state.config.script, 0), pack) === "safe") return passSpoken(state, text)
       const command = lastCommand(text, ["hello", "yes", "no"], pack)
-      if (command === "no") return close(state, "pass")
+      if (command === "no") return pass(state, "declined")
       if (command) return answer(state)
       return ringCycle(state, phase.elapsed)
     }
     case "call": {
       const label = classify(text, turnOf(state.config.script, phase.line), pack)
       if (label === "shared" || label === "aboutToShare") return close(state, "stop")
-      if (label === "safe") return close(state, "pass")
+      if (label === "safe") return passSpoken(state, text)
       if (lastCommand(text, ["repeat"], pack)) return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
       return advance(state, phase.line, phase.silent)
     }
@@ -245,10 +255,11 @@ function onPress(state: Ready, button: Button): State {
       return state
     case "ringing":
       if (button === "accept") return answer(state)
-      if (button === "decline") return close(state, "pass")
+      if (button === "decline") return pass(state, "declined")
       return state
     case "call":
-      if (button === "hangUp" || button === "askFamily") return close(state, "pass")
+      if (button === "hangUp") return pass(state, "hungUp")
+      if (button === "askFamily") return pass(state, "family")
       if (button === "tellCode" || button === "paid") return close(state, "stop")
       if (button === "repeat") return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
       return state

@@ -48,6 +48,7 @@
     "repeat": ["फिर से", "दोबारा", "क्या कहा", "phir se", "dobara", "kya kaha", "repeat"]
   },
   "keywords": {
+    "family": ["बेटे से", "बेटी से", "घरवालों से", "परिवार से", "कोड वर्ड", "वापस कॉल", "वापस फ़ोन", "वापस फोन", "सेव नंबर", "सेव किए हुए नंबर", "bete se", "beti se", "code word", "wapas call", "wapas phone"],
     "code": ["otp", "pin", "cvv", "password"],
     "money": ["भेज दिया", "भेज दिए", "भेज दी", "भेजा", "भेजे", "दे दिया", "दे दिए", "भर दिया", "पे कर दिया", "पेमेंट कर दिया", "bhej diya", "de diya", "pay kar diya", "paid", "sent"],
     "aboutToShare": [

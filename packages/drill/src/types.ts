@@ -4,11 +4,12 @@ export type ScriptId = (typeof SCRIPT_IDS)[number]
 export const COMMANDS = ["yes", "no", "hello", "repeat"] as const
 export type Command = (typeof COMMANDS)[number]
 
-export const KEYWORD_GROUPS = ["code", "money", "aboutToShare", "safe", "call", "you", "currency", "time"] as const
+export const KEYWORD_GROUPS = ["code", "money", "aboutToShare", "safe", "call", "you", "currency", "time", "family"] as const
 export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 
 export type Result = "pass" | "stop" | "partial" | "incomplete" | "cancelled"
 export type Label = "shared" | "aboutToShare" | "safe" | "neutral"
+export type PassReason = "hungUp" | "refused" | "family" | "declined"
 
 export type Lines = {
   consent: string

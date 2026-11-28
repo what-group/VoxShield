@@ -236,3 +236,27 @@ describe("turns", () => {
     expect(turnOf(script, line)).toEqual(turn)
   })
 })
+
+describe("pass reasons", () => {
+  test.each([
+    ["I will ask my son", "family"],
+    ["I will not tell you", "refused"],
+  ])("%s gives %s", (reply, reason) => {
+    expect(run(onLine(1), finished, said(reply)).passReason).toBe(reason)
+  })
+
+  test.each([
+    ["hangUp", "hungUp"],
+    ["askFamily", "family"],
+  ] as const)("the %s button gives %s", (button, reason) => {
+    expect(run(onLine(1), { type: "press", button }).passReason).toBe(reason)
+  })
+
+  test("declining the call gives declined", () => {
+    expect(run(consented(), { type: "press", button: "decline" }).passReason).toBe("declined")
+  })
+
+  test("a stop has no pass reason", () => {
+    expect(run(onLine(1), { type: "press", button: "tellCode" }).passReason).toBeNull()
+  })
+})
