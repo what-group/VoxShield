@@ -21,6 +21,7 @@ type Final = Exclude<Result, "cancelled">
 export type Phase =
   | { tag: "setup" }
   | { tag: "consent"; tries: number }
+  | { tag: "agreed" }
   | { tag: "ringing"; elapsed: number }
   | { tag: "call"; line: number; repeats: number; silent: number }
   | { tag: "closing"; result: Final }
@@ -50,12 +51,15 @@ export type State = {
   lastLine: string
   outcome: Omit<Report, "date"> | null
   passReason: PassReason | null
+  enrolling: boolean
 }
 
 export type Button = "yes" | "no" | "accept" | "decline" | "hangUp" | "askFamily" | "tellCode" | "paid" | "repeat"
 
+export type Entry = "consent" | "enrol" | "answered" | "declined"
+
 export type Event =
-  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean }
+  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry?: Entry }
   | { type: "finished"; seq: number }
   | { type: "heard"; seq: number; audio: Float32Array }
   | { type: "silence"; seq: number }
@@ -84,6 +88,7 @@ export const initialState: State = {
   lastLine: "",
   outcome: null,
   passReason: null,
+  enrolling: false,
 }
 
 export function turnOf(script: ScriptId, line: number): Turn {
@@ -181,6 +186,18 @@ function answer(state: Ready): State {
   return sayLine(state, 0, 0, 0)
 }
 
+function agree(state: Ready): State {
+  return state.enrolling ? go(state, { tag: "agreed" }, { kind: "idle" }) : ring(state, 0)
+}
+
+function enter(state: Ready, entry: Entry): State {
+  if (entry === "answered") return answer(state)
+  if (entry === "declined") return pass(state, "declined")
+  const enrolling = entry === "enrol"
+  const text = enrolling ? state.pack.lines.surprise : state.pack.lines.consent
+  return speak({ ...state, enrolling }, { tag: "consent", tries: 0 }, [text], "app")
+}
+
 function onFinished(state: Ready): State {
   const { phase, task } = state
   switch (phase.tag) {
@@ -223,7 +240,7 @@ function onTranscribed(base: Ready, text: string): State {
   switch (phase.tag) {
     case "consent": {
       const command = lastCommand(text, ["yes", "no"], pack)
-      if (command === "yes") return ring(state, 0)
+      if (command === "yes") return agree(state)
       if (command === "no") return finish(state, "cancelled")
       return unclearConsent(state, phase.tries)
     }
@@ -250,7 +267,7 @@ function onPress(state: Ready, button: Button): State {
   const { phase } = state
   switch (phase.tag) {
     case "consent":
-      if (button === "yes") return ring(state, 0)
+      if (button === "yes") return agree(state)
       if (button === "no") return finish(state, "cancelled")
       return state
     case "ringing":
@@ -309,10 +326,10 @@ export function reducer(state: State, event: Event): State {
       pack: event.pack,
       mode: event.mic ? "voice" : "buttons",
     }
-    return speak(ready, { tag: "consent", tries: 0 }, [event.pack.lines.consent], "app")
+    return enter(ready, event.entry ?? "consent")
   }
   if (event.type === "reset") return { ...initialState, seq: state.seq + 1, drill: state.drill }
-  if (!isReady(state) || state.phase.tag === "setup" || state.phase.tag === "done") return state
+  if (!isReady(state) || ["setup", "agreed", "done"].includes(state.phase.tag)) return state
   switch (event.type) {
     case "finished":
       return current(state, event.seq) && TIMED.includes(state.task.kind) ? onFinished(state) : state

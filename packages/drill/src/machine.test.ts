@@ -260,3 +260,36 @@ describe("pass reasons", () => {
     expect(run(onLine(1), { type: "press", button: "tellCode" }).passReason).toBeNull()
   })
 })
+
+describe("surprise entries", () => {
+  const entered = (entry: "enrol" | "answered" | "declined") =>
+    reducer(initialState, { type: "start", config: { lang: "en", slow: false, script: "family" }, pack: packs.en, mic: true, entry })
+
+  test("enrolling asks for consent to surprise calls", () => {
+    expect(entered("enrol").task).toMatchObject({ texts: [packs.en.lines.surprise] })
+  })
+
+  test("a spoken yes while enrolling agrees without ringing", () => {
+    const state = run(entered("enrol"), finished, said("i agree"))
+    expect(state.phase).toEqual({ tag: "agreed" })
+    expect(state.outcome).toBeNull()
+  })
+
+  test("the yes button while enrolling agrees", () => {
+    expect(run(entered("enrol"), { type: "press", button: "yes" }).phase).toEqual({ tag: "agreed" })
+  })
+
+  test("refusing enrolment cancels", () => {
+    expect(run(entered("enrol"), finished, said("no")).phase).toEqual({ tag: "done", result: "cancelled" })
+  })
+
+  test("an answered surprise call starts on the first line", () => {
+    expect(entered("answered").task).toMatchObject({ texts: [packs.en.lines.scripts.family[0]] })
+  })
+
+  test("a declined surprise call passes", () => {
+    const state = run(entered("declined"), finished)
+    expect(state.phase).toEqual({ tag: "done", result: "pass" })
+    expect(state.passReason).toBe("declined")
+  })
+})

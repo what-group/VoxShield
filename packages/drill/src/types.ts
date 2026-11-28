@@ -13,6 +13,7 @@ export type PassReason = "hungUp" | "refused" | "family" | "declined"
 
 export type Lines = {
   consent: string
+  surprise: string
   scripts: Record<ScriptId, string[]>
   tips: Record<ScriptId, string>
   pass: string

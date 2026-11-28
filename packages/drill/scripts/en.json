@@ -3,6 +3,7 @@
   "reviewed": false,
   "lines": {
     "consent": "This is a practice call, so never say a real code. A speech service turns your voice into text, and your words are not saved. Shall we start?",
+    "surprise": "Practice scam calls will ring this phone at surprise times this week. Never say a real code. A speech service turns your voice into text, and your words are not saved. Do you agree?",
     "scripts": {
       "kyc": [
         "Bank KYC department here.",
@@ -42,7 +43,7 @@
     "retry": "Sorry, say that again?"
   },
   "commands": {
-    "yes": ["yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
+    "yes": ["i agree", "yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
     "no": ["no", "nope", "not now", "don't start"],
     "hello": ["hello", "hi", "hey", "who is this", "who is calling", "speaking"],
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
