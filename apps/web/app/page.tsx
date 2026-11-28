@@ -61,7 +61,7 @@ export default function HomePage() {
               <Button variant="primary" size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/drill" />}>
                 Start a practice call
               </Button>
-              <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/docs/drill" />}>
+              <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/#scripts" />}>
                 How a call goes
               </Button>
             </div>

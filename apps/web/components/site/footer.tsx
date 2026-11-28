@@ -1,28 +1,27 @@
 import Link from "next/link"
 
-import { Separator } from "@workspace/ui/components/voxshield/separator"
-
-const links = [
-  { href: "/drill", label: "Practice call" },
-  { href: "/docs", label: "Docs" },
-  { href: "/docs/local", label: "Run it locally" },
-]
+import { Logo } from "@/components/site/logo"
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
-      <Separator />
-      <div className="flex flex-col gap-4 pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
-        <p className="max-w-md text-pretty">
-          VoxShield is a hackathon project. If you or a parent has lost money to a scam call, dial 1930, the national cyber
-          fraud helpline.
-        </p>
-        <nav aria-label="Footer" className="flex gap-4">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-              {link.label}
-            </Link>
-          ))}
+    <footer className="border-t border-border/60">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-[13px] text-muted-foreground sm:flex-row sm:items-start sm:justify-between sm:px-6">
+        <div className="flex max-w-sm flex-col gap-3">
+          <Logo className="text-foreground" />
+          <p className="text-pretty">
+            Lost money to a scam call in India? Dial 1930, the national cyber fraud helpline, as soon as you can.
+          </p>
+        </div>
+        <nav aria-label="Footer" className="flex gap-5 font-mono text-[12px]">
+          <Link href="/drill" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            practice call
+          </Link>
+          <Link href="/#scripts" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            scripts
+          </Link>
+          <Link href="/#rules" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            rules
+          </Link>
         </nav>
       </div>
     </footer>
