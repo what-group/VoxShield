@@ -47,3 +47,7 @@ next-env.d.ts
 
 # vad assets
 /apps/web/public/vad
+
+# playwright
+test-results
+playwright-report
