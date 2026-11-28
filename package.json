@@ -8,7 +8,11 @@
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "test": "turbo test",
+    "video": "pnpm --filter video video",
+    "video:build": "pnpm --filter video build",
+    "video:preview": "pnpm --filter video preview",
+    "video:render": "pnpm --filter video render"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

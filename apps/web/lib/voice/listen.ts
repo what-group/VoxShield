@@ -1,4 +1,4 @@
-import { RECORD_MAX_MS } from "@/lib/drill/constants"
+import { RECORD_MAX_MS } from "@workspace/drill/constants"
 
 export type VadControl = { start: () => void; pause: () => void }
 export type VadSignal = { kind: "start" } | { kind: "end"; audio: Float32Array } | { kind: "misfire" }

@@ -46,7 +46,7 @@ Each script is four lines long. The caller says who they are, makes a threat, as
 
 Two failed transcriptions or a lost microphone switch the call to buttons without losing its place. Reports keep the script, result, time and the caller's last line in `localStorage`, newest 50 first.
 
-The rules live in `apps/web/lib/drill/classify.ts`. Digits near OTP or PIN always count as shared, a negation within three words cancels a match, and when a safe phrase and a risky one both appear, the later one wins.
+The rules live in `packages/drill/src/classify.ts`. Digits near OTP or PIN always count as shared, a negation within three words cancels a match, and when a safe phrase and a risky one both appear, the later one wins.
 
 ## Speech
 
@@ -58,14 +58,26 @@ The rules live in `apps/web/lib/drill/classify.ts`. Digits near OTP or PIN alway
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` to set keys. In production the Wispr route also needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for rate limiting, and it refuses requests without them.
 
+## Demo film
+
+`apps/video` renders the demo film with HyperFrames from the same blocks and drill reducer as the site, so the film always matches the app. Voices come from ElevenLabs: add `ELEVENLABS_API_KEY` to `apps/video/.env`, then run:
+
+```bash
+pnpm video
+```
+
+See `apps/video/README.md` for voices, recordings and each step.
+
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
 | `apps/web/app` | Landing page, `/drill`, dev-only `/check`, `/api/transcribe` |
-| `apps/web/lib/drill` | Reducer, reply rules and language packs, with no browser or server code |
 | `apps/web/lib/voice` | Speech, ringing, voice detection, recognition and reports |
-| `apps/web/scripts` | One language file per language, such as `en.json` |
+| `apps/video` | The demo film, rendered with HyperFrames from the same blocks and reducer |
+| `packages/drill` | Reducer, reply rules and language packs, with no browser or server code |
+| `packages/drill/scripts` | One language file per language, such as `en.json` |
+| `packages/blocks` | The site sections, call screen, setup view and reply tester |
 | `packages/ui` | VoxShield components built on ui-sdk |
 
 ## Commands
@@ -78,6 +90,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local` to set keys. In production
 | `pnpm typecheck` | `tsc --noEmit` across the monorepo |
 | `pnpm test` | Vitest unit tests |
 | `pnpm --filter web test:e2e` | One Playwright drill per script in Chrome, with a fake microphone |
+| `pnpm --filter video build` | The film bundle and `apps/video/film/index.html` for HyperFrames |
 
 ## Languages
 

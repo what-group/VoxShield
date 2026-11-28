@@ -1,5 +1,5 @@
-import { MAX_BODY_BYTES, TRANSCRIBE_TIMEOUT_MS } from "@/lib/drill/constants"
-import { isLang } from "@/lib/drill/langs"
+import { MAX_BODY_BYTES, TRANSCRIBE_TIMEOUT_MS } from "@workspace/drill/constants"
+import { isLang } from "@workspace/drill/langs"
 import { createLimiter } from "@/lib/server/ratelimit"
 import { transcribe } from "@/lib/server/wispr"
 

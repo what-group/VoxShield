@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { REPORTS_KEY } from "@/lib/drill/constants"
-import type { Report } from "@/lib/drill/types"
+import { REPORTS_KEY } from "@workspace/drill/constants"
+import type { Report } from "@workspace/drill/types"
 import { listenSession } from "@/lib/voice/listen"
 import { parseReports, withReport } from "@/lib/voice/reports"
 import { captionMs } from "@/lib/voice/speech"

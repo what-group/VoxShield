@@ -1,4 +1,4 @@
-import { endSilenceMs } from "@/lib/drill/constants"
+import { endSilenceMs } from "@workspace/drill/constants"
 import type { VadSignal } from "@/lib/voice/listen"
 
 export type Vad = { start: () => void; pause: () => void; destroy: () => void }

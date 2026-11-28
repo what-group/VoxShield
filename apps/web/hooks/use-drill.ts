@@ -2,9 +2,9 @@
 
 import * as React from "react"
 
-import { RING_BURST_MS } from "@/lib/drill/constants"
-import { initialState, reducer, type Config } from "@/lib/drill/machine"
-import type { LanguagePack } from "@/lib/drill/types"
+import { RING_BURST_MS } from "@workspace/drill/constants"
+import { initialState, reducer, type Config } from "@workspace/drill/machine"
+import type { LanguagePack } from "@workspace/drill/types"
 import { closeMic, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
 import { listenSession, type Session, type VadSignal } from "@/lib/voice/listen"
 import { canRecognize, recognize, type Engine, type Listening } from "@/lib/voice/recognize"

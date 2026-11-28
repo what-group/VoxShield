@@ -1,4 +1,4 @@
-import { RECORD_MAX_MS } from "@/lib/drill/constants"
+import { RECORD_MAX_MS } from "@workspace/drill/constants"
 
 type Alternative = { transcript: string }
 type ResultEvent = { results: ArrayLike<ArrayLike<Alternative> & { isFinal: boolean }> }

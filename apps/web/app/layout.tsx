@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 
 import "@workspace/ui/globals.css"
-import "./site.css"
+import "@workspace/blocks/site.css"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { NextLinkProvider } from "@/components/link-provider"
 import { ThemeProvider } from "@/components/theme-provider"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
@@ -35,7 +36,9 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, fontDisplay.variable, "font-sans", geist.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <NextLinkProvider>{children}</NextLinkProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

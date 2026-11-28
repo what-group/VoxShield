@@ -1,0 +1,9 @@
+film/app/
+film/renders/
+film/.media/
+film/.hyperframes/
+film/snapshots/
+film/.waveform-cache/
+film/.thumbnails/
+recordings/.tts/
+.env

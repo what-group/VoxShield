@@ -1,4 +1,4 @@
-import { DICTIONARY } from "@/lib/drill/constants"
+import { DICTIONARY } from "@workspace/drill/constants"
 
 const ENDPOINT = "https://platform-api.wisprflow.ai/api/v1/dash/api"
 

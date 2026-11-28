@@ -1,9 +1,9 @@
 "use client"
 
-import { CallScreen } from "@/components/drill/call-screen"
+import { CallScreen } from "@workspace/blocks/call-screen"
 import { Setup } from "@/components/drill/setup"
 import { useDrill } from "@/hooks/use-drill"
-import type { LanguagePack } from "@/lib/drill/types"
+import type { LanguagePack } from "@workspace/drill/types"
 import type { Engine } from "@/lib/voice/recognize"
 
 export function Drill({ packs, engine }: { packs: LanguagePack[]; engine: Engine }) {

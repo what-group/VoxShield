@@ -1,4 +1,4 @@
-import { TRANSCRIBE_TIMEOUT_MS } from "@/lib/drill/constants"
+import { TRANSCRIBE_TIMEOUT_MS } from "@workspace/drill/constants"
 
 export function encodeWav(samples: Float32Array, sampleRate = 16000): ArrayBuffer {
   const buffer = new ArrayBuffer(44 + samples.length * 2)

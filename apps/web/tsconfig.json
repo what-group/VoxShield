@@ -3,7 +3,9 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./*"],
-      "@workspace/ui/*": ["../../packages/ui/src/*"]
+      "@workspace/ui/*": ["../../packages/ui/src/*"],
+      "@workspace/blocks/*": ["../../packages/blocks/src/*"],
+      "@workspace/drill/*": ["../../packages/drill/src/*"]
     },
     "plugins": [
       {

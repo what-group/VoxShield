@@ -1,5 +1,5 @@
-import { MAX_REPORTS, REPORTS_KEY } from "@/lib/drill/constants"
-import { SCRIPT_IDS, type Report } from "@/lib/drill/types"
+import { MAX_REPORTS, REPORTS_KEY } from "@workspace/drill/constants"
+import { SCRIPT_IDS, type Report } from "@workspace/drill/types"
 
 type Store = Pick<Storage, "getItem" | "setItem">
 
