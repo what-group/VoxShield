@@ -52,7 +52,7 @@ The rules live in `packages/drill/src/classify.ts`. Digits near OTP or PIN alway
 
 1. On the parent's phone, open `/drill`, choose how many calls and the time of day, and let them agree out loud.
 2. Allow notifications. VoxShield picks random times in the next seven days and queues each call.
-3. Send the family link to the child, who opens it on their own phone to receive results.
+3. Send the family link to the child, who opens it on their own phone to receive results. The link can only add a phone that receives results.
 4. When a call arrives, Answer opens the ringing screen and Decline counts as a pass.
 
 In development the queue is a timer in the dev server, keys are made at startup and "Ring in 30 seconds" tries it at once. In production it needs these variables, and the free tiers of Upstash Redis and QStash cover it:

@@ -1,4 +1,4 @@
-import type { Subscription } from "@/lib/surprise-types"
+import type { Enrolled, Subscription } from "@/lib/surprise-types"
 
 const KEY = "voxshield.surprise"
 const listeners = new Set<() => void>()
@@ -45,16 +45,21 @@ export async function api<T = { status: string }>(path: string, body: unknown, m
   return (await response.json()) as T
 }
 
-export const readSurpriseId = () => localStorage.getItem(KEY) ?? ""
-export const readNoSurpriseId = () => ""
+export const readSurprise = () => localStorage.getItem(KEY) ?? ""
+export const readNoSurprise = () => ""
 
-export function saveSurpriseId(id: string) {
-  if (id) localStorage.setItem(KEY, id)
+export function parseSurprise(stored: string): Enrolled | null {
+  const [id, invite] = stored.split(" ")
+  return id && invite ? { id, invite } : null
+}
+
+export function saveSurprise(surprise: Enrolled | null) {
+  if (surprise) localStorage.setItem(KEY, `${surprise.id} ${surprise.invite}`)
   else localStorage.removeItem(KEY)
   listeners.forEach((listener) => listener())
 }
 
-export function subscribeSurpriseId(listener: () => void): () => void {
+export function subscribeSurprise(listener: () => void): () => void {
   listeners.add(listener)
   window.addEventListener("storage", listener)
   return () => {

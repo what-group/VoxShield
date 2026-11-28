@@ -6,6 +6,8 @@ export type Window = { calls: number; startHour: number; endHour: number; offset
 
 export type Enrolment = Window & { subscription: Subscription; lang: string; slow: boolean; scripts: ScriptId[] }
 
+export type Enrolled = { id: string; invite: string }
+
 export type Job = { id: string; drill: string }
 
 export type Outcome = Job & { result: Report["result"]; passReason: PassReason | null }

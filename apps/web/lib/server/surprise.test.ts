@@ -60,7 +60,7 @@ describe("pickTimes", () => {
 describe("surprise drills", () => {
   test("enrolling schedules each call and fire rings the parent", async () => {
     const { service, pushed, jobs, enrol } = setup()
-    const id = await enrol()
+    const { id } = await enrol()
     expect(jobs).toHaveLength(3)
     expect(await service.fire(jobs[0]!)).toBe(true)
     expect(pushed[0]?.payload).toMatchObject({ kind: "drill", id, script: "family", lang: "en" })
@@ -68,13 +68,20 @@ describe("surprise drills", () => {
 
   test("a result reaches the family once", async () => {
     const { service, pushed, jobs, enrol } = setup()
-    const id = await enrol()
-    await service.addFamily(id, subscription("child"))
+    const { invite } = await enrol()
+    await service.addFamily(invite, subscription("child"))
     const outcome = { ...jobs[0]!, result: "pass" as const, passReason: "family" as const }
     expect(await service.report(outcome)).toBe(true)
     expect(await service.report(outcome)).toBe(false)
     expect(pushed).toHaveLength(1)
     expect(pushed[0]?.payload).toMatchObject({ kind: "family", title: "Passed, and they want to check with you" })
+  })
+
+  test("the family invite cannot ring or join as the parent", async () => {
+    const { service, enrol } = setup()
+    const { id, invite } = await enrol()
+    expect(await service.ringSoon(invite, "https://example.test")).toBe(false)
+    expect(await service.addFamily(id, subscription("child"))).toBe(false)
   })
 
   test("a finished drill does not ring again", async () => {
@@ -86,22 +93,22 @@ describe("surprise drills", () => {
 
   test("ring soon schedules a call in thirty seconds", async () => {
     const { service, jobs, enrol } = setup()
-    const id = await enrol()
+    const { id } = await enrol()
     expect(await service.ringSoon(id, "https://example.test")).toBe(true)
     expect(jobs.at(-1)?.at).toBe(NOW + 30_000)
   })
 
   test("cancelling stops later calls", async () => {
     const { service, jobs, enrol } = setup()
-    const id = await enrol()
+    const { id, invite } = await enrol()
     await service.cancel(id)
     expect(await service.fire(jobs[0]!)).toBe(false)
-    expect(await service.addFamily(id, subscription("child"))).toBe(false)
+    expect(await service.addFamily(invite, subscription("child"))).toBe(false)
   })
 
   test("an expired phone subscription removes the record", async () => {
     const { service, jobs, enrol } = setup([subscription("parent").endpoint])
-    const id = await enrol()
+    const { id } = await enrol()
     expect(await service.fire(jobs[0]!)).toBe(false)
     expect(await service.ringSoon(id, "https://example.test")).toBe(false)
   })

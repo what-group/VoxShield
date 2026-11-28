@@ -1,6 +1,6 @@
 import { familyNotice } from "@workspace/drill/labels"
 import type { ScriptId } from "@workspace/drill/types"
-import type { Enrolment, Job, Notice, Outcome, Ring, Subscription, Window } from "@/lib/surprise-types"
+import type { Enrolled, Enrolment, Job, Notice, Outcome, Ring, Subscription, Window } from "@/lib/surprise-types"
 
 export type Store = {
   get: <T>(key: string) => Promise<T | null>
@@ -17,7 +17,10 @@ export type Deps = {
   id: () => string
 }
 
-type Parent = Pick<Enrolment, "subscription" | "lang" | "slow" | "scripts"> & { pending: Record<string, ScriptId> }
+type Parent = Pick<Enrolment, "subscription" | "lang" | "slow" | "scripts"> & {
+  invite: string
+  pending: Record<string, ScriptId>
+}
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -29,6 +32,7 @@ export const MAX_FAMILY = 5
 
 const parentKey = (id: string) => `vs:parent:${id}`
 const familyKey = (id: string) => `vs:family:${id}`
+const inviteKey = (invite: string) => `vs:invite:${invite}`
 
 export function pickTimes(now: number, window: Window, random: () => number): number[] {
   const shift = window.offset * 60_000
@@ -49,19 +53,25 @@ export function createSurprise({ store, push, schedule, now, random, id: newId }
   const parentOf = (id: string) => store.get<Parent>(parentKey(id))
   const save = (id: string, parent: Parent) => store.set(parentKey(id), parent, TTL_SECONDS)
   const pick = (scripts: ScriptId[]) => scripts[Math.floor(random() * scripts.length)] as ScriptId
-  const cancel = (id: string) => store.del(parentKey(id), familyKey(id))
+
+  const cancel = async (id: string) => {
+    const parent = await parentOf(id)
+    await store.del(parentKey(id), familyKey(id), ...(parent ? [inviteKey(parent.invite)] : []))
+  }
 
   return {
     cancel,
 
-    async enrol(enrolment: Enrolment, origin: string): Promise<string> {
+    async enrol(enrolment: Enrolment, origin: string): Promise<Enrolled> {
       const { subscription, lang, slow, scripts } = enrolment
       const id = newId()
+      const invite = newId()
       const drills = pickTimes(now(), enrolment, random).map((at) => ({ at, drill: newId(), script: pick(scripts) }))
       const pending = Object.fromEntries(drills.map(({ drill, script }) => [drill, script]))
-      await save(id, { subscription, lang, slow, scripts, pending })
+      await save(id, { subscription, lang, slow, scripts, invite, pending })
+      await store.set(inviteKey(invite), id, TTL_SECONDS)
       await Promise.all(drills.map(({ drill, at }) => schedule({ id, drill }, at, origin)))
-      return id
+      return { id, invite }
     },
 
     async ringSoon(id: string, origin: string): Promise<boolean> {
@@ -83,8 +93,9 @@ export function createSurprise({ store, push, schedule, now, random, id: newId }
       return sent === "sent"
     },
 
-    async addFamily(id: string, subscription: Subscription): Promise<boolean> {
-      if (!(await parentOf(id))) return false
+    async addFamily(invite: string, subscription: Subscription): Promise<boolean> {
+      const id = await store.get<string>(inviteKey(invite))
+      if (!id || !(await parentOf(id))) return false
       const family = (await store.get<Subscription[]>(familyKey(id))) ?? []
       const others = family.filter((item) => item.endpoint !== subscription.endpoint)
       await store.set(familyKey(id), [...others, subscription].slice(-MAX_FAMILY), TTL_SECONDS)

@@ -12,8 +12,8 @@ import type { SurprisePlan } from "@/components/surprise/panel"
 import { useDrill } from "@/hooks/use-drill"
 import type { Engine } from "@/lib/voice/recognize"
 import { voicesFor } from "@/lib/voice/speech"
-import { api, readSurpriseId, saveSurpriseId, subscribePush } from "@/lib/surprise-client"
-import type { Job, Ring } from "@/lib/surprise-types"
+import { api, parseSurprise, readSurprise, saveSurprise, subscribePush } from "@/lib/surprise-client"
+import type { Enrolled, Job, Ring } from "@/lib/surprise-types"
 
 type Props = { packs: LanguagePack[]; engine: Engine; pushKey: string; surprise: Ring | null }
 
@@ -45,8 +45,8 @@ export function Drill({ packs, engine, pushKey, surprise }: Props) {
     if (!enrolment.current) return
     const { config, plan } = enrolment.current
     const subscription = await subscribePush(pushKey)
-    const previous = readSurpriseId()
-    const { id } = await api<{ id: string }>("/api/surprise", {
+    const previous = parseSurprise(readSurprise())
+    const surprise = await api<Enrolled>("/api/surprise", {
       subscription,
       lang: config.lang,
       slow: config.slow,
@@ -56,8 +56,8 @@ export function Drill({ packs, engine, pushKey, surprise }: Props) {
       endHour: plan.endHour,
       offset: new Date().getTimezoneOffset(),
     })
-    saveSurpriseId(id)
-    if (previous) await api("/api/surprise", { id: previous }, "DELETE").catch(console.error)
+    saveSurprise(surprise)
+    if (previous) await api("/api/surprise", { id: previous.id }, "DELETE").catch(console.error)
     send({ type: "reset" })
   }
 

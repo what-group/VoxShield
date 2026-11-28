@@ -10,12 +10,14 @@ import { useTask } from "@/hooks/use-task"
 import {
   api,
   pushSupported,
-  readNoSurpriseId,
-  readSurpriseId,
-  saveSurpriseId,
-  subscribeSurpriseId,
+  parseSurprise,
+  readNoSurprise,
+  readSurprise,
+  saveSurprise,
+  subscribeSurprise,
 } from "@/lib/surprise-client"
 import { familyLink } from "@/lib/surprise-link"
+import type { Enrolled } from "@/lib/surprise-types"
 
 export type SurprisePlan = { calls: number; startHour: number; endHour: number; mix: boolean }
 
@@ -60,10 +62,10 @@ function Choice({
   )
 }
 
-function Enrolled({ id }: { id: string }) {
+function Active({ id, invite }: Enrolled) {
   const { busy, message, run } = useTask()
-  const link = familyLink(window.location.origin, id)
-  const invite = `Open this on your phone to hear how my practice scam calls go ${link}`
+  const link = familyLink(window.location.origin, invite)
+  const text = `Open this on your phone to hear how my practice scam calls go ${link}`
   return (
     <>
       <p className="font-medium">Surprise calls are on for this phone</p>
@@ -73,7 +75,7 @@ function Enrolled({ id }: { id: string }) {
       <div className="flex flex-wrap gap-2">
         <Button
           variant="primary"
-          render={<a href={`https://wa.me/?text=${encodeURIComponent(invite)}`} target="_blank" rel="noreferrer" />}
+          render={<a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" />}
         >
           Send on WhatsApp
         </Button>
@@ -104,7 +106,7 @@ function Enrolled({ id }: { id: string }) {
           onClick={() =>
             run(async () => {
               await api("/api/surprise", { id }, "DELETE")
-              saveSurpriseId("")
+              saveSurprise(null)
             })
           }
         >
@@ -152,7 +154,8 @@ function Plan({ onEnrol }: { onEnrol: (plan: SurprisePlan) => void }) {
 }
 
 export function SurprisePanel({ onEnrol }: { onEnrol: (plan: SurprisePlan) => void }) {
-  const id = React.useSyncExternalStore(subscribeSurpriseId, readSurpriseId, readNoSurpriseId)
+  const stored = React.useSyncExternalStore(subscribeSurprise, readSurprise, readNoSurprise)
+  const active = parseSurprise(stored)
   const supported = React.useSyncExternalStore(never, pushSupported, () => true)
   return (
     <section aria-labelledby="surprise-label" className="flex flex-col gap-3">
@@ -165,8 +168,8 @@ export function SurprisePanel({ onEnrol }: { onEnrol: (plan: SurprisePlan) => vo
             This browser cannot receive surprise calls. On an iPhone, add VoxShield to the home screen from the share menu
             and open it from there.
           </p>
-        ) : id ? (
-          <Enrolled id={id} />
+        ) : active ? (
+          <Active {...active} />
         ) : (
           <Plan onEnrol={onEnrol} />
         )}
