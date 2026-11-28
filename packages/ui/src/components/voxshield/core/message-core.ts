@@ -17,7 +17,7 @@ const message = definePrimitive({
   controlled: ["align", "content"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, Pick<MessageState, "align">>({
+    root: slot<object, Pick<MessageState, "align">>({
       state: (state) => ({ align: state.align }),
       attrs: (state) => ({ "data-align": state.align }),
       bind: (el, part) => {

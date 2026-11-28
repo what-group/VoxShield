@@ -211,7 +211,10 @@ function PromptComposer({
   const [meta, setMeta] = React.useState<Record<string, FileMeta>>({})
   const fileInput = React.useMemo(() => createFileInputController(), [])
   const metaRef = React.useRef(meta)
-  metaRef.current = meta
+
+  React.useEffect(() => {
+    metaRef.current = meta
+  }, [meta])
 
   React.useEffect(
     () => () => {
@@ -226,7 +229,7 @@ function PromptComposer({
   const patch = (id: string, change: Partial<FileMeta>) => setMeta((all) => (all[id] ? { ...all, [id]: { ...all[id], ...change } } : all))
 
   const onFilesChange = (next: File[]) => {
-    const added = next.filter((file) => !metaRef.current[idOf(file)])
+    const added = next.filter((file) => !meta[idOf(file)])
     setFiles(next)
     if (!added.length) return
     const entries: Record<string, FileMeta> = {}
@@ -255,11 +258,12 @@ function PromptComposer({
   const removeFile = (id: string | undefined) => {
     const file = files.find((f) => idOf(f) === id)
     if (!file) return
-    const m = metaRef.current[idOf(file)]
+    const m = meta[idOf(file)]
     m?.abort?.abort()
     if (m?.url) URL.revokeObjectURL(m.url)
     setMeta((all) => {
-      const { [idOf(file)]: _gone, ...rest } = all
+      const rest = { ...all }
+      delete rest[idOf(file)]
       return rest
     })
     fileInput.removeFile(file)
@@ -277,7 +281,7 @@ function PromptComposer({
     onSubmit?.({ text: trimmed, attachments: files, ...(models?.length ? { model: chosenModel } : null) })
     setText("")
     for (const f of files) {
-      const m = metaRef.current[idOf(f)]
+      const m = meta[idOf(f)]
       if (m?.url) URL.revokeObjectURL(m.url)
     }
     setMeta({})

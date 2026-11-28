@@ -633,7 +633,7 @@ const chart = definePrimitive({
     const tickOf = (state: ChartState, key: string, axis: string) => axisTicks(state, axis).find((t) => t.key === key)
 
     return {
-      root: slot<{}, { type: ChartType; orientation: ChartOrientation; stacked: boolean; active: boolean; radial: boolean; series: ChartSeries[] }>({
+      root: slot<object, { type: ChartType; orientation: ChartOrientation; stacked: boolean; active: boolean; radial: boolean; series: ChartSeries[] }>({
         role: "figure",
         state: (state) => ({
           type: state.type,
@@ -659,7 +659,7 @@ const chart = definePrimitive({
         },
       }),
 
-      plot: slot<{}, { radial: boolean }>({
+      plot: slot<object, { radial: boolean }>({
         state: (state) => ({ radial: state.layout.radial }),
         attrs: (state) => ({ "data-type": state.type, "data-orientation": state.orientation }),
         on: {
@@ -680,7 +680,7 @@ const chart = definePrimitive({
         },
       }),
 
-      grid: slot<{}, { ticks: string[] }>({
+      grid: slot<object, { ticks: string[] }>({
         present: cartesian,
         state: (state) => ({ ticks: state.layout.valueTicks.map((t) => t.key) }),
         attrs: () => ({ "aria-hidden": "true" }),
@@ -696,12 +696,12 @@ const chart = definePrimitive({
         },
       }),
 
-      "x-axis": slot<{}, { ticks: ChartTick[] }>({
+      "x-axis": slot<object, { ticks: ChartTick[] }>({
         present: cartesian,
         state: (state) => ({ ticks: axisTicks(state, "x") }),
         attrs: () => ({ "aria-hidden": "true" }),
       }),
-      "y-axis": slot<{}, { ticks: ChartTick[] }>({
+      "y-axis": slot<object, { ticks: ChartTick[] }>({
         present: cartesian,
         state: (state) => ({ ticks: axisTicks(state, "y") }),
         attrs: () => ({ "aria-hidden": "true" }),
@@ -733,7 +733,7 @@ const chart = definePrimitive({
         },
       }),
 
-      marks: slot<{}, { barKeys: string[]; series: ChartSeries[]; sliceKeys: string[]; categories: string[]; dots: boolean; ring: { radius: number; width: number } }>({
+      marks: slot<object, { barKeys: string[]; series: ChartSeries[]; sliceKeys: string[]; categories: string[]; dots: boolean; ring: { radius: number; width: number } }>({
         state: (state) => ({
           barKeys: state.type === "bar" ? state.layout.barKeys : [],
           series: state.layout.series,
@@ -852,7 +852,7 @@ const chart = definePrimitive({
         },
       }),
 
-      center: slot<{}, { label: string | null; value: number; text: string; share: number | null }>({
+      center: slot<object, { label: string | null; value: number; text: string; share: number | null }>({
         present: (state) => state.layout.radial && state.innerRadius >= 0.4,
         state: (state) => {
           const slice = state.activeIndex === null ? undefined : state.layout.slices[state.layout.sliceKeys[state.activeIndex]]
@@ -864,7 +864,7 @@ const chart = definePrimitive({
         attrs: (state) => ({ "aria-hidden": "true", "data-active": state.activeIndex !== null ? "" : undefined }),
       }),
 
-      points: slot<{}, { categories: string[] }>({
+      points: slot<object, { categories: string[] }>({
         role: "listbox",
         keys: { none: "Each point moves focus with the arrow keys itself, through roving focus." },
         state: (state) => ({ categories: state.layout.categories }),
@@ -912,7 +912,7 @@ const chart = definePrimitive({
         bind: (el, part) => part.api.roving.bind(el, part),
       }),
 
-      tooltip: slot<{}, { open: boolean; title: string; rows: ReturnType<typeof readout>; total: { value: number; text: string } | null }>({
+      tooltip: slot<object, { open: boolean; title: string; rows: ReturnType<typeof readout>; total: { value: number; text: string } | null }>({
         state: (state) => {
           const index = shownIndex(state)
           if (index === null) return { open: false, title: "", rows: [], total: null }
@@ -958,7 +958,7 @@ const chart = definePrimitive({
         },
       }),
 
-      legend: slot<{}, { items: { value: string; label: string }[] }>({
+      legend: slot<object, { items: { value: string; label: string }[] }>({
         role: "group",
         state: (state) => ({
           items: state.layout.radial
@@ -986,7 +986,7 @@ const chart = definePrimitive({
         press: ({ api, key }, event) => api.toggleSeries(key, event),
       }),
 
-      table: slot<{}, { head: string[]; rows: { key: string; cells: string[] }[] }>({
+      table: slot<object, { head: string[]; rows: { key: string; cells: string[] }[] }>({
         state: (state) => {
           const { layout } = state
           if (layout.radial) {

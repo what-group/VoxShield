@@ -141,12 +141,12 @@ const sidebar = definePrimitive({
     }
   },
   slots: (slot) => ({
-    provider: slot<{}, { collapsed: boolean; isMobile: boolean; openMobile: boolean }>({
+    provider: slot<object, { collapsed: boolean; isMobile: boolean; openMobile: boolean }>({
       state: (state) => ({ collapsed: state.collapsed, isMobile: state.isMobile, openMobile: state.openMobile }),
       attrs: shellAttrs,
       bind: (el, part) => part.api.watch(el),
     }),
-    root: slot<{}, { collapsed: boolean; isMobile: boolean; open: boolean }>({
+    root: slot<object, { collapsed: boolean; isMobile: boolean; open: boolean }>({
       state: (state) => ({ collapsed: !state.isMobile && state.collapsed, isMobile: state.isMobile, open: state.isMobile && state.openMobile }),
       attrs: (state, part) => ({
         id: `${part.id}-sidebar`,
@@ -155,12 +155,12 @@ const sidebar = definePrimitive({
       }),
       bind: (el, part) => part.api.sheet(el),
     }),
-    scrim: slot<{}, { open: boolean }>({
+    scrim: slot<object, { open: boolean }>({
       present: (state) => state.isMobile,
       state: (state) => ({ open: state.openMobile }),
       attrs: (state) => ({ "aria-hidden": "true", "data-open": on(state.openMobile) }),
     }),
-    trigger: slot<{}, { open: boolean; isMobile: boolean }>({
+    trigger: slot<object, { open: boolean; isMobile: boolean }>({
       state: (state) => ({ open: state.isMobile ? state.openMobile : !state.collapsed, isMobile: state.isMobile }),
       attrs: (state, part) => {
         const open = state.isMobile ? state.openMobile : !state.collapsed
@@ -176,7 +176,7 @@ const sidebar = definePrimitive({
     }),
     header: slot({}),
     footer: slot({}),
-    content: slot<{}, { ready: boolean }>({
+    content: slot<object, { ready: boolean }>({
       state: (state) => ({ ready: state.ready }),
       attrs: (state) => ({ "data-ready": on(state.ready) }),
       bind: (_el, part) => part.api.settle(),

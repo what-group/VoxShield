@@ -29,7 +29,7 @@ const marker = definePrimitive({
   controlled: ["pending", "live", "content"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { variant: MarkerVariant; pending: boolean }>({
+    root: slot<object, { variant: MarkerVariant; pending: boolean }>({
       role: (state) => (state.live ? "status" : undefined),
       roles: ["status"],
       state: (state) => ({ variant: state.variant, pending: state.pending }),
@@ -40,11 +40,11 @@ const marker = definePrimitive({
       }),
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
     }),
-    icon: slot<{}, { pending: boolean }>({
+    icon: slot<object, { pending: boolean }>({
       state: (state) => ({ pending: state.pending }),
       attrs: (state) => ({ "aria-hidden": "true", "data-pending": state.pending ? "" : undefined }),
     }),
-    content: slot<{}, { pending: boolean }>({
+    content: slot<object, { pending: boolean }>({
       state: (state) => ({ pending: state.pending }),
       attrs: (state) => ({ "data-pending": state.pending ? "" : undefined }),
     }),

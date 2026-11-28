@@ -165,7 +165,8 @@ const questionnaire = definePrimitive({
         const name = activeOf(state)
         if (!name || definitionOf(state, name)?.required) return false
         if (state.value[name] !== undefined) {
-          const { [name]: _dropped, ...rest } = state.value
+          const rest = { ...state.value }
+          delete rest[name]
           change("value", rest, { reason: "skip-press", event })
         }
         if (!store.get().skipped.includes(name)) store.set({ skipped: [...store.get().skipped, name] })
@@ -283,7 +284,7 @@ const questionnaire = definePrimitive({
       applies: (state: QuestionnaireState, last: boolean, first: boolean) => boolean,
       kind: "previous" | "skip" | "next" | "submit",
     ) =>
-      slot<{}, { visible: boolean; status: QuestionnaireItemStatus }>({
+      slot<object, { visible: boolean; status: QuestionnaireItemStatus }>({
         press: ({ api }, event) => {
           if (kind === "submit") api.submitPress(event)
           else void api[kind](event)
@@ -312,7 +313,7 @@ const questionnaire = definePrimitive({
       })
 
     return {
-      root: slot<{}, { current: number; total: number; first: boolean; last: boolean }>({
+      root: slot<object, { current: number; total: number; first: boolean; last: boolean }>({
         state: (state) => {
           const enabled = enabledOf(state)
           const at = enabled.findIndex((item) => item.name === activeOf(state))
@@ -335,7 +336,7 @@ const questionnaire = definePrimitive({
           submit: (event, { api }) => api.completed(event),
         },
       }),
-      progress: slot<{}, { current: number; total: number; answered: number; first: boolean; last: boolean }>({
+      progress: slot<object, { current: number; total: number; answered: number; first: boolean; last: boolean }>({
         role: "progressbar",
         state: (state) => {
           const enabled = enabledOf(state)

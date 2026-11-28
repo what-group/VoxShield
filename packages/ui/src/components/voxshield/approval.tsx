@@ -224,9 +224,6 @@ function ApprovalActions({
   ...props
 }: React.ComponentProps<typeof ApprovalActionsPrimitive> & { allowAlways?: boolean; autoFocus?: boolean }) {
   const { api } = useApproval()
-  const approveRef = React.useRef<HTMLButtonElement>(null)
-  const denyRef = React.useRef<HTMLButtonElement>(null)
-  const reasonRef = React.useRef<HTMLTextAreaElement>(null)
   const id = React.useId()
   return (
     <ApprovalActionsPrimitive
@@ -245,7 +242,6 @@ function ApprovalActions({
           api={api}
           allowAlways={allowAlways}
           autoFocus={autoFocus}
-          refs={{ approveRef, denyRef, reasonRef }}
           id={id}
         />
       )}
@@ -260,30 +256,32 @@ function ActionsContent({
   api,
   allowAlways,
   autoFocus,
-  refs,
   id,
 }: {
   state: ActionsState
   api: ReturnType<typeof useApproval>["api"]
   allowAlways: boolean
   autoFocus: boolean
-  refs: { approveRef: React.RefObject<HTMLButtonElement | null>; denyRef: React.RefObject<HTMLButtonElement | null>; reasonRef: React.RefObject<HTMLTextAreaElement | null> }
   id: string
 }) {
   const high = state.risk === "high"
   const asking = state.stage === "reason"
+  const approveRef = React.useRef<HTMLButtonElement>(null)
+  const denyRef = React.useRef<HTMLButtonElement>(null)
+  const reasonRef = React.useRef<HTMLTextAreaElement>(null)
+  const focusFirst = React.useEffectEvent(() => {
+    if (autoFocus && state.status === "pending") (high ? denyRef : approveRef).current?.focus({ preventScroll: true })
+  })
+  React.useEffect(() => focusFirst(), [])
   React.useEffect(() => {
-    if (autoFocus && state.status === "pending") (high ? refs.denyRef : refs.approveRef).current?.focus({ preventScroll: true })
-  }, [])
-  React.useEffect(() => {
-    if (asking) refs.reasonRef.current?.focus({ preventScroll: true })
-  }, [asking, refs.reasonRef])
+    if (asking) reasonRef.current?.focus({ preventScroll: true })
+  }, [asking])
   return (
     <>
       <ApprovalReveal open={asking}>
         <div className="pt-0.5 pb-2.5">
           <Textarea
-            ref={refs.reasonRef}
+            ref={reasonRef}
             aria-label="Why not? (optional)"
             placeholder="Why not? (optional)"
             value={state.reason}
@@ -315,11 +313,11 @@ function ActionsContent({
             </>
           ) : (
             <>
-              <Button ref={refs.denyRef} size="sm" data-action="deny" onClick={(e) => api.pressDeny(e.nativeEvent)}>
+              <Button ref={denyRef} size="sm" data-action="deny" onClick={(e) => api.pressDeny(e.nativeEvent)}>
                 Deny
               </Button>
               <Button
-                ref={refs.approveRef}
+                ref={approveRef}
                 size="sm"
                 data-action="approve"
                 variant={high ? "destructive" : "primary"}

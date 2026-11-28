@@ -37,7 +37,7 @@ const item = definePrimitive({
     },
   }),
   slots: (slot) => ({
-    root: slot<{}, { variant: ItemVariant; size: ItemSize; hovered: boolean }>({
+    root: slot<object, { variant: ItemVariant; size: ItemSize; hovered: boolean }>({
       role: (state) => (state.listed ? "listitem" : undefined),
       roles: ["listitem"],
       state: (state) => ({ variant: state.variant, size: state.size, hovered: state.hovered }),

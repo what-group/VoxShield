@@ -367,7 +367,7 @@ const sparkline = definePrimitive({
     const pointStyle = (point: Point | undefined) => (point ? css({ "--sparkline-x": point.x, "--sparkline-y": point.y }) : undefined)
 
     return {
-      root: slot<{}, { type: SparklineType; trend: SparklineTrend; tone: SparklineTone; change: number; summary: string; active: boolean; empty: boolean }>({
+      root: slot<object, { type: SparklineType; trend: SparklineTrend; tone: SparklineTone; change: number; summary: string; active: boolean; empty: boolean }>({
         role: "figure",
         state: (state) => ({
           type: state.type,
@@ -388,7 +388,7 @@ const sparkline = definePrimitive({
         }),
       }),
 
-      plot: slot<{}, { type: SparklineType; count: number }>({
+      plot: slot<object, { type: SparklineType; count: number }>({
         state: (state) => ({ type: state.type, count: state.values.length }),
         attrs: (state) => ({ "data-type": state.type }),
         on: {
@@ -456,7 +456,7 @@ const sparkline = definePrimitive({
           return { "aria-hidden": "true", "data-open": state.activeIndex !== null ? "" : undefined, style: pointStyle(index === null ? undefined : state.layout.points[index]) }
         },
       }),
-      readout: slot<{}, { open: boolean; label: string; text: string; value: number | null }>({
+      readout: slot<object, { open: boolean; label: string; text: string; value: number | null }>({
         state: (state) => {
           const index = shownIndex(state)
           const value = index === null ? undefined : state.values[index]
@@ -479,7 +479,7 @@ const sparkline = definePrimitive({
         },
       }),
 
-      points: slot<{}, { keys: string[] }>({
+      points: slot<object, { keys: string[] }>({
         role: "listbox",
         keys: { none: "Each point moves focus with the arrow keys itself, through roving focus." },
         state: (state) => ({ keys: state.values.map((_, i) => keyOf(i)) }),

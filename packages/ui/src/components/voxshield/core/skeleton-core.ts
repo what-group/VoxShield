@@ -12,7 +12,7 @@ const skeleton = definePrimitive({
   controlled: ["shimmer"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { shimmer: boolean }>({
+    root: slot<object, { shimmer: boolean }>({
       state: (state) => ({ shimmer: state.shimmer }),
       attrs: (state) => ({ "aria-hidden": "true", "data-shimmer": state.shimmer ? "" : undefined }),
     }),
@@ -32,14 +32,14 @@ const skeletonSwap = definePrimitive({
   controlled: ["loading"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { loading: boolean }>({
+    root: slot<object, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
         "data-loading": state.loading ? "" : undefined,
         "aria-busy": state.loading ? "true" : undefined,
       }),
     }),
-    fallback: slot<{}, { loading: boolean }>({
+    fallback: slot<object, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
         "aria-hidden": "true",
@@ -47,7 +47,7 @@ const skeletonSwap = definePrimitive({
         inert: state.loading ? undefined : "",
       }),
     }),
-    content: slot<{}, { loading: boolean }>({
+    content: slot<object, { loading: boolean }>({
       state: (state) => ({ loading: state.loading }),
       attrs: (state) => ({
         "aria-hidden": state.loading ? "true" : undefined,

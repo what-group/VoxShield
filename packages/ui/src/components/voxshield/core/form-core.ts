@@ -111,7 +111,7 @@ const form = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { status: FormStatus }>({
+    root: slot<object, { status: FormStatus }>({
       state: (state) => ({ status: state.status }),
       attrs: (state) => ({
         "data-status": state.status,
@@ -123,7 +123,7 @@ const form = definePrimitive({
       },
       bind: (el, part) => (el instanceof HTMLFormElement ? part.api.attach(el) : undefined),
     }),
-    submit: slot<{}, { status: FormStatus }>({
+    submit: slot<object, { status: FormStatus }>({
       role: "button",
       focus: "native",
       press: { none: "A submit button submits its form natively; the form's submit handler does the work." },
@@ -139,7 +139,7 @@ const form = definePrimitive({
         },
       },
     }),
-    status: slot<{}, { status: FormStatus; message: string }>({
+    status: slot<object, { status: FormStatus; message: string }>({
       role: (state) => (state.status === "error" ? "alert" : "status"),
       roles: ["alert", "status"],
       present: (state) => state.message !== "",

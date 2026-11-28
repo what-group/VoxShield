@@ -7,7 +7,6 @@ import * as React from "react"
 import { descriptionList, descriptionListCopy, type DescriptionListCopyOptions } from "@workspace/ui/components/voxshield/core/description-list-core"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { CopyStateIcon } from "@workspace/ui/lib/icons"
-import { cn } from "@workspace/ui/lib/utils"
 
 const {
   Root: DescriptionListRoot,

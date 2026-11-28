@@ -76,7 +76,7 @@ const buttonGroup = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { orientation: "horizontal" | "vertical"; highlighted: boolean }>({
+    root: slot<object, { orientation: "horizontal" | "vertical"; highlighted: boolean }>({
       role: "group",
       state: (state) => ({ orientation: state.orientation, highlighted: state.highlighted }),
       attrs: (state) => ({

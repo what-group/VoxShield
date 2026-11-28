@@ -15,7 +15,7 @@ const spinner = definePrimitive({
   controlled: ["label"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { label: string; variant: SpinnerVariant }>({
+    root: slot<object, { label: string; variant: SpinnerVariant }>({
       role: "status",
       state: (state) => ({ label: state.label, variant: state.variant }),
       attrs: (state) => ({ "aria-label": state.label, "data-variant": state.variant }),

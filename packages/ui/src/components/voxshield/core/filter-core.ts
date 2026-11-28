@@ -149,7 +149,7 @@ const filter = definePrimitive({
     return api
   },
   slots: (slot) => ({
-    root: slot<{}, { value: string[]; chosen: string[]; open: boolean; query: string; active: boolean }>({
+    root: slot<object, { value: string[]; chosen: string[]; open: boolean; query: string; active: boolean }>({
       role: "group",
       state: (state) => ({ value: state.value, chosen: state.chosen, open: state.open, query: state.query, active: state.value.length > 0 }),
       attrs: (state) => ({
@@ -181,7 +181,7 @@ const filterValues = definePrimitive({
   controlled: [],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { value: string[]; chosen: string[]; count: number; summary: string }>({
+    root: slot<object, { value: string[]; chosen: string[]; count: number; summary: string }>({
       state: (state) => ({
         value: state.value,
         chosen: state.chosen,
@@ -256,13 +256,13 @@ const filterBar = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { active: number }>({
+    root: slot<object, { active: number }>({
       role: "group",
       state: (state) => ({ active: state.active }),
       attrs: (state) => ({ "data-active": state.active ? "" : undefined, "data-count": String(state.active) }),
       bind: (el, part) => part.api.attach(el),
     }),
-    reset: slot<{}, { active: number }>({
+    reset: slot<object, { active: number }>({
       role: "button",
       focus: "native",
       state: (state) => ({ active: state.active }),

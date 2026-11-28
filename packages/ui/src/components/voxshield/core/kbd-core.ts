@@ -55,7 +55,7 @@ const kbd = definePrimitive({
   controlled: ["pressed", "content"],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { pressed: boolean }>({
+    root: slot<object, { pressed: boolean }>({
       state: (state) => ({ pressed: state.pressed }),
       attrs: (state) => ({ "data-pressed": state.pressed ? "" : undefined }),
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
@@ -134,7 +134,7 @@ const kbdCombo = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { pressed: boolean }>({
+    root: slot<object, { pressed: boolean }>({
       state: (state) => ({ pressed: state.pressed }),
       attrs: (state) => ({
         "data-pressed": state.pressed ? "" : undefined,

@@ -24,9 +24,12 @@ type MarkdownCodeBlockProps = {
   complete: boolean
 }
 
-type MarkdownElement =
-  | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "a" | "strong" | "em" | "del" | "code" | "br"
-  | "ul" | "ol" | "li" | "blockquote" | "hr" | "table" | "thead" | "tbody" | "tr" | "th" | "td"
+const elements = [
+  "p", "h1", "h2", "h3", "h4", "h5", "h6", "a", "strong", "em", "del", "code", "br",
+  "ul", "ol", "li", "blockquote", "hr", "table", "thead", "tbody", "tr", "th", "td",
+] as const
+
+type MarkdownElement = (typeof elements)[number]
 
 type MarkdownComponents = Partial<Record<MarkdownElement, React.ElementType>> & {
   codeBlock?: React.ComponentType<MarkdownCodeBlockProps>
@@ -49,9 +52,15 @@ function DefaultCodeBlock({ code, language, info, complete }: MarkdownCodeBlockP
   )
 }
 
-type Ctx = { components: MarkdownComponents }
+type Ctx = {
+  tags: Record<MarkdownElement, React.ElementType>
+  codeBlock: React.ComponentType<MarkdownCodeBlockProps>
+}
 
-const el = (ctx: Ctx, tag: MarkdownElement) => ctx.components[tag] ?? tag
+const resolve = (components: MarkdownComponents): Ctx => ({
+  tags: Object.fromEntries(elements.map((tag) => [tag, components[tag] ?? tag])) as Ctx["tags"],
+  codeBlock: components.codeBlock ?? DefaultCodeBlock,
+})
 
 function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
   return nodes.map((node, i) => {
@@ -59,11 +68,11 @@ function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
       case "text":
         return <React.Fragment key={i}>{node.text}</React.Fragment>
       case "break": {
-        const Br = el(ctx, "br")
+        const Br = ctx.tags.br
         return <Br key={i} />
       }
       case "code": {
-        const Code = el(ctx, "code")
+        const Code = ctx.tags.code
         return (
           <Code key={i} data-slot="markdown-code">
             {node.text}
@@ -73,7 +82,7 @@ function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
       case "strong":
       case "em":
       case "del": {
-        const Tag = el(ctx, node.type)
+        const Tag = ctx.tags[node.type]
         return (
           <Tag key={i} data-slot={`markdown-${node.type}`}>
             <Inlines nodes={node.children} ctx={ctx} />
@@ -81,7 +90,7 @@ function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
         )
       }
       case "link": {
-        const A = el(ctx, "a")
+        const A = ctx.tags.a
         const external = node.href ? /^(?:https?:)?\/\//i.test(node.href) : false
         return (
           <A
@@ -104,7 +113,7 @@ function Inlines({ nodes, ctx }: { nodes: MarkdownInline[]; ctx: Ctx }) {
 function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; caret?: React.ReactNode }) {
   switch (block.type) {
     case "paragraph": {
-      const P = el(ctx, "p")
+      const P = ctx.tags.p
       return (
         <P data-slot="markdown-paragraph">
           <Inlines nodes={block.children} ctx={ctx} />
@@ -113,7 +122,7 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       )
     }
     case "heading": {
-      const H = el(ctx, `h${block.level}`)
+      const H = ctx.tags[`h${block.level}`]
       return (
         <H data-slot="markdown-heading" data-level={block.level}>
           <Inlines nodes={block.children} ctx={ctx} />
@@ -122,11 +131,11 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       )
     }
     case "rule": {
-      const Hr = el(ctx, "hr")
+      const Hr = ctx.tags.hr
       return <Hr data-slot="markdown-rule" />
     }
     case "quote": {
-      const Quote = el(ctx, "blockquote")
+      const Quote = ctx.tags.blockquote
       return (
         <Quote data-slot="markdown-quote">
           <Blocks blocks={block.children} ctx={ctx} caret={caret} />
@@ -134,7 +143,7 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       )
     }
     case "code": {
-      const Code = ctx.components.codeBlock ?? DefaultCodeBlock
+      const Code = ctx.codeBlock
       return (
         <div data-slot="markdown-code-block" data-writing={block.complete ? undefined : ""}>
           <Code code={block.code} language={block.language} info={block.info} complete={block.complete} />
@@ -142,8 +151,8 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       )
     }
     case "list": {
-      const List = el(ctx, block.ordered ? "ol" : "ul")
-      const Li = el(ctx, "li")
+      const List = block.ordered ? ctx.tags.ol : ctx.tags.ul
+      const Li = ctx.tags.li
       const tasks = block.items.some((item) => item.checked !== undefined)
       return (
         <List
@@ -178,12 +187,12 @@ function BlockView({ block, ctx, caret }: { block: MarkdownBlock; ctx: Ctx; care
       )
     }
     case "table": {
-      const Table = el(ctx, "table")
-      const Thead = el(ctx, "thead")
-      const Tbody = el(ctx, "tbody")
-      const Tr = el(ctx, "tr")
-      const Th = el(ctx, "th")
-      const Td = el(ctx, "td")
+      const Table = ctx.tags.table
+      const Thead = ctx.tags.thead
+      const Tbody = ctx.tags.tbody
+      const Tr = ctx.tags.tr
+      const Th = ctx.tags.th
+      const Td = ctx.tags.td
       const align = (n: number) => (block.align[n] ? { textAlign: block.align[n] } : undefined)
       const lastRow = block.rows[block.rows.length - 1]
       const caretCell = lastRow ? Math.max(0, lastRow.findLastIndex((cell) => cell.length > 0)) : -1
@@ -254,7 +263,7 @@ const none: MarkdownComponents = {}
 function Markdown({ children, content, streaming = false, caret = true, components = none, className, ...props }: MarkdownProps) {
   const source = children ?? content ?? ""
   const blocks = React.useMemo(() => parseMarkdown(source, { streaming }), [source, streaming])
-  const ctx = React.useMemo(() => ({ components }), [components])
+  const ctx = React.useMemo(() => resolve(components), [components])
   const mark = streaming && caret ? <MarkdownCaret /> : undefined
   return (
     <>

@@ -91,7 +91,10 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
         let y = x - k
         const x0 = x
         const y0 = y
-        while (x < n && y < m && a[aLo + x] === b[bLo + y]) x++, y++
+        while (x < n && y < m && a[aLo + x] === b[bLo + y]) {
+          x++
+          y++
+        }
         vf[off + k] = x
         const c = delta - k
         if (odd && c >= -(d - 1) && c <= d - 1 && vf[off + k] + vb[off + c] >= n) {
@@ -103,7 +106,10 @@ function myers(a: Int32Array, b: Int32Array): Op[] {
         let y = x - c
         const x0 = x
         const y0 = y
-        while (x < n && y < m && a[aHi - 1 - x] === b[bHi - 1 - y]) x++, y++
+        while (x < n && y < m && a[aHi - 1 - x] === b[bHi - 1 - y]) {
+          x++
+          y++
+        }
         vb[off + c] = x
         const k = delta - c
         if (!odd && k >= -d && k <= d && vf[off + k] + vb[off + c] >= n) {
@@ -281,8 +287,11 @@ function parsePatch(patch: string): { filename?: string; hunks: ParsedHunk[] } {
     let removed: DiffLine[] = []
     let added: DiffLine[] = []
     for (const line of hunk.lines) {
-      if (line.kind === "context") sorted.push(...removed, ...added, line), (removed = []), (added = [])
-      else (line.kind === "removed" ? removed : added).push(line)
+      if (line.kind === "context") {
+        sorted.push(...removed, ...added, line)
+        removed = []
+        added = []
+      } else (line.kind === "removed" ? removed : added).push(line)
     }
     sorted.push(...removed, ...added)
     hunk.lines = sorted
@@ -317,8 +326,14 @@ function hunkOf(index: number, lines: DiffLine[], section: string): DiffHunk {
   let additions = 0
   let deletions = 0
   for (const line of lines) {
-    if (line.old !== undefined) (oldStart ||= line.old), oldLines++
-    if (line.new !== undefined) (newStart ||= line.new), newLines++
+    if (line.old !== undefined) {
+      oldStart ||= line.old
+      oldLines++
+    }
+    if (line.new !== undefined) {
+      newStart ||= line.new
+      newLines++
+    }
     if (line.kind === "added") additions++
     if (line.kind === "removed") deletions++
   }
@@ -397,7 +412,10 @@ function buildDiff(options: BuildOptions): DiffModel {
   }
   let additions = 0
   let deletions = 0
-  for (const h of hunks) (additions += h.additions), (deletions += h.deletions)
+  for (const h of hunks) {
+    additions += h.additions
+    deletions += h.deletions
+  }
   return { blocks, hunks, gaps, additions, deletions, filename }
 }
 

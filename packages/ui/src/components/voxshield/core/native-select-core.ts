@@ -89,7 +89,7 @@ const nativeSelect = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { disabled: boolean; invalid: boolean }>({
+    root: slot<object, { disabled: boolean; invalid: boolean }>({
       state: (state) => ({ disabled: state.disabled, invalid: state.invalid }),
       attrs: (state) => ({
         "data-size": state.size,
@@ -97,7 +97,7 @@ const nativeSelect = definePrimitive({
         "data-invalid": state.invalid ? "" : undefined,
       }),
     }),
-    control: slot<{}, { value: string | null; disabled: boolean; invalid: boolean }>({
+    control: slot<object, { value: string | null; disabled: boolean; invalid: boolean }>({
       state: (state) => ({ value: state.value, disabled: state.disabled, invalid: state.invalid }),
       attrs: (state) => ({
         "data-size": state.size,
@@ -111,7 +111,7 @@ const nativeSelect = definePrimitive({
         return part.store.subscribe(() => part.api.show())
       },
     }),
-    value: slot<{}, { label: string; previous: string; changes: number; placeholder: boolean }>({
+    value: slot<object, { label: string; previous: string; changes: number; placeholder: boolean }>({
       state: (state) => ({
         label: state.label,
         previous: state.previous,
@@ -124,7 +124,7 @@ const nativeSelect = definePrimitive({
         "data-changed": state.changes ? "" : undefined,
       }),
     }),
-    icon: slot<{}, { changes: number }>({
+    icon: slot<object, { changes: number }>({
       state: (state) => ({ changes: state.changes }),
       attrs: () => ({ "aria-hidden": "true" }),
     }),

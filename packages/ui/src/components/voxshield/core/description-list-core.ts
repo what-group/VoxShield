@@ -61,7 +61,7 @@ const descriptionList = definePrimitive({
     },
   }),
   slots: (slot) => ({
-    root: slot<{}, { layout: DescriptionListLayout; columns: number; truncate: boolean }>({
+    root: slot<object, { layout: DescriptionListLayout; columns: number; truncate: boolean }>({
       state: (state) => ({ layout: state.layout, columns: state.columns, truncate: state.truncate }),
       attrs: (state) => ({
         "data-layout": state.layout,
@@ -81,11 +81,11 @@ const descriptionList = definePrimitive({
       attrs: (state) => ({ "data-layout": state.layout }),
     }),
     term: slot({}),
-    details: slot<{}, { truncate: boolean }>({
+    details: slot<object, { truncate: boolean }>({
       state: (state) => ({ truncate: state.truncate }),
       attrs: (state) => ({ "data-truncate": state.truncate ? "" : undefined }),
     }),
-    value: slot<{}, { truncate: boolean }>({
+    value: slot<object, { truncate: boolean }>({
       state: (state) => ({ truncate: state.truncate }),
       attrs: (state) => ({ "data-truncate": state.truncate ? "" : undefined }),
       bind: (el, part) => {
@@ -189,7 +189,7 @@ const descriptionListCopy = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { copied: boolean }>({
+    root: slot<object, { copied: boolean }>({
       role: "button",
       focus: "native",
       state: (state) => ({ copied: state.copied }),

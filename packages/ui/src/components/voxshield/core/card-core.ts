@@ -55,7 +55,7 @@ const card = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { interactive: boolean; spotlight: boolean; hovered: boolean; pressed: boolean }>({
+    root: slot<object, { interactive: boolean; spotlight: boolean; hovered: boolean; pressed: boolean }>({
       state: (state) => ({
         interactive: state.interactive,
         spotlight: state.spotlight,

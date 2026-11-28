@@ -160,7 +160,7 @@ const stepper = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { value: string; orientation: "horizontal" | "vertical"; direction: "forward" | "backward"; interactive: boolean }>({
+    root: slot<object, { value: string; orientation: "horizontal" | "vertical"; direction: "forward" | "backward"; interactive: boolean }>({
       role: "group",
       state: (state) => ({ value: state.value, orientation: state.orientation, direction: state.direction, interactive: state.interactive }),
       attrs: (state) => ({
@@ -169,7 +169,7 @@ const stepper = definePrimitive({
         "data-interactive": state.interactive ? "" : undefined,
       }),
     }),
-    list: slot<{}, { orientation: "horizontal" | "vertical"; steps: readonly StepperStep[] }>({
+    list: slot<object, { orientation: "horizontal" | "vertical"; steps: readonly StepperStep[] }>({
       state: (state) => ({ orientation: state.orientation, steps: state.steps }),
       attrs: (state) => ({ "data-orientation": state.orientation }),
     }),

@@ -53,7 +53,7 @@ const badge = definePrimitive({
     return {}
   },
   slots: (slot) => ({
-    root: slot<{}, { count: number | undefined; countText: string; dot: boolean; changes: number }>({
+    root: slot<object, { count: number | undefined; countText: string; dot: boolean; changes: number }>({
       state: (state) => ({ count: state.count, countText: state.countText, dot: state.dot, changes: state.changes }),
       attrs: (state) => ({
         "data-dot": state.dot ? "" : undefined,
@@ -62,7 +62,7 @@ const badge = definePrimitive({
       }),
       bind: (el, part) => bindAgentContent(el, (value) => part.store.set({ value })),
     }),
-    dot: slot<{}, { changes: number }>({
+    dot: slot<object, { changes: number }>({
       present: (state) => state.dot,
       state: (state) => ({ changes: state.changes }),
       attrs: (state) => ({
@@ -88,7 +88,7 @@ const roll = definePrimitive({
   controlled: [],
   api: () => ({}),
   slots: (slot) => ({
-    root: slot<{}, { text: string; places: string[] }>({
+    root: slot<object, { text: string; places: string[] }>({
       state: (state) => ({ text: state.text, places: placesOf(state.text) }),
       attrs: () => ({ "aria-hidden": "true" }),
     }),

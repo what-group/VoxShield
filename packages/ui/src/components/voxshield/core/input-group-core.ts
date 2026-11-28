@@ -74,7 +74,7 @@ const inputGroup = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, InputGroupState>({
+    root: slot<object, InputGroupState>({
       role: "group",
       state: (state) => state,
       attrs: (state) => ({

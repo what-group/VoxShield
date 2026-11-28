@@ -84,7 +84,7 @@ const promptComposer = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, PromptComposerState>({
+    root: slot<object, PromptComposerState>({
       role: "group",
       state: (state) => ({ ...state }),
       attrs: (state) => ({

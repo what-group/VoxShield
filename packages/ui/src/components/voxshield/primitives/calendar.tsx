@@ -81,13 +81,20 @@ function CalendarNext({ className, ...props }: React.ComponentProps<typeof Calen
   return <CalendarNextPart className={withClass(pressable, className)} {...props} />
 }
 
+function ShownMonth({ month }: { month: string }) {
+  const shownRef = React.useContext(ShownMonthContext)
+  React.useEffect(() => {
+    if (shownRef) shownRef.current = month
+  }, [shownRef, month])
+  return null
+}
+
 function CalendarGrid({
   className,
   children,
   offset = 0,
   ...props
 }: React.ComponentProps<typeof CalendarGridPart>) {
-  const shown = React.useContext(ShownMonthContext)
   return (
     <CalendarGridPart
       offset={offset}
@@ -112,21 +119,19 @@ function CalendarGrid({
       )}
       {...props}
     >
-      {(grid) => {
-        if (shown && offset === 0) shown.current = grid.month
-        return (
-          <React.Fragment key={grid.month}>
-            {typeof children === "function"
-              ? children(grid)
-              : (children ?? (
-                  <>
-                    <CalendarWeekdays />
-                    <CalendarWeeks />
-                  </>
-                ))}
-          </React.Fragment>
-        )
-      }}
+      {(grid) => (
+        <React.Fragment key={grid.month}>
+          {offset === 0 && <ShownMonth month={grid.month} />}
+          {typeof children === "function"
+            ? children(grid)
+            : (children ?? (
+                <>
+                  <CalendarWeekdays />
+                  <CalendarWeeks />
+                </>
+              ))}
+        </React.Fragment>
+      )}
     </CalendarGridPart>
   )
 }

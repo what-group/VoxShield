@@ -29,7 +29,6 @@ function useElapsed(from: number | undefined, live: boolean) {
   const [now, setNow] = React.useState(() => Date.now())
   React.useEffect(() => {
     if (!live || from === undefined) return
-    setNow(Date.now())
     const timer = setInterval(() => setNow(Date.now()), 100)
     return () => clearInterval(timer)
   }, [from, live])

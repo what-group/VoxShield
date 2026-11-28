@@ -1,6 +1,6 @@
 import { announce, type ChangeDetails, createChange, definePrimitive, elements } from "@ui-sdk/core"
 
-type DataTableRow = any
+type DataTableRow = unknown
 
 type DataTableSortDirection = "ascending" | "descending"
 
@@ -124,7 +124,8 @@ const defaultRowId = (row: DataTableRow, index: number) => {
 function valueOf(column: DataTableColumn, row: DataTableRow): unknown {
   const { accessor } = column
   if (typeof accessor === "function") return accessor(row)
-  return row?.[(accessor ?? column.id) as string]
+  if (row === null || row === undefined) return undefined
+  return (row as Record<string, unknown>)[(accessor ?? column.id) as string]
 }
 
 function textOf(value: unknown): string {
@@ -593,7 +594,7 @@ const dataTable = definePrimitive({
     const visibleDefs = (state: DataTableState) => state.defs.filter((c) => !state.hiddenColumns.includes(c.id))
 
     return {
-      root: slot<{}, { loading: boolean; filtered: boolean; selectedCount: number; total: number }>({
+      root: slot<object, { loading: boolean; filtered: boolean; selectedCount: number; total: number }>({
         role: "group",
         state: (state) => ({ loading: state.loading, filtered: isFiltered(state), selectedCount: state.selected.length, total: state.total }),
         attrs: (state) => ({
@@ -610,12 +611,12 @@ const dataTable = definePrimitive({
         bind: (el, part) => part.api.announcements(el),
       }),
 
-      toolbar: slot<{}, { filtered: boolean }>({
+      toolbar: slot<object, { filtered: boolean }>({
         state: (state) => ({ filtered: isFiltered(state) }),
         attrs: (state) => ({ "data-filtered": isFiltered(state) ? "" : undefined }),
       }),
 
-      search: slot<{}, { value: string; label: string; disabled: boolean }>({
+      search: slot<object, { value: string; label: string; disabled: boolean }>({
         present: (state) => state.defs.some((c) => c.searchable),
         state: (state) => ({
           value: state.search,
@@ -624,7 +625,7 @@ const dataTable = definePrimitive({
         }),
       }),
 
-      filters: slot<{}, { items: { id: string; title: string; selected: string[]; options: { value: string; label: string; count: number; icon?: unknown }[] }[] }>({
+      filters: slot<object, { items: { id: string; title: string; selected: string[]; options: { value: string; label: string; count: number; icon?: unknown }[] }[] }>({
         state: (state) => ({
           items: state.defs
             .filter((c) => c.filter)
@@ -637,7 +638,7 @@ const dataTable = definePrimitive({
         }),
       }),
 
-      reset: slot<{}, { shown: boolean }>({
+      reset: slot<object, { shown: boolean }>({
         state: (state) => ({ shown: isFiltered(state) }),
         attrs: (state) => ({
           "data-shown": isFiltered(state) ? "" : undefined,
@@ -645,12 +646,12 @@ const dataTable = definePrimitive({
         }),
       }),
 
-      view: slot<{}, { columns: DataTableColumnInfo[] }>({
+      view: slot<object, { columns: DataTableColumnInfo[] }>({
         state: (state) => ({ columns: state.columns.filter((c) => c.hideable) }),
       }),
 
       content: slot<
-        {},
+        object,
         {
           loading: boolean
           empty: boolean
@@ -723,12 +724,12 @@ const dataTable = definePrimitive({
         }),
       }),
 
-      empty: slot<{}, { filtered: boolean; search: string }>({
+      empty: slot<object, { filtered: boolean; search: string }>({
         present: (state) => !state.loading && state.total === 0,
         state: (state) => ({ filtered: isFiltered(state), search: state.search }),
       }),
 
-      footer: slot<{}, { page: number; pageCount: number; pageSize: number; pageSizes: number[]; total: number; selectedCount: number; selectable: boolean }>({
+      footer: slot<object, { page: number; pageCount: number; pageSize: number; pageSizes: number[]; total: number; selectedCount: number; selectable: boolean }>({
         state: (state) => ({
           page: state.page,
           pageCount: state.pageCount,
@@ -740,7 +741,7 @@ const dataTable = definePrimitive({
         }),
       }),
 
-      "bulk-bar": slot<{}, { open: boolean; count: number; selected: string[] }>({
+      "bulk-bar": slot<object, { open: boolean; count: number; selected: string[] }>({
         state: (state) => ({ open: state.selected.length > 0, count: state.selected.length, selected: state.selected }),
         attrs: (state) => ({
           "data-open": state.selected.length ? "" : undefined,

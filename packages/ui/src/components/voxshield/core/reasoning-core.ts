@@ -55,12 +55,12 @@ const reasoning = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, { streaming: boolean; seconds: number | undefined }>({
+    root: slot<object, { streaming: boolean; seconds: number | undefined }>({
       state: (state, part) => ({ streaming: state.streaming, seconds: part.api.seconds(state) }),
       attrs: (state) => ({ "data-streaming": state.streaming ? "" : undefined }),
       bind: (el, part) => bindAgentContent(el, (content) => part.store.set({ content })),
     }),
-    label: slot<{}, { streaming: boolean; seconds: number | undefined }>({
+    label: slot<object, { streaming: boolean; seconds: number | undefined }>({
       state: (state, part) => ({ streaming: state.streaming, seconds: part.api.seconds(state) }),
       attrs: (state) => ({ "data-streaming": state.streaming ? "" : undefined }),
     }),
