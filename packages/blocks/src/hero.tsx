@@ -185,14 +185,12 @@ export function Hero() {
               id="hero"
               className="font-(family-name:--font-display) text-[clamp(2.4rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.01em] text-balance"
             >
-              A practice scam call for your parents, so the real one sounds
-              familiar
+              A scam call fire drill that rings your parents unannounced
             </h1>
             <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-              VoxShield rings your parent from an unknown number and plays one
-              of three scripts out loud. If they refuse or hang up, the call
-              ends with a well done, and if they start reading out a code it
-              stops and tells them what a real caller would have taken.
+              Set it up once and the practice call arrives during the week from
+              an unknown number. Your parent answers out loud, and your phone
+              is told how it went so you can call them back.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 lg:justify-end">

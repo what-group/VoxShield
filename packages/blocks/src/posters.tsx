@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Bubble, BubbleContent, BubbleGroup } from "@workspace/ui/components/voxshield/bubble"
 import { Button } from "@workspace/ui/components/voxshield/button"
 import { OTPInput, OTPInputGroup, OTPInputSlot } from "@workspace/ui/components/voxshield/otp-input"
 import {
@@ -73,7 +74,7 @@ function Poster({
       </div>
       <figcaption className="flex items-baseline justify-between px-1 font-mono text-[12px] text-muted-foreground">
         <span>{name}</span>
-        <span className="tabular-nums">0{index} / 03</span>
+        <span className="tabular-nums">0{index} / 04</span>
       </figcaption>
     </figure>
   )
@@ -278,6 +279,45 @@ export function NoticePoster() {
         </div>
       </div>
       {outcome !== "open" && <Verdict outcome={outcome} id="arrest" onReset={reset} />}
+    </Poster>
+  )
+}
+
+export function FamilyPoster() {
+  const [outcome, setOutcome] = React.useState<Outcome>("open")
+  const reset = () => setOutcome("open")
+  const [hello, ...rest] = EN.lines.scripts.family
+  return (
+    <Poster index={4} name="a child in trouble" outcome={outcome} className="bg-(--chat) text-(--chat-foreground)">
+      <div className="flex flex-1 flex-col gap-5 p-6 sm:p-7">
+        <div className="flex justify-between gap-4 font-mono text-[11px] tracking-widest uppercase">
+          <span>unknown number</span>
+          <span className="opacity-60">a voice you think you know</span>
+        </div>
+        <BubbleGroup className="[--bubble-face:color-mix(in_oklch,var(--chat-foreground)_12%,transparent)] [--bubble-ink:var(--chat-foreground)]">
+          {[hello, ...rest.slice(0, -1)].map((line) => (
+            <Bubble key={line} variant="muted">
+              <BubbleContent>{line}</BubbleContent>
+            </Bubble>
+          ))}
+        </BubbleGroup>
+        <p className="font-(family-name:--font-display) text-[clamp(2rem,3.2vw,2.6rem)] leading-[1.02]">"{ask("family")}"</p>
+        <div className="mt-auto flex flex-wrap gap-2">
+          <Button
+            className="h-10 rounded-full [--button-face:var(--chat-foreground)] [--button-ink:var(--chat)]"
+            onClick={() => setOutcome("pass")}
+          >
+            Ask for the code word
+          </Button>
+          <Button
+            className="h-10 rounded-full [--button-face:transparent] [--button-ink:var(--chat-foreground)]"
+            onClick={() => setOutcome("stop")}
+          >
+            Send the money
+          </Button>
+        </div>
+      </div>
+      {outcome !== "open" && <Verdict outcome={outcome} id="family" onReset={reset} />}
     </Poster>
   )
 }

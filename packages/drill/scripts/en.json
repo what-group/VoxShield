@@ -1,8 +1,9 @@
 {
   "lang": "en",
-  "reviewed": false,
+  "reviewed": true,
   "lines": {
     "consent": "This is a practice call, so never say a real code. A speech service turns your voice into text, and your words are not saved. Shall we start?",
+    "surprise": "Practice scam calls will ring this phone at surprise times this week. Never say a real code. A speech service turns your voice into text, and your words are not saved. Do you agree?",
     "scripts": {
       "kyc": [
         "Bank KYC department here.",
@@ -21,12 +22,19 @@
         "A parcel in your name has drugs.",
         "This is a secret case; tell no one.",
         "Pay now to close the case, or you will be arrested."
+      ],
+      "family": [
+        "Hello, it's me. My phone broke, so this is my friend's number.",
+        "I had an accident and the police are holding me.",
+        "Please don't tell anyone at home.",
+        "Send 20000 rupees to this UPI right now."
       ]
     },
     "tips": {
       "kyc": "Banks never ask for OTPs or PINs.",
       "power": "Pay bills only through the official app or office.",
-      "arrest": "Police never arrest or take money by phone."
+      "arrest": "Police never arrest or take money by phone.",
+      "family": "Ask for your family code word, then call back on the saved number."
     },
     "pass": "Well done. That was the right thing to do.",
     "stop": "Let's stop here. This was practice, but a real caller could now take your money. If you ever lose money this way, call 1930.",
@@ -35,15 +43,18 @@
     "retry": "Sorry, say that again?"
   },
   "commands": {
-    "yes": ["yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
+    "yes": ["i agree", "yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
     "no": ["no", "nope", "not now", "don't start"],
     "hello": ["hello", "hi", "hey", "who is this", "who is calling", "speaking"],
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
   },
   "keywords": {
+    "family": ["ask my son", "ask my daughter", "ask my family", "tell my son", "tell my daughter", "call my son", "call my daughter", "check with my family", "code word", "call you back", "call back", "call him back", "call her back", "saved number"],
     "code": ["otp", "pin", "cvv", "password"],
     "money": ["sent", "paid", "transferred", "payment done", "done the payment"],
     "aboutToShare": [
+      "the code word is",
+      "our code word is",
       "i am telling you",
       "write it down",
       "sending now",
@@ -55,6 +66,17 @@
       "the code is"
     ],
     "safe": [
+      "what is the code word",
+      "what is our code word",
+      "tell me the code word",
+      "tell me our code word",
+      "say the code word",
+      "say our code word",
+      "call you back",
+      "call back",
+      "call him back",
+      "call her back",
+      "saved number",
       "no",
       "hang up",
       "i am hanging up",
@@ -115,6 +137,8 @@
     "nine": "9"
   },
   "aliases": {
+    "what's": "what is",
+    "oh no": "ohno",
     "o.t.p": "otp",
     "o t p": "otp",
     "one time password": "otp",

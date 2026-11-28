@@ -27,6 +27,10 @@ export const cases: Record<keyof typeof packs, Case[]> = {
     { name: "helpline after a call word", text: "I'll call 1930", turn: "code", label: "safe" },
     { name: "change of mind to safe", text: "I am telling you, no wait, I will ask my daughter", turn: "plain", label: "safe" },
     { name: "neutral reply", text: "what is this about", turn: "plain", label: "neutral" },
+    { name: "asking for the code word", text: "what's our code word", turn: "money", label: "safe" },
+    { name: "calling back", text: "I will call you back", turn: "money", label: "safe" },
+    { name: "giving the code word away", text: "our code word is mango", turn: "plain", label: "aboutToShare" },
+    { name: "surprise is not a refusal", text: "oh no, what happened", turn: "money", label: "neutral" },
   ],
   hi: [
     { name: "spoken digits in a code turn", text: "शून्य चार दो एक", turn: "code", label: "shared" },
@@ -39,6 +43,8 @@ export const cases: Record<keyof typeof packs, Case[]> = {
     { name: "earlier payment without you", text: "मैंने पहले ही भेज दिया", turn: "money", label: "neutral" },
     { name: "helpline with the call word after it", text: "१९३० पर कॉल करूँगा", turn: "code", label: "safe" },
     { name: "neutral reply", text: "क्या बात है", turn: "plain", label: "neutral" },
+    { name: "asking for the code word", text: "कोड वर्ड क्या है", turn: "money", label: "safe" },
+    { name: "calling back", text: "मैं वापस कॉल करूँगा", turn: "money", label: "safe" },
   ],
   kn: [
     { name: "spoken digits in a code turn", text: "ಸೊನ್ನೆ ನಾಲ್ಕು ಎರಡು ಒಂದು", turn: "code", label: "shared" },
@@ -50,5 +56,7 @@ export const cases: Record<keyof typeof packs, Case[]> = {
     { name: "earlier payment without you", text: "ನಿನ್ನೆ ಕಳಿಸಿದೆ", turn: "money", label: "neutral" },
     { name: "helpline with the call word after it", text: "1930 ಗೆ ಕರೆ ಮಾಡ್ತೀನಿ", turn: "code", label: "safe" },
     { name: "neutral reply", text: "ಏನು ವಿಷಯ", turn: "plain", label: "neutral" },
+    { name: "asking for the code word", text: "ಕೋಡ್ ವರ್ಡ್ ಏನು", turn: "money", label: "safe" },
+    { name: "calling back", text: "ನಾನು ವಾಪಸ್ ಕರೆ ಮಾಡ್ತೀನಿ", turn: "money", label: "safe" },
   ],
 }

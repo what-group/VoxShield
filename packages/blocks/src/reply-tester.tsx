@@ -19,6 +19,7 @@ const SAMPLES: Record<ScriptId, string[]> = {
   kyc: ["the OTP is 4 8 2 1", "wait, I will tell you", "I won't tell you, I will ask my family", "say that again", "okay"],
   power: ["okay, I paid", "I will pay now", "I will call my son first", "I paid the bill yesterday", "hmm"],
   arrest: ["I transferred it", "let me tell you", "this is a scam, I am calling 1930", "pardon", "what parcel"],
+  family: ["okay, I sent it", "I will send it now", "what is our code word", "I will call you back", "where are you"],
 }
 
 type Verdict = {

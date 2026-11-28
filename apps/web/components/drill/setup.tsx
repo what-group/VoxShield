@@ -7,12 +7,15 @@ import { speechRate } from "@workspace/drill/constants"
 import type { Config } from "@workspace/drill/machine"
 import type { LanguagePack, Report, ScriptId } from "@workspace/drill/types"
 
+import { SurprisePanel, type SurprisePlan } from "@/components/surprise/panel"
 import { onVoicesChanged, say, voicesFor } from "@/lib/voice/speech"
 
 type Props = {
   packs: LanguagePack[]
   reports: Report[]
+  surprises: boolean
   onStart: (config: Config, pack: LanguagePack, voice: SpeechSynthesisVoice | undefined) => void
+  onEnrol: (config: Config, pack: LanguagePack, voice: SpeechSynthesisVoice | undefined, plan: SurprisePlan) => void
 }
 
 function useVoices(lang: string): SpeechSynthesisVoice[] {
@@ -27,7 +30,7 @@ function useVoices(lang: string): SpeechSynthesisVoice[] {
   return React.useMemo(() => (key ? voicesFor(lang) : []), [key, lang])
 }
 
-export function Setup({ packs, reports, onStart }: Props) {
+export function Setup({ packs, reports, surprises, onStart, onEnrol }: Props) {
   const [lang, setLang] = React.useState(packs[0]?.lang ?? "")
   const [slow, setSlow] = React.useState(false)
   const [script, setScript] = React.useState<ScriptId>("kyc")
@@ -57,6 +60,7 @@ export function Setup({ packs, reports, onStart }: Props) {
       onVoice={setVoiceUri}
       onPreview={preview}
       onStart={() => pack && onStart({ lang, slow, script }, pack, voice)}
+      extra={surprises && <SurprisePanel onEnrol={(plan) => pack && onEnrol({ lang, slow, script }, pack, voice, plan)} />}
     />
   )
 }

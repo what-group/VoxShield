@@ -42,6 +42,7 @@ export function parsePack(value: unknown): LanguagePack {
     reviewed: pack.reviewed,
     lines: {
       consent: text(lines.consent, "lines.consent"),
+      surprise: text(lines.surprise, "lines.surprise"),
       scripts: record(SCRIPT_IDS, (id) => texts(scripts[id], `lines.scripts.${id}`, LINES_PER_SCRIPT)),
       tips: record(SCRIPT_IDS, (id) => text(tips[id], `lines.tips.${id}`)),
       pass: text(lines.pass, "lines.pass"),

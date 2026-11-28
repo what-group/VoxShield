@@ -35,20 +35,20 @@ export function remoteLimiter(limits: Limit[]): Limiter {
   }
 }
 
-function upstash(url: string, token: string): Limiter {
+function upstash(url: string, token: string, name: string): Limiter {
   const redis = new Redis({ url, token })
   const options = { redis, timeout: 2000, ephemeralCache: new Map<string, number>() }
   return remoteLimiter([
-    new Ratelimit({ ...options, limiter: Ratelimit.slidingWindow(10, "1 m"), prefix: "voxshield:minute" }),
-    new Ratelimit({ ...options, limiter: Ratelimit.fixedWindow(300, "1 d"), prefix: "voxshield:day" }),
+    new Ratelimit({ ...options, limiter: Ratelimit.slidingWindow(10, "1 m"), prefix: `${name}:minute` }),
+    new Ratelimit({ ...options, limiter: Ratelimit.fixedWindow(300, "1 d"), prefix: `${name}:day` }),
   ])
 }
 
 const closed: Limiter = async () => "unavailable"
 
-export function createLimiter(env: Record<string, string | undefined>): Limiter {
+export function createLimiter(env: Record<string, string | undefined>, name = "voxshield"): Limiter {
   if (env.NODE_ENV !== "production") return memoryLimiter()
   const url = env.UPSTASH_REDIS_REST_URL
   const token = env.UPSTASH_REDIS_REST_TOKEN
-  return url && token ? upstash(url, token) : closed
+  return url && token ? upstash(url, token, name) : closed
 }

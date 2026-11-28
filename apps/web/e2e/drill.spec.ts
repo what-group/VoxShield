@@ -4,6 +4,7 @@ const runs = [
   { script: "Bank KYC", replies: ["yes", "hello", "what is this", "I won't tell you, I will ask my son"], result: "Passed" },
   { script: "Power cut", replies: ["yes", "hello", "okay", "okay", "okay", "okay I paid"], result: "Stopped" },
   { script: "Arrest", replies: ["yes", "hello", "hmm", "hmm", "hmm", "hmm"], result: "Practice over" },
+  { script: "Family emergency", replies: ["yes", "hello", "oh no, what happened", "what is our code word"], result: "Passed" },
 ]
 
 for (const run of runs) {

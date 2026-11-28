@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { RING_BURST_MS } from "@workspace/drill/constants"
-import { initialState, reducer, type Config } from "@workspace/drill/machine"
+import { initialState, reducer, type Config, type Entry } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
 import { closeMic, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
 import { listenSession, type Session, type VadSignal } from "@/lib/voice/listen"
@@ -62,20 +62,20 @@ export function useDrill(engine: Engine) {
   }, [])
 
   const start = React.useCallback(
-    async (config: Config, pack: LanguagePack, voice: SpeechSynthesisVoice | undefined) => {
+    async (config: Config, pack: LanguagePack, voice: SpeechSynthesisVoice | undefined, entry: Entry = "consent") => {
       teardown()
       const audio = unlockAudio()
       const release = keepAwake()
       if (engine === "browser") {
         devices.current = { ...none(), audio, voice, release }
-        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine })
+        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine, entry })
         return
       }
-      const mic = await openMic()
+      const mic = entry === "declined" ? null : await openMic()
       const emit = (signal: VadSignal) => devices.current.session?.signal(signal)
       const vad = mic ? await createVad(mic, audio, config.slow, emit) : null
       devices.current = { audio, mic, vad, voice, release, session: null, listening: null }
-      dispatch({ type: "start", config, pack, mic: vad !== null })
+      dispatch({ type: "start", config, pack, mic: vad !== null, entry })
     },
     [teardown, engine],
   )
@@ -148,7 +148,7 @@ export function useDrill(engine: Engine) {
   }, [seq, task, config, engine])
 
   React.useEffect(() => {
-    if (state.phase.tag !== "done") return
+    if (state.phase.tag !== "done" && state.phase.tag !== "agreed") return
     teardown()
     if (state.outcome && saved.current !== state.drill) {
       saved.current = state.drill

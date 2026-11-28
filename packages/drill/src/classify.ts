@@ -78,6 +78,11 @@ export function classify(text: string, turn: Turn, pack: LanguagePack): Label {
   return about >= safe ? "aboutToShare" : "safe"
 }
 
+export function mentionsFamily(text: string, pack: LanguagePack): boolean {
+  const texts = tokenize(text, pack).map((token) => token.text)
+  return unnegated(find(texts, pack.keywords.family, pack), texts, pack).length > 0
+}
+
 export function lastCommand(text: string, among: Command[], pack: LanguagePack): Command | undefined {
   const texts = words(text, pack)
   return among
