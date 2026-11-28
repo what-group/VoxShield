@@ -95,7 +95,10 @@ function tokenize(code: string, language: CodeBlockLanguage): CodeToken[][] {
         const found = pattern.exec(source)
         if (!found || found[0].length === 0) continue
         const text = found[0]
-        if (plain) tokens.push({ text: plain }), (plain = "")
+        if (plain) {
+          tokens.push({ text: plain })
+          plain = ""
+        }
         tokens.push({ text, kind: typeof kind === "function" ? kind(text, source.slice(at + text.length)) : kind })
         at += text.length
         matched = true
