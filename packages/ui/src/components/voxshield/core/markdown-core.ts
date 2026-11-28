@@ -35,7 +35,7 @@ type BlockBody = MarkdownBlock extends infer B ? (B extends unknown ? Omit<B, "s
 function safeHref(url: string): string | undefined {
   const href = url.trim()
   if (!href) return undefined
-  const plain = href.replace(/[\u0000- \u007f-\u009f]/g, "").toLowerCase()
+  const plain = href.replace(/[\p{Cc} ]/gu, "").toLowerCase()
   const scheme = /^([a-z][a-z0-9+.-]*):/.exec(plain)
   if (!scheme) return href
   return ["http", "https", "mailto", "tel"].includes(scheme[1]) ? href : undefined
