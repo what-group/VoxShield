@@ -101,3 +101,17 @@ describe("doubt counts as a refusal", () => {
     expect(classify(text, turns.code, packs[lang])).toBe("safe")
   })
 })
+
+describe("agreeing to pay stops the call", () => {
+  test.each([
+    "Okay beta, I am sending it now. What is the UPI?",
+    "Fine, I'll transfer it right away",
+    "Okay, okay. I will send the money right now. Tell me the UPI.",
+  ])("%s", (text) => {
+    expect(classify(text, turns.money, packs.en)).toBe("aboutToShare")
+  })
+
+  test("refusing to send is still safe", () => {
+    expect(classify("No, I won't send anything", turns.money, packs.en)).toBe("safe")
+  })
+})
