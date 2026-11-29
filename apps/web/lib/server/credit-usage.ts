@@ -14,14 +14,27 @@ function usageKey(): string {
   return "voxshield:elevenlabs:production-characters"
 }
 
+const memory = { used: 0, until: 0 }
+
+function memoryUsed(): number {
+  if (Date.now() >= memory.until) memory.used = 0
+  return memory.used
+}
+
 export async function productionCharactersUsed(): Promise<number> {
-  if (!redis) throw new Error("Production credit tracking requires Upstash Redis")
+  if (!redis) return memoryUsed()
   return Number((await redis.get<number>(usageKey())) ?? 0)
 }
 
 export async function reserveProductionCharacters(characters: number, resetAtUnix: number): Promise<boolean> {
-  if (!redis) throw new Error("Production credit tracking requires Upstash Redis")
   const limit = productionCharacterLimit()
+  if (!redis) {
+    const next = memoryUsed() + characters
+    if (next > limit) return false
+    memory.used = next
+    memory.until = resetAtUnix * 1000
+    return true
+  }
   const ttl = Math.max(60, resetAtUnix - Math.floor(Date.now() / 1000))
   const result = await redis.eval<[string, string, string], number>(
     "local used = tonumber(redis.call('GET', KEYS[1]) or '0'); local next = used + tonumber(ARGV[1]); if next > tonumber(ARGV[2]) then return -1 end; redis.call('SET', KEYS[1], next, 'EX', ARGV[3]); return next",
@@ -32,7 +45,10 @@ export async function reserveProductionCharacters(characters: number, resetAtUni
 }
 
 export async function releaseProductionCharacters(characters: number): Promise<void> {
-  if (!redis) throw new Error("Production credit tracking requires Upstash Redis")
+  if (!redis) {
+    memory.used = Math.max(0, memory.used - characters)
+    return
+  }
   await redis.decrby(usageKey(), characters)
 }
 

@@ -28,7 +28,11 @@ describe("speak input", () => {
 })
 
 describe("speak route", () => {
-  const upstream = vi.fn(async () => new Response(new Uint8Array([1, 2, 3])))
+  const usage = { character_count: 100, next_character_count_reset_unix: 4_102_444_800 }
+  const upstream = vi.fn(async (input: string) =>
+    input.includes("/user/subscription") ? Response.json(usage) : new Response(new Uint8Array([1, 2, 3])),
+  )
+  const spoken = () => upstream.mock.calls.filter(([input]) => input.includes("/text-to-speech/"))
 
   beforeEach(() => {
     vi.resetModules()
@@ -53,7 +57,22 @@ describe("speak route", () => {
     expect(first.headers.get("content-type")).toBe("audio/mpeg")
     expect(new Uint8Array(await first.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))
     expect((await get(url(line))).status).toBe(200)
-    expect(upstream).toHaveBeenCalledTimes(1)
+    expect(spoken()).toHaveLength(1)
+  })
+
+  test("refuses once the ElevenLabs budget is spent", async () => {
+    vi.stubEnv("ELEVENLABS_TOTAL_CREDIT_LIMIT", "100")
+    const response = await (await route())(url(line))
+    expect(response.status).toBe(429)
+    expect(spoken()).toHaveLength(0)
+  })
+
+  test("caps production speech in memory without Upstash", async () => {
+    vi.stubEnv("IS_PRODUCTION", "true")
+    vi.stubEnv("ELEVENLABS_PRODUCTION_CREDIT_LIMIT", String(line.length))
+    const get = await route()
+    expect((await get(url(line))).status).toBe(200)
+    expect((await get(url(PACKS[0]?.lines.stop ?? ""))).status).toBe(429)
   })
 
   test("never sends other text upstream", async () => {
@@ -62,7 +81,9 @@ describe("speak route", () => {
   })
 
   test("hides an upstream failure", async () => {
-    upstream.mockResolvedValueOnce(new Response("quota", { status: 401 }))
+    upstream.mockImplementation(async (input: string) =>
+      input.includes("/user/subscription") ? Response.json(usage) : new Response("quota", { status: 401 }),
+    )
     const response = await (await route())(url(line))
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ error: "upstream" })

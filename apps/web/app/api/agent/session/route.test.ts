@@ -13,7 +13,9 @@ const ask = (body: unknown) =>
 const route = async () => (await import("./route")).POST
 
 describe("agent session route", () => {
-  const upstream = vi.fn(async (_url: string) => Response.json({ token: "short-lived" }))
+  const upstream = vi.fn(async (input: string) =>
+    Response.json(input.includes("/user/subscription") ? { character_count: 100 } : { token: "short-lived" }),
+  )
 
   beforeEach(() => {
     vi.resetModules()
@@ -33,7 +35,7 @@ describe("agent session route", () => {
     const response = await (await route())(ask({ role: "coach", lang: "hi" }))
     expect(await response.json()).toEqual({ provider: "elevenlabs", token: "short-lived" })
     expect(response.headers.get("cache-control")).toBe("no-store")
-    expect(upstream.mock.calls[0]?.[0]).toContain("agent_id=agent_coach")
+    expect(upstream.mock.calls.map(([input]) => input).join(" ")).toContain("agent_id=agent_coach")
   })
 
   test.each([{ role: "admin", lang: "en" }, { role: "caller", lang: "ta" }, { role: "caller" }, null])(
