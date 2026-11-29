@@ -1,7 +1,7 @@
 # Spec
 
 GOAL: a judge believes a real scam call for 30 seconds, learns it was a VoxShield drill, and leaves knowing how it works and that it runs in English, Hindi and Kannada.
-OUTPUT: HyperFrames, 1920 x 1080, 30 fps, 80 to 100 s. Storyline A in `STORYLINES.md`.
+OUTPUT: HyperFrames, 1920 x 1080, 30 fps, about 3 minutes. Storyline A in `STORYLINES.md`, told by a Hinglish narrator with English captions.
 TIME: every cue comes from `src/score/score.ts`, which drives the drill reducer and the audio tags.
 
 ## Shots

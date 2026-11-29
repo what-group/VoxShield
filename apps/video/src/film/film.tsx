@@ -9,7 +9,21 @@ import { DRILLS, isTalking, MARKS as M, stateAt } from "../score/score"
 import { clamp, easeOut, mix, progress, shotAt, type Key } from "./motion"
 import { Pointer, type Gesture } from "./pointer"
 import { Screen, type Scroll } from "./screen"
-import { EndCard, Intro, Loss, RandomBeat, Reveal, SetupBeat, Tally, Twist } from "./story"
+import {
+  CallerBeat,
+  EndCard,
+  Intro,
+  Loss,
+  Playbook,
+  Practice,
+  RandomBeat,
+  Reveal,
+  SetupBeat,
+  StoppedBeat,
+  Subtitles,
+  Tally,
+  Twist,
+} from "./story"
 
 const W = 1920
 const H = 1080
@@ -84,9 +98,14 @@ function Phone({
 
 function Ground({ t }: { t: number }) {
   const call = stateAt(DRILLS.call, t)
+  const family = stateAt(DRILLS.family, t)
   const passed = call.phase.tag === "closing" || call.phase.tag === "done"
-  const warm = 1 - progress(t, M.twist - 0.4, 0.8)
+  const stopped = family.phase.tag === "closing" || family.phase.tag === "done"
+  const first = 1 - progress(t, M.twist - 0.4, 0.8)
+  const second = progress(t, M.givein, 0.8) * (1 - progress(t, M.referee - 0.4, 0.8))
+  const warm = Math.max(first, second)
   const ringing = t < M.accept ? 0.55 + 0.45 * Math.max(0, Math.sin(((t % RING) / RING) * Math.PI)) : 0.35
+  const alarm = t < M.twist ? (passed ? 0 : first * ringing) : second * (stopped ? 1 : 0.5)
   return (
     <div className="absolute inset-0 bg-background">
       <div
@@ -94,12 +113,12 @@ function Ground({ t }: { t: number }) {
         style={{ opacity: warm }}
       />
       <div
-        className="absolute inset-0 bg-[radial-gradient(50%_60%_at_65%_45%,color-mix(in_oklch,var(--alarm)_30%,transparent),transparent)]"
-        style={{ opacity: passed ? 0 : warm * ringing }}
+        className="absolute inset-0 bg-[radial-gradient(50%_60%_at_45%_45%,color-mix(in_oklch,var(--alarm)_30%,transparent),transparent)]"
+        style={{ opacity: alarm }}
       />
       <div
         className="absolute inset-0 bg-[radial-gradient(50%_60%_at_45%_45%,color-mix(in_oklch,var(--brand)_22%,transparent),transparent)]"
-        style={{ opacity: passed ? warm : 0 }}
+        style={{ opacity: passed && t < M.twist ? first : 0 }}
       />
     </div>
   )
@@ -125,8 +144,22 @@ const setupKeys: Key[] = [
 const ringKeys: Key[] = [
   { t: 0, ...at(195, 422, 1.12, 1300, H + 760) },
   { t: M.random - 0.4, ...at(195, 422, 1.12, 1300), move: 0.6 },
-  { t: M.referee - 0.4, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
+  { t: M.caller - 0.5, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
 ]
+
+const showKeys: Key[] = [
+  { t: 0, ...at(195, 422, 1.12, 1300, H + 760) },
+  { t: M.caller - 0.3, ...at(195, 422, 1.12, 1300), move: 0.7 },
+  { t: M.givein - 0.4, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
+]
+
+const familyKeys: Key[] = [
+  { t: 0, ...at(195, 422, 1.16, 780, H + 760) },
+  { t: M.givein - 0.1, ...at(195, 422, 1.16, 780), move: 0.7 },
+  { t: M.referee - 0.4, ...at(195, 422, 1.16, 780, -760), move: 0.6 },
+]
+
+const SHOW_AT = M.refusal2 + 5
 
 const deskKeys: Key[] = [
   { t: 0, x: W / 2, y: H + 900, scale: 1.4 },
@@ -227,6 +260,12 @@ export function Film({ t }: { t: number }) {
       <Phone name="call" shot={shotAt(callKeys, t)} shake={buzz(t, 0, M.accept)}>
         <CallPhone t={t} state={call} />
       </Phone>
+      <Phone name="show" shot={shotAt(showKeys, t)}>
+        <CallScreen state={stateAt(DRILLS.call, SHOW_AT)} send={noop} talking />
+      </Phone>
+      <Phone name="family" shot={shotAt(familyKeys, t)}>
+        <CallScreen state={stateAt(DRILLS.family, t)} send={noop} talking={isTalking(t) && t < M.stop} />
+      </Phone>
       <Phone name="setup" shot={shotAt(setupKeys, t)}>
         <SetupPage t={t} />
       </Phone>
@@ -255,9 +294,14 @@ export function Film({ t }: { t: number }) {
       <Tally t={t} />
       <Twist t={t} />
       <Loss t={t} />
+      <Playbook t={t} />
+      <Practice t={t} />
       <Reveal t={t} />
       <SetupBeat t={t} />
       <RandomBeat t={t} />
+      <CallerBeat t={t} />
+      <StoppedBeat t={t} />
+      <Subtitles t={t} />
       <EndCard t={t} />
     </div>
   )

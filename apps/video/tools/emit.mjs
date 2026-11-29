@@ -8,7 +8,7 @@ const server = await createServer({ root, configFile: join(root, "vite.config.ts
 const { CUES, DURATION } = await server.ssrLoadModule("/src/score/score.ts")
 await server.close()
 
-const TRACK = { music: 4, call: 1, reply: 2, sfx: 3, ambience: 5 }
+const TRACK = { music: 4, call: 1, reply: 2, sfx: 3, ambience: 5, voice: 6 }
 const seconds = (value) => String(Math.round(value * 1000) / 1000)
 
 const audio = CUES.map((cue, index) => {

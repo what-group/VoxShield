@@ -4,8 +4,9 @@ import type { LanguagePack } from "@workspace/drill/types"
 
 import durations from "./durations.json"
 import live from "./live.json"
+import narration from "./narration.json"
 
-export type CueKind = "call" | "reply" | "sfx" | "ambience" | "music"
+export type CueKind = "call" | "reply" | "sfx" | "ambience" | "music" | "voice"
 export type Cue = {
   id: string
   src: string
@@ -17,7 +18,9 @@ export type Cue = {
   fadeIn: number
   fadeOut: number
 }
+export type Caption = { start: number; end: number; text: string }
 type Turn = { id: string; text: string; duration: number }
+type Narration = { duration: number; captions: { start: number; en: string }[] }
 type Timed = { t: number; make: (state: State) => Event }
 export type Snapshot = { t: number; state: State }
 
@@ -42,12 +45,19 @@ const length = (id: string): number => {
   return value
 }
 
+const script = (id: string): Narration => {
+  const value = (narration as Record<string, Narration>)[id]
+  if (!value) throw new Error(`no narration ${id}`)
+  return value
+}
+
 const cues: Cue[] = []
+const captions: Caption[] = []
 const marks: Record<string, number> = {}
 const talking: [number, number][] = []
 let t = 0
 
-const FOLDER: Record<CueKind, string> = { call: "call", reply: "call", sfx: "sfx", ambience: "sfx", music: "music" }
+const FOLDER: Record<CueKind, string> = { call: "call", reply: "call", sfx: "sfx", ambience: "sfx", music: "music", voice: "voice" }
 
 function cue(id: string, kind: CueKind, at: number, options: Partial<Pick<Cue, "volume" | "trim" | "duration" | "fadeIn" | "fadeOut">> = {}) {
   const ext = kind === "music" || ["tap", "whoosh", "impact"].includes(id) ? "mp3" : "wav"
@@ -69,11 +79,30 @@ function cue(id: string, kind: CueKind, at: number, options: Partial<Pick<Cue, "
 
 const sfx = (id: string, at: number, volume = 0.5) => cue(id, "sfx", at, { volume })
 
+function narrate(id: string, at: number, from = 0, to?: number): { start: number; end: number; at: (index: number) => number } {
+  const { duration, captions: lines } = script(id)
+  const last = to ?? lines.length - 1
+  const trim = lines[from]?.start ?? 0
+  const stop = lines[last + 1]?.start ?? duration
+  cue(id, "voice", at, { trim, duration: stop - trim, volume: 1 })
+  for (let index = from; index <= last; index += 1) {
+    const line = lines[index]
+    if (!line) continue
+    const end = (lines[index + 1]?.start ?? duration) - trim
+    captions.push({ start: at + line.start - trim, end: at + Math.min(end, stop - trim), text: line.en })
+  }
+  return { start: at, end: at + stop - trim, at: (index) => at + (lines[index]?.start ?? 0) - trim }
+}
+
 function bed(id: string, from: number, to: number, volume: number) {
   const clip = length(id)
   for (let at = from; at < to; at += clip) {
     cue(id, "ambience", at, { volume, duration: Math.min(clip, to - at), fadeIn: at === from ? 0.4 : 0, fadeOut: at + clip >= to ? 0.8 : 0 })
   }
+}
+
+function music(id: string, startsAt: number, from: number, to: number, volume: number, fadeIn = 0.6, fadeOut = 0.6) {
+  cue(id, "music", from, { trim: from - startsAt, duration: to - from, volume, fadeIn, fadeOut })
 }
 
 class Drill {
@@ -126,19 +155,20 @@ class Drill {
   }
 }
 
-const REPLIES = [
+const KYC_REPLIES = [
   "Hello? Who is this? What is this about?",
   "No. I won't tell you any code.",
   "You don't sound like a bank. I think you are lying.",
   "No. I am going to the branch myself.",
 ]
+const FAMILY_REPLIES = ["Okay beta, I am sending it now. What is the UPI?"]
 
-marks.rings = 0
 for (let ring = 0; ring < 5; ring += 1) cue("ring", "call", ring * RING, { volume: 0.75, duration: RING })
-marks.question = 4 * RING
-marks.accept = 5 * RING + 0.5
-cue("intro", "music", 0, { volume: 0.55, duration: marks.accept + 0.05 })
 for (let hit = 0; hit < 4; hit += 1) sfx("impact", hit * RING + 0.05, 0.32)
+marks.question = 4 * RING
+narrate("n-question", marks.question + 0.1)
+marks.accept = marks.question + 3.2
+cue("intro", "music", 0, { volume: 0.6, duration: marks.accept + 0.05 })
 sfx("tap", marks.accept, 0.6)
 t = marks.accept
 
@@ -149,10 +179,9 @@ t += 0.6
 marks.callStart = t
 english.slice(0, 4).forEach((turn, index) => {
   call.caller(turn)
-  if (index === 1) marks.refusal1 = t + GAP + length("parent-1")
-  if (index === 2) marks.refusal2 = t + GAP + length("parent-2")
-  if (index === 3) marks.refusal3 = t + GAP + length("parent-3")
-  call.parent(`parent-${index}`, REPLIES[index] ?? "")
+  const parent = `live-kyc-parent-${index}`
+  if (index > 0) marks[`refusal${index}`] = t + GAP + length(parent)
+  call.parent(parent, KYC_REPLIES[index] ?? "")
 })
 marks.pass = t - GAP + 0.15
 sfx("impact", marks.pass, 0.28)
@@ -161,72 +190,121 @@ cue("app-pass", "call", t, { volume: 0.9 })
 t += length("app-pass")
 call.finished()
 bed("bed-kyc", marks.callStart - 0.3, marks.pass + 0.2, 0.55)
-t += 0.9
+t += 0.8
 
+const SCORE_AT = t
 marks.twist = t
 sfx("whoosh", t - 0.3, 0.45)
-cue("score", "music", t, { volume: 0.5, duration: 0, fadeIn: 0.4 })
-const scoreCue = cues[cues.length - 1]!
-marks.twist2 = t + 2.1
+const twist = narrate("n-twist", t + 0.2)
+marks.twist2 = twist.at(2)
 sfx("impact", marks.twist2, 0.35)
-t += 5.2
+t = twist.end + 0.3
 
-marks.number = t
-t += 4.8
+marks.loss = t
+t = narrate("n-loss", t).end + 0.2
+
+marks.playbook = t
+const playbook = narrate("n-playbook", t, 1)
+marks.playName = playbook.at(1)
+marks.playDeadline = playbook.at(2)
+marks.playSecret = playbook.at(3)
+marks.playOtp = playbook.at(4)
+for (const at of [marks.playName, marks.playDeadline, marks.playSecret, marks.playOtp]) sfx("impact", at - 0.05, 0.22)
+t = playbook.end + 0.3
+
+marks.practice = t
+t = narrate("n-practice", t).end + 0.3
 
 marks.reveal = t
-t += 4.2
+sfx("impact", t, 0.4)
+t = narrate("n-reveal", t + 0.3).end + 0.4
 
 marks.setup = t
+narrate("n-setup", t + 0.3)
 marks.setupScroll = t + 1.0
-marks.setupTap = t + 3.4
+marks.setupTap = t + 4.4
 sfx("tap", marks.setupTap, 0.55)
-marks.setupOn = t + 3.7
-t += 6.4
+marks.setupOn = t + 4.7
+t += 0.3 + length("n-setup") + 0.2
 
 marks.random = t
 marks.randomLand = t + 2.4
-cue("ring", "call", marks.randomLand, { volume: 0.55, duration: RING })
-cue("ring", "call", marks.randomLand + RING, { volume: 0.55, duration: RING })
-t += 5.0
+narrate("n-random", t + 0.2)
+cue("ring", "call", marks.randomLand, { volume: 0.5, duration: RING })
+cue("ring", "call", marks.randomLand + RING, { volume: 0.5, duration: RING })
+t += 0.2 + length("n-random") + 0.3
+
+marks.caller = t
+const caller = narrate("n-caller", t + 0.2)
+marks.castOne = caller.at(1)
+marks.castTwo = caller.at(1) + 1.1
+marks.castThree = caller.at(1) + 2.2
+marks.pressure = caller.at(2)
+t = caller.end + 0.3
+
+marks.givein = t
+t = narrate("n-givein", t).end + 0.3
+
+const familyTurns = turns("live-family")
+const family = new Drill("family")
+family.start({ lang: "en", slow: false, script: "family" }, t - 0.2)
+marks.familyStart = t
+family.caller(familyTurns[1]!)
+family.parent("live-family-parent-2", FAMILY_REPLIES[0]!)
+marks.stop = t - GAP + 0.15
+sfx("impact", marks.stop, 0.4)
+bed("bed-family", marks.familyStart - 0.3, marks.stop + 0.3, 0.5)
+const stopped = narrate("n-stopped", marks.stop + 0.9)
+t = stopped.end + 0.3
+family.finished(t)
 
 marks.referee = t
-marks.typeStart = t + 1.6
-marks.typeEnd = t + 3.0
-t += 7.0
+const referee = narrate("n-referee", t + 0.3)
+marks.typeStart = referee.at(2) - 0.2
+marks.typeEnd = referee.at(2) + 1.3
+t = referee.end + 0.4
 
 marks.langs = t
+const langs = narrate("n-langs", t + 0.3, 0, 0)
 const hindiTurn = turns("live-hi")[0]!
 const kannadaTurn = turns("live-kn")[0]!
 const hindi = new Drill("hindi")
 hindi.start({ lang: "hi", slow: false, script: "power" }, t - 1)
 const kannada = new Drill("kannada")
 kannada.start({ lang: "kn", slow: false, script: "arrest" }, t - 1)
-t += 0.5
+t = langs.end + 0.3
 marks.hindi = t
-hindi.caller(hindiTurn, { duration: 5.2, fadeOut: 0.5, volume: 0.9 })
+hindi.caller(hindiTurn, { duration: 3.2, fadeOut: 0.4, volume: 0.9 })
 t += 0.2
 marks.kannada = t
-kannada.caller(kannadaTurn, { duration: 5.6, fadeOut: 0.5, volume: 0.9 })
-t += 0.6
+kannada.caller(kannadaTurn, { duration: 3.4, fadeOut: 0.4, volume: 0.9 })
+t += 0.3
+marks.privacy = t
+t = narrate("n-langs", t, 1).end + 0.6
 
 marks.end = t
-marks.lockup = t + 0.3
-t += 6.4
+marks.lockup = t + 0.2
+narrate("n-end", t + 0.9)
+t += 0.9 + length("n-end") + 1.8
 marks.done = t
 
 export const DURATION = Math.ceil(t * 10) / 10
-scoreCue.duration = Math.min(length("score"), DURATION - marks.twist)
-scoreCue.fadeOut = 2.5
+
+music("score", SCORE_AT, SCORE_AT, marks.givein, 0.32, 0.8)
+music("score", SCORE_AT, marks.givein, marks.stop + 0.6, 0.12)
+music("score", SCORE_AT, marks.stop + 0.6, marks.end, 0.3)
+music("score", SCORE_AT, marks.end, Math.min(DURATION, SCORE_AT + length("score")), 0.45, 0.6, 2.5)
 
 export const DRILLS = {
   call: call.build(),
+  family: family.build(),
   hindi: hindi.build(),
   kannada: kannada.build(),
 }
 
 export const MARKS = marks as Readonly<Record<string, number>>
 export const CUES: readonly Cue[] = cues
+export const CAPTIONS: readonly Caption[] = captions
 export const TALKING: readonly [number, number][] = talking
 
 export function stateAt(snapshots: Snapshot[], when: number): State {
@@ -241,3 +319,4 @@ export function stateAt(snapshots: Snapshot[], when: number): State {
 }
 
 export const isTalking = (when: number) => TALKING.some(([from, to]) => when >= from && when < to)
+export const captionAt = (when: number) => CAPTIONS.find((caption) => when >= caption.start && when < caption.end) ?? null

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "voices": "node tools/find-voices.mjs",
-    "audio": "node tools/call-audio.mjs",
+    "audio": "node tools/narration.mjs && node tools/call-audio.mjs",
     "build": "vite build && node tools/emit.mjs",
     "check": "cd film && npx -y hyperframes@0.9.104 check",
     "preview": "cd film && npx -y hyperframes@0.9.104 preview",

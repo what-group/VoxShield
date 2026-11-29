@@ -39,21 +39,27 @@ async function speak(id, role, text) {
 }
 
 const durations = {}
-const english = calls.find((item) => item.lang === "en")
-for (const [index, text] of english.replies.entries()) {
-  const id = `parent-${index}`
-  ffmpeg(await speak(id, "parent", text), `${TRIM},${NEAR}`, join(call, `${id}.wav`))
+for (const { id: callId, lang, replies } of calls.filter((item) => item.lang === "en")) {
+  for (const [index, text] of replies.entries()) {
+    const id = `${callId}-parent-${index}`
+    ffmpeg(await speak(id, "parent", text), `${TRIM},${NEAR}`, join(call, `${id}.wav`))
+    durations[id] = seconds(join(call, `${id}.wav`))
+  }
+}
+for (const [id, text] of [
+  ["app-pass", en.lines.pass],
+  ["app-stop", `${en.lines.stop} ${en.lines.tips.family}`],
+]) {
+  ffmpeg(await speak(id, "app", text), `${TRIM},${NEAR}`, join(call, `${id}.wav`))
   durations[id] = seconds(join(call, `${id}.wav`))
 }
-ffmpeg(await speak("app-pass", "narrator", en.lines.pass), `${TRIM},${NEAR}`, join(call, "app-pass.wav"))
-durations["app-pass"] = seconds(join(call, "app-pass.wav"))
 
 execFileSync("ffmpeg", [
   "-y", "-loglevel", "error", "-f", "lavfi",
   "-i", "aevalsrc=0.15*(sin(2*PI*400*t)+sin(2*PI*450*t))*(lt(t\\,0.4)+between(t\\,0.6\\,1.0)):s=48000:d=2",
   "-ar", "48000", "-ac", "1", join(call, "ring.wav"),
 ])
-for (const scene of ["kyc", "power", "arrest"]) {
+for (const scene of ["kyc", "power", "arrest", "family"]) {
   const source = join(root, `../web/public/ambience/${scene}.mp3`)
   ffmpeg(source, `${PHONE_LINE},volume=-6dB`, join(sfx, `bed-${scene}.wav`))
 }
@@ -63,6 +69,7 @@ for (const [id, file] of [
   ["bed-kyc", "film/assets/sfx/bed-kyc.wav"],
   ["bed-power", "film/assets/sfx/bed-power.wav"],
   ["bed-arrest", "film/assets/sfx/bed-arrest.wav"],
+  ["bed-family", "film/assets/sfx/bed-family.wav"],
   ["tap", "film/assets/sfx/tap.mp3"],
   ["whoosh", "film/assets/sfx/whoosh.mp3"],
   ["impact", "film/assets/sfx/impact.mp3"],
@@ -75,8 +82,11 @@ for (const [id, file] of [
 const live = JSON.parse(readFileSync(join(root, "src/score/live.json"), "utf8"))
 for (const turns of Object.values(live)) for (const turn of turns) durations[turn.id] = turn.duration
 
+const voice = join(root, "film/assets/voice")
+const narration = JSON.parse(readFileSync(join(root, "src/score/narration.json"), "utf8"))
+for (const [id, { duration }] of Object.entries(narration)) durations[id] = duration
 const keep = new Set(Object.keys(durations))
-for (const folder of [call, sfx, join(root, "film/assets/music")]) {
+for (const folder of [call, sfx, join(root, "film/assets/music"), voice]) {
   for (const file of execFileSync("ls", [folder]).toString().split("\n").filter(Boolean)) {
     const id = file.replace(/\.(wav|mp3)$/, "")
     if (!keep.has(id)) rmSync(join(folder, file))
