@@ -6,13 +6,13 @@
   "scripts": {
     "data": "node scripts/data.mjs",
     "agents:push": "node scripts/push.mjs",
-    "agents:eval": "node scripts/eval.mjs",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,mjs}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@workspace/drill": "workspace:*"
   },
   "devDependencies": {

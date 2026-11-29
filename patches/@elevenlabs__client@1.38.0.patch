@@ -1,0 +1,26 @@
+diff --git a/dist/lib.iife.js b/dist/lib.iife.js
+index c4af56a750922b1d2401fdf942ef5558ba8e06ea..7bc2a8c9cd5db6a1a779b4f97862431f47bd3548 100644
+--- a/dist/lib.iife.js
++++ b/dist/lib.iife.js
+@@ -28617,7 +28617,8 @@ registerProcessor("rawAudioProcessor@934df7d37ace6c88", RawAudioProcessor);
+ 				sampleRate: format.sampleRate
+ 			});
+ 			worklet.port.onmessage = (event) => {
+-				const [audioData, maxVolume] = event.data;
++				if (!Array.isArray(event.data)) return;
++            const [audioData, maxVolume] = event.data;
+ 				onAudioData(audioData.buffer, maxVolume);
+ 			};
+ 			source.connect(analyser);
+diff --git a/dist/platform/web/webAudioAdapter.js b/dist/platform/web/webAudioAdapter.js
+index 772aa96aec84deb127577baacc5bc6e8bcc0e845..2cc2c63a073568b3c50f0eef1a0bc9894bce54e2 100644
+--- a/dist/platform/web/webAudioAdapter.js
++++ b/dist/platform/web/webAudioAdapter.js
+@@ -76,6 +76,7 @@ export class WebAudioAdapter {
+             sampleRate: format.sampleRate,
+         });
+         worklet.port.onmessage = (event) => {
++            if (!Array.isArray(event.data)) return;
+             const [audioData, maxVolume] = event.data;
+             onAudioData(audioData.buffer, maxVolume);
+         };
