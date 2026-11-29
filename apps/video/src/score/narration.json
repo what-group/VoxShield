@@ -4,7 +4,14 @@
     "captions": [
       {
         "start": 0,
-        "en": "Who's calling your mother today?"
+        "en": "So... who's calling your mother today?"
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-question-en-0",
+        "duration": 2.056896
       }
     ]
   },
@@ -13,15 +20,32 @@
     "captions": [
       {
         "start": 0,
-        "en": "This call was fake."
+        "en": "That call? Fake."
       },
       {
         "start": 1.4,
-        "en": "VoxShield made it."
+        "en": "We made it."
       },
       {
         "start": 3.12,
-        "en": "But the next one won't be."
+        "en": "But the next one... won't be."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-twist-en-0",
+        "duration": 1.253438
+      },
+      {
+        "start": 1.4,
+        "id": "n-twist-en-1",
+        "duration": 0.808708
+      },
+      {
+        "start": 3.12,
+        "id": "n-twist-en-2",
+        "duration": 2.137896
       }
     ]
   },
@@ -30,11 +54,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "In 2024 alone, Indians lost ₹22,845 crore to cyber fraud."
+        "en": "In 2024 alone, Indians lost over twenty-two thousand crore rupees to fraud."
       },
       {
         "start": 6.84,
-        "en": "Many of these scams start with one ordinary phone call."
+        "en": "And a lot of it started with one phone call."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-loss-en-0",
+        "duration": 5.602354
+      },
+      {
+        "start": 6.84,
+        "id": "n-loss-en-1",
+        "duration": 2.565042
       }
     ]
   },
@@ -43,23 +79,50 @@
     "captions": [
       {
         "start": 0,
-        "en": "And the playbook never changes."
+        "en": "Now here's the thing. The script never changes."
       },
       {
         "start": 3.04,
-        "en": "First, a name you trust."
+        "en": "Step one: a name you'd trust. Your bank. The police. Even your own son."
       },
       {
         "start": 8.84,
-        "en": "Then a deadline."
+        "en": "Step two: a deadline. Tonight."
       },
       {
         "start": 12.2,
-        "en": "Then a secret."
+        "en": "Step three: keep it a secret."
       },
       {
         "start": 14.84,
-        "en": "And finally, the OTP."
+        "en": "And then... the OTP."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-playbook-en-0",
+        "duration": 2.899646
+      },
+      {
+        "start": 3.04,
+        "id": "n-playbook-en-1",
+        "duration": 5.657583
+      },
+      {
+        "start": 8.84,
+        "id": "n-playbook-en-2",
+        "duration": 2.864896
+      },
+      {
+        "start": 12.2,
+        "id": "n-playbook-en-3",
+        "duration": 2.30125
+      },
+      {
+        "start": 14.84,
+        "id": "n-playbook-en-4",
+        "duration": 2.304333
       }
     ]
   },
@@ -68,11 +131,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "That's why we built VoxShield."
+        "en": "So we built VoxShield."
       },
       {
         "start": 2.59,
         "en": "A fire drill for scam calls."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-reveal-en-0",
+        "duration": 1.779792
+      },
+      {
+        "start": 2.59,
+        "id": "n-reveal-en-1",
+        "duration": 1.922854
       }
     ]
   },
@@ -81,11 +156,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "You set it up once, on your parent's phone."
+        "en": "You set it up once, on their phone."
       },
       {
         "start": 3.48,
-        "en": "Pick a language, read them the consent line, done."
+        "en": "Pick a language. They say yes. Done."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-setup-en-0",
+        "duration": 2.078625
+      },
+      {
+        "start": 3.48,
+        "id": "n-setup-en-1",
+        "duration": 2.466125
       }
     ]
   },
@@ -94,11 +181,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "Then, at any hour of the week, the phone rings."
+        "en": "Then one day, out of nowhere... the phone rings."
       },
       {
         "start": 3.96,
-        "en": "And the scam is random too."
+        "en": "A random scam, every time."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-random-en-0",
+        "duration": 3.547771
+      },
+      {
+        "start": 3.96,
+        "id": "n-random-en-1",
+        "duration": 2.103917
       }
     ]
   },
@@ -107,15 +206,32 @@
     "captions": [
       {
         "start": 0,
-        "en": "The caller is an AI running on Gemini Live."
+        "en": "On the other end? An AI, on Gemini Live."
       },
       {
         "start": 3.32,
-        "en": "A new name and a new town on every call."
+        "en": "New name. New town."
       },
       {
         "start": 5.8,
-        "en": "And more pressure after every no, like a real scammer."
+        "en": "And every time she says no... it pushes harder. Just like the real thing."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-caller-en-0",
+        "duration": 3.177438
+      },
+      {
+        "start": 3.32,
+        "id": "n-caller-en-1",
+        "duration": 1.76825
+      },
+      {
+        "start": 5.8,
+        "id": "n-caller-en-2",
+        "duration": 4.833458
       }
     ]
   },
@@ -126,6 +242,13 @@
         "start": 0,
         "en": "But what if she gives in?"
       }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-givein-en-0",
+        "duration": 1.576313
+      }
     ]
   },
   "n-stopped": {
@@ -133,11 +256,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "The call stops right there."
+        "en": "Call stopped."
       },
       {
         "start": 1.6,
-        "en": "Then it explains what a real scammer would have taken, and one rule to remember."
+        "en": "Then it tells her exactly what a real scammer would have taken."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-stopped-en-0",
+        "duration": 0.821229
+      },
+      {
+        "start": 1.6,
+        "id": "n-stopped-en-1",
+        "duration": 3.414833
       }
     ]
   },
@@ -146,15 +281,32 @@
     "captions": [
       {
         "start": 0,
-        "en": "The AI never decides the result."
+        "en": "And the AI doesn't get the final say."
       },
       {
         "start": 2.72,
-        "en": "Word rules check every reply, in every language."
+        "en": "Word rules check every single reply."
       },
       {
         "start": 5.96,
-        "en": "One digit of an OTP, and the call ends."
+        "en": "One digit of an OTP? Call over."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-referee-en-0",
+        "duration": 2.31375
+      },
+      {
+        "start": 2.72,
+        "id": "n-referee-en-1",
+        "duration": 2.530042
+      },
+      {
+        "start": 5.96,
+        "id": "n-referee-en-2",
+        "duration": 2.408042
       }
     ]
   },
@@ -163,11 +315,23 @@
     "captions": [
       {
         "start": 0,
-        "en": "In English, Hindi and Kannada."
+        "en": "English. Hindi. Kannada."
       },
       {
         "start": 2.35,
-        "en": "Nothing is recorded, and every result reaches your phone."
+        "en": "Nothing is recorded. And the result goes straight to your phone."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-langs-en-0",
+        "duration": 2.2085
+      },
+      {
+        "start": 2.35,
+        "id": "n-langs-en-1",
+        "duration": 3.496604
       }
     ]
   },
@@ -176,7 +340,14 @@
     "captions": [
       {
         "start": 0,
-        "en": "VoxShield. Practise on a fake call before the real one."
+        "en": "VoxShield. Practise on a fake call... before the real one."
+      }
+    ],
+    "english": [
+      {
+        "start": 0,
+        "id": "n-end-en-0",
+        "duration": 4.103833
       }
     ]
   }

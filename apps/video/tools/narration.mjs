@@ -9,6 +9,11 @@ import { speak, VOICES } from "./lib/eleven.mjs"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const script = JSON.parse(readFileSync(join(root, "recordings/narration.json"), "utf8"))
 const out = join(root, "film/assets/voice")
+const voices = out
+const TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
+const SPILL = 0.3
+const BREATH = 0.15
+const MAX_TEMPO = 1.3
 const raw = join(root, "recordings/.tts")
 mkdirSync(out, { recursive: true })
 mkdirSync(raw, { recursive: true })
@@ -40,8 +45,30 @@ for (const { id, lines } of script) {
     index += line.hi.split(/\s+/).filter(Boolean).length
     return { start: Math.round(start * 100) / 100, en: line.en }
   })
-  timeline[id] = { duration: seconds(file), captions }
-  console.log(`${id} ${timeline[id].duration.toFixed(1)}s`)
+  const duration = seconds(file)
+  const english = []
+  for (const [index, line] of lines.entries()) {
+    const lineId = `${id}-en-${index}`
+    const enVoice = VOICES.narratorEn
+    const enKey = hash(VOICES.model, enVoice.id, JSON.stringify(enVoice.settings), line.en)
+    const enMp3 = join(raw, `${lineId}.mp3`)
+    if (lock[lineId] !== enKey || !existsSync(enMp3)) {
+      await speak({ role: "narratorEn", text: line.en, lang: "en", file: enMp3 })
+      lock[lineId] = enKey
+      writeFileSync(lockFile, JSON.stringify(lock, null, 2) + "\n")
+    }
+    const slot = (captions[index + 1]?.start ?? duration + SPILL) - captions[index].start
+    const trimmed = join(raw, `${lineId}.trim.wav`)
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", enMp3, "-af", TRIM, "-ar", "48000", "-ac", "1", trimmed])
+    const natural = seconds(trimmed)
+    const tempo = Math.min(MAX_TEMPO, Math.max(1, natural / (slot - BREATH)))
+    const out = join(voices, `${lineId}.wav`)
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", trimmed, "-af", `atempo=${tempo.toFixed(3)},highpass=f=70,loudnorm=I=-16:TP=-1.5`, "-ar", "48000", "-ac", "1", out])
+    english.push({ start: captions[index].start, id: lineId, duration: seconds(out) })
+    if (tempo > 1.01) console.log(`  ${lineId} sped up ${tempo.toFixed(2)}x to fit ${slot.toFixed(1)}s`)
+  }
+  timeline[id] = { duration, captions, english }
+  console.log(`${id} ${duration.toFixed(1)}s`)
 }
 
 writeFileSync(join(root, "src/score/narration.json"), JSON.stringify(timeline, null, 2) + "\n")

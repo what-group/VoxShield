@@ -4,7 +4,7 @@
     "lines": [
       {
         "hi": "आज आपकी मम्मी को कौन call कर रहा है?",
-        "en": "Who's calling your mother today?"
+        "en": "So... who's calling your mother today?"
       }
     ]
   },
@@ -13,15 +13,15 @@
     "lines": [
       {
         "hi": "यह call fake थी।",
-        "en": "This call was fake."
+        "en": "That call? Fake."
       },
       {
         "hi": "इसे VoxShield ने किया था।",
-        "en": "VoxShield made it."
+        "en": "We made it."
       },
       {
         "hi": "लेकिन अगली call... fake नहीं होगी।",
-        "en": "But the next one won't be."
+        "en": "But the next one... won't be."
       }
     ]
   },
@@ -30,11 +30,11 @@
     "lines": [
       {
         "hi": "सिर्फ़ 2024 में, भारत में लोगों ने cyber fraud में बाईस हज़ार आठ सौ पैंतालीस करोड़ रुपये गँवाए।",
-        "en": "In 2024 alone, Indians lost ₹22,845 crore to cyber fraud."
+        "en": "In 2024 alone, Indians lost over twenty-two thousand crore rupees to fraud."
       },
       {
         "hi": "और इनमें से कई scams, एक मामूली सी phone call से शुरू होते हैं।",
-        "en": "Many of these scams start with one ordinary phone call."
+        "en": "And a lot of it started with one phone call."
       }
     ]
   },
@@ -43,23 +43,23 @@
     "lines": [
       {
         "hi": "और इनका playbook हमेशा एक जैसा होता है।",
-        "en": "And the playbook never changes."
+        "en": "Now here's the thing. The script never changes."
       },
       {
         "hi": "पहले, एक नाम। आपका bank, बिजली office, police, या खुद आपका बेटा।",
-        "en": "First, a name you trust."
+        "en": "Step one: a name you'd trust. Your bank. The police. Even your own son."
       },
       {
         "hi": "फिर, एक deadline। आज रात account बंद हो जाएगा।",
-        "en": "Then a deadline."
+        "en": "Step two: a deadline. Tonight."
       },
       {
         "hi": "फिर, एक secret। किसी को मत बताना।",
-        "en": "Then a secret."
+        "en": "Step three: keep it a secret."
       },
       {
         "hi": "और आख़िर में... OTP।",
-        "en": "And finally, the OTP."
+        "en": "And then... the OTP."
       }
     ]
   },
@@ -68,7 +68,7 @@
     "lines": [
       {
         "hi": "इसीलिए हमने बनाया VoxShield।",
-        "en": "That's why we built VoxShield."
+        "en": "So we built VoxShield."
       },
       {
         "hi": "Scam calls का fire drill।",
@@ -81,11 +81,11 @@
     "lines": [
       {
         "hi": "आप इसे एक बार, अपने parent के phone पर set up करते हो।",
-        "en": "You set it up once, on your parent's phone."
+        "en": "You set it up once, on their phone."
       },
       {
         "hi": "Language चुनो, उन्हें consent line पढ़कर सुनाओ, और बस।",
-        "en": "Pick a language, read them the consent line, done."
+        "en": "Pick a language. They say yes. Done."
       }
     ]
   },
@@ -94,11 +94,11 @@
     "lines": [
       {
         "hi": "फिर हफ़्ते में कभी भी, किसी भी time पर, phone बजता है।",
-        "en": "Then, at any hour of the week, the phone rings."
+        "en": "Then one day, out of nowhere... the phone rings."
       },
       {
         "hi": "और scam भी random होता है।",
-        "en": "And the scam is random too."
+        "en": "A random scam, every time."
       }
     ]
   },
@@ -107,15 +107,15 @@
     "lines": [
       {
         "hi": "Caller एक AI है, जो Gemini Live पर चलता है।",
-        "en": "The caller is an AI running on Gemini Live."
+        "en": "On the other end? An AI, on Gemini Live."
       },
       {
         "hi": "हर call पर नया नाम, नया शहर।",
-        "en": "A new name and a new town on every call."
+        "en": "New name. New town."
       },
       {
         "hi": "और हर ना के बाद, और ज़्यादा pressure। बिल्कुल असली scammer की तरह।",
-        "en": "And more pressure after every no, like a real scammer."
+        "en": "And every time she says no... it pushes harder. Just like the real thing."
       }
     ]
   },
@@ -133,11 +133,11 @@
     "lines": [
       {
         "hi": "Call वहीं रुक जाती है।",
-        "en": "The call stops right there."
+        "en": "Call stopped."
       },
       {
         "hi": "और app समझाता है कि असली scammer क्या ले जाता, और याद रखने वाला एक rule।",
-        "en": "Then it explains what a real scammer would have taken, and one rule to remember."
+        "en": "Then it tells her exactly what a real scammer would have taken."
       }
     ]
   },
@@ -146,15 +146,15 @@
     "lines": [
       {
         "hi": "और result, AI decide नहीं करता।",
-        "en": "The AI never decides the result."
+        "en": "And the AI doesn't get the final say."
       },
       {
         "hi": "हर language के word rules, हर जवाब check करते हैं।",
-        "en": "Word rules check every reply, in every language."
+        "en": "Word rules check every single reply."
       },
       {
         "hi": "OTP का एक भी digit, और call ख़त्म।",
-        "en": "One digit of an OTP, and the call ends."
+        "en": "One digit of an OTP? Call over."
       }
     ]
   },
@@ -163,11 +163,11 @@
     "lines": [
       {
         "hi": "English, हिंदी और कन्नड़ में।",
-        "en": "In English, Hindi and Kannada."
+        "en": "English. Hindi. Kannada."
       },
       {
         "hi": "कोई recording save नहीं होती, और हर call का result सीधे आपके phone पर।",
-        "en": "Nothing is recorded, and every result reaches your phone."
+        "en": "Nothing is recorded. And the result goes straight to your phone."
       }
     ]
   },
@@ -176,7 +176,7 @@
     "lines": [
       {
         "hi": "VoxShield। असली call से पहले, एक नकली call पर practice।",
-        "en": "VoxShield. Practise on a fake call before the real one."
+        "en": "VoxShield. Practise on a fake call... before the real one."
       }
     ]
   }
