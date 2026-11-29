@@ -1,4 +1,4 @@
-import { encodeWav, toBase64 } from "@/lib/voice/transcribe"
+import { encodeWav, toBase64 } from "@/lib/voice/wav"
 
 export function createPlayer(): HTMLAudioElement {
   const player = new Audio(`data:audio/wav;base64,${toBase64(encodeWav(new Float32Array(800)))}`)
