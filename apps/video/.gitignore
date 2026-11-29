@@ -7,3 +7,4 @@ film/.waveform-cache/
 film/.thumbnails/
 recordings/.tts/
 .env
+recordings/.live/
