@@ -285,7 +285,7 @@ export function SetupView({
 
           <p className="text-[13px] leading-relaxed text-pretty text-muted-foreground">
             {liveCaller
-              ? "During the call a voice AI service hears the replies and answers them, and word rules decide how it goes."
+              ? "A voice AI service hears the replies during the call and answers them, while word rules decide how the call goes."
               : "Replies are turned into text by a speech service to decide how the call goes."}{" "}
             VoxShield saves neither the audio nor the text.
           </p>

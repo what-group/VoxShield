@@ -19,7 +19,7 @@ import { ReplyTester } from "./reply-tester"
 const STEPS = [
   ["You set it up once", "On your parent's phone, choose a language and how many calls they get, and they agree out loud before anything is scheduled."],
   ["It rings unannounced", "A notification for a call from an unknown number arrives at a random time that week, and your parent can answer or decline."],
-  ["The caller pushes", "The caller reads four lines that get more urgent, and the app listens for a reply after each one."],
+  ["The caller pushes", "An AI voice plays the caller and answers back, getting more urgent as the call goes on."],
   ["Your family hears how it went", "Saying no or asking family passes the drill, giving a code or a payment stops it, and your phone is told which one happened."],
 ]
 
@@ -97,8 +97,8 @@ export function RulesSection({ tester = <ReplyTester /> }: { tester?: React.Reac
           "I won&apos;t tell you" passes and "let me tell you" stops the call
         </Display>
         <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-          Each reply is turned into text and checked against word lists for its language, with no AI model involved, so
-          the same answer always gets the same result. The tester below runs those lists in your browser.
+          The caller is an AI voice, and every reply is also checked against word lists for its language. A shared code
+          or a payment on those lists stops the call at once. The tester below runs them in your browser.
         </p>
       </div>
       {tester}
