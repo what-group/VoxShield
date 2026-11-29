@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { Family } from "@/components/surprise/family"
-import { pushPublicKey } from "@/lib/server/surprise-service"
+import { pushPublicKey } from "@/lib/server/surprise/service"
 
 export const metadata: Metadata = { title: "VoxShield family results" }
 

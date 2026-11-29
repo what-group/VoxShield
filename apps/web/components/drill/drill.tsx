@@ -4,25 +4,84 @@ import * as React from "react"
 
 import { CallScreen, IncomingCall } from "@workspace/blocks/call-screen"
 import { bestVoice } from "@workspace/blocks/setup"
-import { SCRIPT_IDS, type LanguagePack } from "@workspace/drill/types"
-import type { Config } from "@workspace/drill/machine"
+import { RING_BURST_MS } from "@workspace/drill/constants"
+import { SCRIPT_IDS, type LanguagePack, type ScriptId } from "@workspace/drill/types"
 import { Setup } from "@/components/drill/setup"
-import { Agreed } from "@/components/surprise/agreed"
-import type { SurprisePlan } from "@/components/surprise/panel"
 import { useDrill, type Speech } from "@/hooks/use-drill"
-import type { Engine } from "@/lib/voice/recognize"
+import { api } from "@/lib/surprise/client"
+import { parseRing } from "@/lib/surprise/link"
+import type { Job, Ring } from "@/lib/surprise/types"
+import { ring } from "@/lib/voice/ring"
 import { voicesFor } from "@/lib/voice/speech"
-import { api, parseSurprise, readSurprise, saveSurprise, subscribePush } from "@/lib/surprise-client"
-import type { Enrolled, Job, Ring } from "@/lib/surprise-types"
 
-type Props = { packs: LanguagePack[]; engine: Engine; speech: Speech; pushKey: string; surprise: Ring | null }
+type Props = { packs: LanguagePack[]; speech: Speech; pushKey: string; surprise: Ring | null }
 
-export function Drill({ packs, engine, speech, pushKey, surprise }: Props) {
-  const { state, reports, start, send, talking } = useDrill(engine, speech)
-  const [incoming, setIncoming] = React.useState(surprise)
+type Incoming = { script: ScriptId; lang: string; slow: boolean; job: Job | null }
+
+const SOON_MIN_MS = 20_000
+const SOON_SPAN_MS = 100_000
+const RING_GAP_MS = 1000
+const CALL_NOW_MS = 2500
+const UNANSWERED_MS = 45_000
+
+const fromRing = ({ id, drill, script, lang, slow }: Ring): Incoming => ({ script, lang, slow, job: { id, drill } })
+
+function pickScript(): ScriptId {
+  return SCRIPT_IDS[Math.floor(Math.random() * SCRIPT_IDS.length)] ?? "kyc"
+}
+
+function ringtone(signal: AbortSignal) {
+  const context = new AudioContext()
+  void context.resume().catch(() => {})
+  signal.addEventListener("abort", () => void context.close().catch(() => {}), { once: true })
+  const loop = async () => {
+    while (!signal.aborted && context.state !== "closed") {
+      await ring(context, RING_BURST_MS, signal)
+      await new Promise((resolve) => setTimeout(resolve, RING_GAP_MS))
+    }
+  }
+  void loop().catch(() => {})
+}
+
+function useRingMessages(onRing: (incoming: Incoming) => void) {
+  React.useEffect(() => {
+    const worker = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined
+    if (!worker) return
+    const listen = ({ data }: MessageEvent) => {
+      if (data?.kind !== "ring" || typeof data.ring !== "object") return
+      const { id, drill, script, lang, slow } = data.ring
+      const parsed = parseRing({ surprise: id, call: drill, script, lang, slow: slow ? "1" : "0" })
+      if (parsed) onRing(fromRing(parsed))
+    }
+    worker.addEventListener("message", listen)
+    return () => worker.removeEventListener("message", listen)
+  }, [onRing])
+}
+
+export function Drill({ packs, speech, pushKey, surprise }: Props) {
+  const { state, reports, prepare, start, send, talking } = useDrill(speech)
+  const [incoming, setIncoming] = React.useState<Incoming | null>(surprise && fromRing(surprise))
   const job = React.useRef<Job | null>(null)
-  const enrolment = React.useRef<{ config: Config; plan: SurprisePlan } | null>(null)
+  const soon = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const { phase, outcome, passReason } = state
+  const idle = phase.tag === "setup"
+
+  const onRing = React.useCallback((next: Incoming) => setIncoming((current) => current ?? next), [])
+  useRingMessages(onRing)
+
+  React.useEffect(() => () => clearTimeout(soon.current), [])
+
+  React.useEffect(() => {
+    if (!incoming || !idle) return
+    prepare({ lang: incoming.lang, slow: incoming.slow, script: incoming.script })
+    const controller = new AbortController()
+    ringtone(controller.signal)
+    const missed = setTimeout(() => setIncoming(null), UNANSWERED_MS)
+    return () => {
+      controller.abort()
+      clearTimeout(missed)
+    }
+  }, [incoming, idle, prepare])
 
   React.useEffect(() => {
     if (phase.tag !== "done" || !outcome || !job.current) return
@@ -31,54 +90,35 @@ export function Drill({ packs, engine, speech, pushKey, surprise }: Props) {
     job.current = null
   }, [phase.tag, outcome, passReason])
 
-  const pickUp = (ring: Ring, entry: "answered" | "declined") => {
-    const pack = packs.find((item) => item.lang === ring.lang) ?? packs[0]
+  const ringIn = (delay: number, lang: string, slow: boolean) => {
+    clearTimeout(soon.current)
+    soon.current = setTimeout(() => onRing({ script: pickScript(), lang, slow, job: null }), delay)
+  }
+
+  const pickUp = (call: Incoming, entry: "answered" | "declined") => {
+    const pack = packs.find((item) => item.lang === call.lang) ?? packs[0]
     setIncoming(null)
     window.history.replaceState(null, "", "/drill")
     if (!pack) return
-    job.current = { id: ring.id, drill: ring.drill }
-    const config = { lang: pack.lang, slow: ring.slow, script: ring.script }
+    job.current = call.job
+    const config = { lang: pack.lang, slow: call.slow, script: call.script }
     void start(config, pack, bestVoice(voicesFor(pack.lang)), entry)
   }
 
-  const enrol = async () => {
-    if (!enrolment.current) return
-    const { config, plan } = enrolment.current
-    const subscription = await subscribePush(pushKey)
-    const previous = parseSurprise(readSurprise())
-    const surprise = await api<Enrolled>("/api/surprise", {
-      subscription,
-      lang: config.lang,
-      slow: config.slow,
-      scripts: plan.mix ? SCRIPT_IDS : [config.script],
-      calls: plan.calls,
-      startHour: plan.startHour,
-      endHour: plan.endHour,
-      offset: new Date().getTimezoneOffset(),
-    })
-    saveSurprise(surprise)
-    if (previous) await api("/api/surprise", { id: previous.id }, "DELETE").catch(console.error)
-    send({ type: "reset" })
-  }
-
-  if (phase.tag === "setup" && incoming) {
+  if (idle && incoming) {
     return <IncomingCall onAccept={() => pickUp(incoming, "answered")} onDecline={() => pickUp(incoming, "declined")} />
   }
-  if (phase.tag === "setup") {
+  if (idle) {
     return (
       <Setup
         packs={packs}
         speech={speech}
         reports={reports}
-        surprises={pushKey !== ""}
-        onStart={start}
-        onEnrol={(config, pack, voice, plan) => {
-          enrolment.current = { config, plan }
-          void start(config, pack, voice, "enrol")
-        }}
+        pushKey={pushKey}
+        onCallNow={(lang, slow) => ringIn(CALL_NOW_MS, lang, slow)}
+        onRingSoon={(lang, slow) => ringIn(SOON_MIN_MS + Math.random() * SOON_SPAN_MS, lang, slow)}
       />
     )
   }
-  if (phase.tag === "agreed") return <Agreed onConfirm={enrol} onCancel={() => send({ type: "reset" })} />
   return <CallScreen state={state} send={send} talking={talking} />
 }

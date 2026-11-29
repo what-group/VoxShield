@@ -21,16 +21,14 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `node vad-assets.mjs && next dev --port ${PORT}`,
+    command: `next dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     reuseExistingServer: false,
     env: {
-      WISPR_API_KEY: "e2e",
       ELEVENLABS_API_KEY: "e2e",
-      ELEVENLABS_CALLER_AGENT_ID: "e2e",
       ELEVENLABS_COACH_AGENT_ID: "e2e",
-      GEMINI_API_KEY: "",
+      GEMINI_API_KEY: "e2e",
     },
   },
 })
