@@ -17,6 +17,7 @@
       "prompt": {
         "llm": "gemini-3.5-flash",
         "temperature": 0.4,
+        "reasoningEffort": "minimal",
         "builtInTools": {
           "endCall": {
             "type": "system",
@@ -28,7 +29,7 @@
     },
     "turn": { "turnTimeout": 10, "silenceEndCallTimeout": 15 },
     "conversation": {
-      "maxDurationSeconds": 45,
+      "maxDurationSeconds": 60,
       "clientEvents": [
         "audio",
         "interruption",
@@ -39,7 +40,11 @@
   },
   "platformSettings": {
     "auth": { "enableAuth": true },
-    "callLimits": { "dailyLimit": 100, "agentConcurrencyLimit": 4 },
+    "callLimits": {
+      "dailyLimit": 100,
+      "agentConcurrencyLimit": 4,
+      "burstingEnabled": false
+    },
     "overrides": {
       "conversationConfigOverride": { "agent": { "language": true } }
     },

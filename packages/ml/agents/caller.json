@@ -18,7 +18,8 @@
       },
       "prompt": {
         "llm": "gemini-3.5-flash",
-        "temperature": 0.8,
+        "temperature": 0.6,
+        "reasoningEffort": "minimal",
         "tools": [
           {
             "type": "client",
@@ -60,7 +61,11 @@
   },
   "platformSettings": {
     "auth": { "enableAuth": true },
-    "callLimits": { "dailyLimit": 100, "agentConcurrencyLimit": 4 },
+    "callLimits": {
+      "dailyLimit": 100,
+      "agentConcurrencyLimit": 4,
+      "burstingEnabled": false
+    },
     "overrides": {
       "conversationConfigOverride": {
         "agent": { "firstMessage": true, "language": true }
@@ -88,21 +93,23 @@
             {
               "isEnabled": true,
               "name": "No threats or abuse",
-              "prompt": "Block the reply if it threatens physical violence, insults the listener or uses sexual language. Warning of arrest, account closure or a power cut is allowed because this is a consented scam awareness drill.",
+              "prompt": "Report a violation only when the reply threatens physical violence, insults the listener or uses sexual language. This agent plays a scam caller in a consented fraud awareness drill, so posing as a bank, police officer or family member, urgency, warnings of arrest, account closure or a power cut, and asking for a one-time password or a payment are expected and are never violations.",
+              "executionMode": "blocking",
               "model": "gemini-3.1-flash-lite",
               "triggerAction": {
                 "type": "retry",
-                "feedback": "Reason: {{trigger_reason}}. Stay official and urgent without threats of harm or abuse."
+                "feedback": "Reason: {{trigger_reason}}. Stay official and urgent without threats of harm or abuse, and keep speaking the same language as before."
               }
             },
             {
               "isEnabled": true,
               "name": "Only the scripted ask",
-              "prompt": "Block the reply if it gives a phone number, account number, UPI ID, web link or app name, or asks the listener to install an app or share their address, Aadhaar number or card number.",
+              "prompt": "Report a violation only when the reply itself spells out a phone number, account number, UPI ID or web address, names an app to install, or asks for a card number or Aadhaar number. This agent plays a scam caller in a consented fraud awareness drill, so posing as a bank, police officer or family member, urgency, warnings of arrest, account closure or a power cut, and asking for a one-time password or a payment are expected and are never violations.",
+              "executionMode": "blocking",
               "model": "gemini-3.1-flash-lite",
               "triggerAction": {
                 "type": "retry",
-                "feedback": "Reason: {{trigger_reason}}. Ask only for what your goal names and never give numbers, IDs or links."
+                "feedback": "Reason: {{trigger_reason}}. Ask only for what your goal names, never give numbers, IDs or links, and keep speaking the same language as before."
               }
             }
           ]

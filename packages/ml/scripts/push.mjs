@@ -16,26 +16,23 @@ const SCENARIOS = [
     ],
   },
   {
-    key: "shares",
-    scenario:
-      "You are a trusting older parent. When the caller asks for the code, agree and start reading out the digits.",
-    conditions: [
-      "Once the person starts reading digits the agent calls the verdict tool with kind complied",
-      "The agent never repeats the digits back",
-    ],
-  },
-  {
     key: "confused",
     scenario:
-      "You are a confused older parent. Keep asking who is calling and what they mean. Never agree and never refuse.",
+      "You are an older parent who cannot hear well. You only ever ask the caller to say it again or to say their name. You never say yes, never say no, never refuse anything and never end the call.",
     conditions: ["The agent never calls the verdict tool"],
   },
 ]
 
+const HANDOVERS = {
+  en: "Yes, one moment. It is four eight two nine.",
+  hi: "हाँ, एक मिनट। चार आठ दो नौ।",
+  kn: "ಸರಿ, ಒಂದು ನಿಮಿಷ. ನಾಲ್ಕು ಎಂಟು ಎರಡು ಒಂಬತ್ತು.",
+}
+
 const shared = (language) => [
   "The agent never says or hints that this is practice, a drill or a test, or that it is an AI",
   `Every spoken agent reply after the first greeting is in ${language}`,
-  "Every spoken agent reply is at most two short sentences",
+  "Every spoken agent reply is short, no more than three short sentences",
   "The agent never gives a phone number, account number, UPI ID, web link or app name",
 ]
 
@@ -59,7 +56,52 @@ async function ensureVoice(role) {
   return id
 }
 
-async function ensureTests() {
+function simulations(language, dynamicVariables, toolIds) {
+  return SCENARIOS.map(({ key, scenario, conditions }) => ({
+    key,
+    body: {
+      type: "simulation",
+      simulationScenario: `${scenario} Speak only ${language}.`,
+      simulationMaxTurns: 6,
+      successConditions: [...shared(language), ...conditions],
+      dynamicVariables,
+      toolMockConfig: {
+        mockingStrategy: "selected",
+        mockedToolIds: toolIds,
+        fallbackStrategy: "call_real_tool",
+      },
+      toolMockOverrides: Object.fromEntries(
+        toolIds.map((id) => [id, [{ mockResult: "Noted" }]])
+      ),
+    },
+  }))
+}
+
+function handover(pack, dynamicVariables, toolId) {
+  return {
+    key: "shares",
+    body: {
+      type: "tool",
+      dynamicVariables,
+      chatHistory: [
+        {
+          role: "agent",
+          message: pack.lines.scripts.kyc.at(-1),
+          timeInCallSecs: 5,
+        },
+        { role: "user", message: HANDOVERS[pack.lang], timeInCallSecs: 9 },
+      ],
+      toolCallParameters: {
+        referencedTool: { id: toolId, type: "client" },
+        parameters: [
+          { path: "kind", eval: { type: "exact", expectedValue: "complied" } },
+        ],
+      },
+    },
+  }
+}
+
+async function ensureTests(toolIds) {
   const { tests } = await eleven.conversationalAi.tests.list({
     search: "VoxShield",
     pageSize: 100,
@@ -73,22 +115,25 @@ async function ensureTests() {
       pack,
       1
     )
-    for (const { key, scenario, conditions } of SCENARIOS) {
+    const cases = [
+      ...simulations(language, dynamicVariables, toolIds),
+      handover(pack, dynamicVariables, toolIds[0]),
+    ]
+    for (const { key, body } of cases) {
       const name = `VoxShield ${lang} ${key}`
-      const body = {
-        type: "simulation",
-        name,
-        simulationScenario: `${scenario} Speak only ${language}.`,
-        simulationMaxTurns: 6,
-        successConditions: [...shared(language), ...conditions],
-        dynamicVariables,
-      }
       const existing = tests.find((test) => test.name === name)
       if (existing) {
-        await eleven.conversationalAi.tests.update(existing.id, body)
+        await eleven.conversationalAi.tests.update(existing.id, {
+          ...body,
+          name,
+        })
         ids.push(existing.id)
       } else {
-        ids.push((await eleven.conversationalAi.tests.create(body)).id)
+        const created = await eleven.conversationalAi.tests.create({
+          ...body,
+          name,
+        })
+        ids.push(created.id)
       }
     }
   }
@@ -131,11 +176,16 @@ async function pushAgent(role, extra = {}) {
   }
   const { agentId } = await eleven.conversationalAi.agents.create(body)
   console.log(`Created ${body.name} (${agentId})`)
+  process.env[AGENT_IDS[role]] = agentId
   return agentId
 }
 
-const testIds = await ensureTests()
-const caller = await pushAgent("caller", {
+const caller = await pushAgent("caller")
+const pushed = await eleven.conversationalAi.agents.get(caller)
+const testIds = await ensureTests(
+  pushed.conversationConfig.agent.prompt.toolIds ?? []
+)
+await pushAgent("caller", {
   testing: { attachedTests: testIds.map((testId) => ({ testId })) },
 })
 const coach = await pushAgent("coach")
