@@ -13,7 +13,28 @@ const NARRATION = process.env.NARRATION === "en" ? "voice-en" : "voice"
 const SKIP = NARRATION === "voice" ? "voice-en" : "voice"
 const seconds = (value) => String(Math.round(value * 1000) / 1000)
 
-const audio = CUES.filter((cue) => cue.kind !== SKIP).map((cue, index) => {
+const lanes = new Map()
+const OVERFLOW = 7
+const GAP = 0.05
+const free = (lane, start) => !lanes.has(lane) || lanes.get(lane) <= start - GAP
+function laneFor(cue) {
+  const end = cue.start + cue.duration
+  const preferred = TRACK[cue.kind]
+  if (free(preferred, cue.start)) {
+    lanes.set(preferred, end)
+    return preferred
+  }
+  let lane = OVERFLOW
+  while (!free(lane, cue.start)) lane += 1
+  lanes.set(lane, end)
+  return lane
+}
+
+const placed = CUES.filter((cue) => cue.kind !== SKIP)
+const order = [...placed].sort((a, b) => a.start - b.start)
+const lane = new Map(order.map((cue) => [cue, laneFor(cue)]))
+
+const audio = placed.map((cue, index) => {
   const attributes = [
     `id="${cue.kind}-${String(index).padStart(2, "0")}-${cue.id}"`,
     `class="clip"`,
@@ -24,7 +45,7 @@ const audio = CUES.filter((cue) => cue.kind !== SKIP).map((cue, index) => {
     `data-volume="${cue.volume}"`,
     cue.fadeIn ? `data-fade-in="${cue.fadeIn}"` : "",
     cue.fadeOut ? `data-fade-out="${cue.fadeOut}"` : "",
-    `data-track-index="${TRACK[cue.kind]}"`,
+    `data-track-index="${lane.get(cue)}"`,
   ].filter(Boolean)
   return `      <audio ${attributes.join(" ")}></audio>`
 }).join("\n")
@@ -52,7 +73,7 @@ const html = `<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${seconds(DURATION)}" data-width="1920" data-height="1080" data-fps="30">
+    <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="${seconds(DURATION)}" data-width="1920" data-height="1080" data-fps="30">
       <div id="film" data-layout-allow-overflow data-layout-allow-overlap></div>
 ${audio}
     </div>
