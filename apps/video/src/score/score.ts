@@ -108,6 +108,13 @@ function narrate(id: string, at: number, from = 0, to?: number): { start: number
   return { start: at, end: at + stop - trim, at: (index) => at + (lines[index]?.start ?? 0) - trim }
 }
 
+function line(from: number, to: number) {
+  const clip = length("line")
+  for (let at = from; at < to; at += clip) {
+    cue("line", "ambience", at, { duration: Math.min(clip, to - at), volume: 1, fadeIn: at === from ? 0.3 : 0, fadeOut: at + clip >= to ? 0.4 : 0 })
+  }
+}
+
 function music(id: string, startsAt: number, from: number, to: number, volume: number, fadeIn = 0.6, fadeOut = 0.6) {
   cue(id, "music", from, { trim: from - startsAt, duration: to - from, volume, fadeIn, fadeOut })
 }
@@ -204,6 +211,7 @@ english.slice(0, 4).forEach((turn, index) => {
 marks.pass = t - GAP + 0.15
 sfx("impact", marks.pass, 0.28)
 t = marks.pass + 0.4
+line(marks.accept + 0.2, marks.pass + 0.3)
 cue("app-pass", "call", t, { volume: 0.9 })
 t += length("app-pass")
 call.finished()
@@ -267,6 +275,7 @@ family.caller(familyTurns[1]!)
 family.parent("live-family-parent-2", FAMILY_REPLIES[0]!)
 marks.stop = t - GAP + 0.15
 sfx("impact", marks.stop, 0.4)
+line(marks.familyStart - 0.3, marks.stop + 0.3)
 const stopped = narrate("n-stopped", marks.stop + 0.9)
 t = stopped.end + 0.3
 family.finished(t)

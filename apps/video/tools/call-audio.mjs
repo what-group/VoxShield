@@ -64,6 +64,10 @@ for (const scene of ["kyc", "power", "arrest", "family"]) {
   ffmpeg(source, `${PHONE_LINE},volume=-6dB`, join(sfx, `bed-${scene}.wav`))
 }
 ffmpeg(join(root, "recordings/home.mp3"), "highpass=f=60,volume=-4dB", join(sfx, "bed-home.wav"))
+execFileSync("ffmpeg", [
+  "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=color=pink:amplitude=0.5:seed=7:d=30",
+  "-af", "highpass=f=320,lowpass=f=3300,volume=-34dB,afade=t=in:d=0.2", "-ar", "48000", "-ac", "1", join(sfx, "line.wav"),
+])
 
 for (const [id, file] of [
   ["ring", "film/assets/call/ring.wav"],
@@ -72,6 +76,7 @@ for (const [id, file] of [
   ["bed-arrest", "film/assets/sfx/bed-arrest.wav"],
   ["bed-family", "film/assets/sfx/bed-family.wav"],
   ["bed-home", "film/assets/sfx/bed-home.wav"],
+  ["line", "film/assets/sfx/line.wav"],
   ["tap", "film/assets/sfx/tap.mp3"],
   ["whoosh", "film/assets/sfx/whoosh.mp3"],
   ["impact", "film/assets/sfx/impact.mp3"],
