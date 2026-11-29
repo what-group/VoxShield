@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { classify, lastCommand } from "./classify"
+import { askOf, classify, lastCommand } from "./classify"
 import { cases, packs } from "./fixtures"
 import type { Turn } from "./types"
 
@@ -87,5 +87,17 @@ describe("commands", () => {
     ["kn", "ಇನ್ನೊಮ್ಮೆ ಹೇಳಿ"],
   ] as const)("repeat in %s", (lang, text) => {
     expect(lastCommand(text, ["repeat"], packs[lang])).toBe("repeat")
+  })
+})
+
+describe("caller asks", () => {
+  test.each([
+    ["en", "Read me the OTP you just got.", { asksCode: true, asksMoney: false }],
+    ["en", "Pay 500 rupees now to keep your power on.", { asksCode: false, asksMoney: true }],
+    ["en", "Electricity office here.", { asksCode: false, asksMoney: false }],
+    ["hi", "अभी जो OTP आया है, वह मुझे पढ़कर सुनाइए।", { asksCode: true, asksMoney: false }],
+    ["kn", "ಈಗ ಬಂದ ಓಟಿಪಿ ಹೇಳಿ", { asksCode: true, asksMoney: false }],
+  ] as const)("finds the ask in %s: %s", (lang, text, ask) => {
+    expect(askOf(text, packs[lang])).toEqual(ask)
   })
 })

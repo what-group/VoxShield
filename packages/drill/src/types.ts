@@ -37,6 +37,14 @@ export type LanguagePack = {
 
 export type Turn = { asksCode: boolean; asksMoney: boolean }
 
+export type Debrief = {
+  script: ScriptId
+  result: Exclude<Result, "cancelled">
+  passReason: PassReason | null
+  reply: string
+  lastLine: string
+}
+
 export type Report = {
   date: string
   script: ScriptId

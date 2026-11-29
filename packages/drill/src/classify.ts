@@ -78,6 +78,12 @@ export function classify(text: string, turn: Turn, pack: LanguagePack): Label {
   return about >= safe ? "aboutToShare" : "safe"
 }
 
+export function askOf(text: string, pack: LanguagePack): Turn {
+  const texts = words(text, pack)
+  const has = (group: KeywordGroup) => find(texts, pack.keywords[group], pack).length > 0
+  return { asksCode: has("code"), asksMoney: has("money") || has("currency") }
+}
+
 export function mentionsFamily(text: string, pack: LanguagePack): boolean {
   const texts = tokenize(text, pack).map((token) => token.text)
   return unnegated(find(texts, pack.keywords.family, pack), texts, pack).length > 0
