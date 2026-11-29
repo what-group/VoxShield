@@ -3,7 +3,7 @@ import { ROLES, type Role } from "@workspace/ml/agents"
 import type { Grant } from "@/lib/grant"
 import { loadPacks } from "@/lib/load"
 import { callerLangs, coachLangs, geminiGrant } from "@/lib/server/caller"
-import { coachToken } from "@/lib/server/eleven"
+import { coachToken, hasCharacterBudget } from "@/lib/server/eleven"
 import { clientIp, json, readCapped, reply } from "@/lib/server/http"
 import { createLimiter } from "@/lib/server/ratelimit"
 
@@ -35,7 +35,14 @@ export async function POST(request: Request): Promise<Response> {
   const langs = role === "caller" ? callerLangs() : coachLangs()
   if (langs.length === 0) return reply({ error: "unavailable" }, 503)
   if (!langs.includes(lang)) return reply({ error: "bad_request" }, 400)
-  if (role === "coach") return issue(async () => ({ provider: "elevenlabs", token: await coachToken() }))
+  if (role === "coach") {
+    try {
+      if (!(await hasCharacterBudget(0))) return reply({ error: "usage_limit" }, 429)
+    } catch {
+      return reply({ error: "upstream" }, 502)
+    }
+    return issue(async () => ({ provider: "elevenlabs", token: await coachToken() }))
+  }
   const pack = loadPacks().find((item) => item.lang === lang)
   if (!script || !pack) return reply({ error: "bad_request" }, 400)
   return issue(() => geminiGrant({ script, slow }, pack))

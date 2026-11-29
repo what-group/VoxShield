@@ -6,6 +6,7 @@ import { CallScreen, IncomingCall } from "@workspace/blocks/call-screen"
 import { bestVoice } from "@workspace/blocks/setup"
 import { RING_BURST_MS } from "@workspace/drill/constants"
 import { SCRIPT_IDS, type LanguagePack, type ScriptId } from "@workspace/drill/types"
+import { CreditsLeft } from "@/components/drill/credits-left"
 import { Setup } from "@/components/drill/setup"
 import { useDrill, type Speech } from "@/hooks/use-drill"
 import { api } from "@/lib/surprise/client"
@@ -14,7 +15,7 @@ import type { Job, Ring } from "@/lib/surprise/types"
 import { ring } from "@/lib/voice/ring"
 import { voicesFor } from "@/lib/voice/speech"
 
-type Props = { packs: LanguagePack[]; speech: Speech; pushKey: string; surprise: Ring | null }
+type Props = { packs: LanguagePack[]; speech: Speech; pushKey: string; surprise: Ring | null; showCredits: boolean }
 
 type Incoming = { script: ScriptId; lang: string; slow: boolean; job: Job | null }
 
@@ -58,7 +59,7 @@ function useRingMessages(onRing: (incoming: Incoming) => void) {
   }, [onRing])
 }
 
-export function Drill({ packs, speech, pushKey, surprise }: Props) {
+export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) {
   const { state, reports, prepare, start, send, talking } = useDrill(speech)
   const [incoming, setIncoming] = React.useState<Incoming | null>(surprise && fromRing(surprise))
   const job = React.useRef<Job | null>(null)
@@ -106,7 +107,12 @@ export function Drill({ packs, speech, pushKey, surprise }: Props) {
   }
 
   if (idle && incoming) {
-    return <IncomingCall onAccept={() => pickUp(incoming, "answered")} onDecline={() => pickUp(incoming, "declined")} />
+    return (
+      <>
+        {showCredits ? <CreditsLeft floating /> : null}
+        <IncomingCall onAccept={() => pickUp(incoming, "answered")} onDecline={() => pickUp(incoming, "declined")} />
+      </>
+    )
   }
   if (idle) {
     return (
@@ -115,10 +121,16 @@ export function Drill({ packs, speech, pushKey, surprise }: Props) {
         speech={speech}
         reports={reports}
         pushKey={pushKey}
+        showCredits={showCredits}
         onCallNow={(lang, slow) => ringIn(CALL_NOW_MS, lang, slow)}
         onRingSoon={(lang, slow) => ringIn(SOON_MIN_MS + Math.random() * SOON_SPAN_MS, lang, slow)}
       />
     )
   }
-  return <CallScreen state={state} send={send} talking={talking} />
+  return (
+    <>
+      {showCredits ? <CreditsLeft floating /> : null}
+      <CallScreen state={state} send={send} talking={talking} />
+    </>
+  )
 }

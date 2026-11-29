@@ -1,5 +1,6 @@
 import { loadPacks } from "@/lib/load"
-import { elevenKey, synthesise } from "@/lib/server/eleven"
+import { elevenKey, elevenSubscriptionUsage, isProduction, totalCharacterLimit, synthesise } from "@/lib/server/eleven"
+import { releaseProductionCharacters, reserveProductionCharacters } from "@/lib/server/credit-usage"
 import { clientIp, reply } from "@/lib/server/http"
 import { createLimiter } from "@/lib/server/ratelimit"
 import { parseSpoken } from "@/lib/server/speak-input"
@@ -19,9 +20,18 @@ export async function GET(request: Request): Promise<Response> {
     const verdict = await limiter(clientIp(request))
     if (verdict === "limited") return reply({ error: "rate_limited" }, 429)
     if (verdict === "unavailable") return reply({ error: "unavailable" }, 503)
+    let reserved = false
     try {
+      const usage = await elevenSubscriptionUsage()
+      if (usage.characterCount + line.text.length > totalCharacterLimit()) return reply({ error: "usage_limit" }, 429)
+      if (isProduction()) {
+        if (usage.resetAtUnix === null) return reply({ error: "unavailable" }, 503)
+        reserved = await reserveProductionCharacters(line.text.length, usage.resetAtUnix)
+        if (!reserved) return reply({ error: "usage_limit" }, 429)
+      }
       audio = await synthesise(line.text, line.lang, line.voice)
     } catch {
+      if (reserved) await releaseProductionCharacters(line.text.length).catch(() => {})
       return reply({ error: "upstream" }, 502)
     }
     spoken.set(id, audio)
