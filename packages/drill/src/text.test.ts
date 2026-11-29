@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 import { packs } from "./fixtures"
-import { asciiDigits, digitValue, mask, MASK, tokenize } from "./text"
+import { asciiDigits, digitValue, mask, MASK, tokenize, maskCodes } from "./text"
 
 const numbers = (text: string, lang: keyof typeof packs = "en") =>
   tokenize(text, packs[lang]).filter((token) => token.number).map((token) => token.text)
@@ -91,5 +91,24 @@ describe("masking", () => {
 
   test("leaves words alone", () => {
     expect(mask("someone is calling", packs.en)).toBe("someone is calling")
+  })
+})
+
+describe("masking codes in a caller's line", () => {
+  test.each([
+    ["en", "Hurry, tell no one."],
+    ["en", "Pay 500 rupees now to keep your power on."],
+    ["en", "It is the one-time password."],
+  ] as const)("keeps %s: %s", (lang, text) => {
+    expect(maskCodes(text, packs[lang])).toBe(text)
+  })
+
+  test.each([
+    ["en", "So the code is four eight two one.", "So the code is ••••."],
+    ["en", "I heard 48 21, thank you.", "I heard ••••, thank you."],
+    ["en", "Account 1234 5678 9012 is blocked.", "Account •••• is blocked."],
+    ["hi", "कोड चार आठ दो नौ है", "कोड •••• है"],
+  ] as const)("hides a code in %s: %s", (lang, text, hidden) => {
+    expect(maskCodes(text, packs[lang])).toBe(hidden)
   })
 })

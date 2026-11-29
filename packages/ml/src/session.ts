@@ -1,5 +1,5 @@
 import type { Config } from "@workspace/drill/machine"
-import { mask } from "@workspace/drill/text"
+import { mask, maskCodes } from "@workspace/drill/text"
 import type {
   Debrief,
   LanguagePack,
@@ -96,7 +96,7 @@ export function coachSession(
     `Result: ${OUTCOMES[result]}`,
     passReason && result === "pass" ? REASONS[passReason] : "",
     reply ? `What they said last: "${mask(reply, pack)}"` : "",
-    lastLine ? `The caller said last: "${mask(lastLine, pack)}"` : "",
+    lastLine ? `The caller said last: "${maskCodes(lastLine, pack)}"` : "",
     `Rule to remember: "${pack.lines.tips[script]}"`,
     "Give your feedback now.",
   ]

@@ -101,10 +101,25 @@ export function words(text: string, pack: LanguagePack): string[] {
 
 export const MASK = "••••"
 
+const CODE_DIGITS = 4
+
 export function mask(text: string, pack: LanguagePack): string {
   const lowered = text.normalize("NFKC")
   const marked = Object.keys(pack.numberWords)
     .sort((a, b) => b.length - a.length)
     .reduce((acc, word) => acc.replace(new RegExp(wholeWord(word).source, "giu"), "0"), lowered)
   return marked.replace(/\p{N}+(?:[\s,.:\-‐‑–]+\p{N}+)*/gu, MASK)
+}
+
+export function maskCodes(text: string, pack: LanguagePack): string {
+  const spelled = Object.keys(pack.numberWords)
+    .sort((a, b) => b.length - a.length)
+    .map((word) => wholeWord(word).source)
+  const unit = new RegExp(["\\p{N}+", ...spelled].join("|"), "giu")
+  const run = new RegExp(`(?:${unit.source})(?:[\\s,.:\\-‐‑–]+(?:${unit.source}))*`, "giu")
+  const digits = (part: string) => pack.numberWords[part.toLocaleLowerCase(pack.lang)]?.length ?? part.length
+  return text.normalize("NFKC").replace(run, (found) => {
+    const total = (found.match(unit) ?? []).reduce((sum, part) => sum + digits(part), 0)
+    return total >= CODE_DIGITS ? MASK : found
+  })
 }

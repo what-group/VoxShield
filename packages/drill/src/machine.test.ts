@@ -433,9 +433,9 @@ describe("live agent calls", () => {
     expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.stop, packs.en.lines.tips.kyc] })
   })
 
-  test("reports mask numbers the live caller says", () => {
-    const state = run(talking("power"), caller("Pay 500 rupees now."), { type: "stop" })
-    expect(state.outcome?.lastLine).toBe("Pay •••• rupees now.")
+  test("reports hide a code the live caller repeats", () => {
+    const state = run(talking(), caller("So the code is four eight two one."), { type: "stop" })
+    expect(state.outcome?.lastLine).toBe("So the code is ••••.")
   })
 
   test("a scripted call still ends with the coach", () => {

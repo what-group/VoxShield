@@ -12,7 +12,7 @@ import {
   listenMs,
   speechRate,
 } from "./constants"
-import { mask } from "./text"
+import { mask, maskCodes } from "./text"
 import type { Debrief, LanguagePack, PassReason, Report, Result, ScriptId, Speaker, Turn } from "./types"
 
 export type Config = { lang: string; slow: boolean; script: ScriptId }
@@ -304,7 +304,7 @@ function onSaid(state: Ready, from: Speaker, text: string, partial = false): Sta
   return {
     ...state,
     caption,
-    lastLine: mask(text, state.pack),
+    lastLine: maskCodes(text, state.pack),
     callerTurns: state.callerTurns + 1,
     turn: merge(state.turn, askOf(text, state.pack)),
   }
