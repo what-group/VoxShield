@@ -14,12 +14,14 @@ A parent's phone rings at a random time. An AI caller poses as their bank, the e
 
 ## Quick start
 
-Node.js 20.9+, pnpm 11 and Chrome.
+Install [mise](https://mise.jdx.dev) and Chrome. mise installs Node, pnpm and Typst. The demo film also needs ffmpeg (`brew install ffmpeg`).
 
 ```bash
-pnpm install
+mise trust
+mise install
+mise run install
 cp apps/web/.env.example apps/web/.env.local
-pnpm dev
+mise run dev
 ```
 
 Open http://localhost:3000/drill and tap **Call me now**. The microphone only works on `localhost` or HTTPS.
@@ -77,6 +79,7 @@ Docker and `pnpm dev` keep one server running, so memory and timers are enough. 
 | `packages/blocks` | Page sections and the call screen |
 | `packages/ui` | VoxShield components built on ui-sdk |
 | `apps/video` | The demo film, rendered with HyperFrames |
+| `apps/pitch-deck` | The pitch deck, written in Typst |
 
 ## Commands
 
@@ -86,6 +89,8 @@ Docker and `pnpm dev` keep one server running, so memory and timers are enough. 
 | `pnpm test` | Unit tests |
 | `pnpm lint`, `pnpm typecheck` | Checks |
 | `pnpm --filter web test:e2e` | Browser tests with a fake microphone |
+| `mise run deck` | Builds the pitch deck PDF. The first build downloads CeTZ |
+| `mise run deck:watch` | Rebuilds the deck on every save |
 
 ## Notes
 

@@ -2,3 +2,37 @@
 node = "24"
 pnpm = "11.25.0"
 typst = "0.15.1"
+
+[tasks.install]
+description = "Install workspace dependencies"
+run = "pnpm install"
+
+[tasks.dev]
+description = "Run the site"
+run = "pnpm dev"
+
+[tasks.test]
+description = "Run unit tests"
+run = "pnpm test"
+
+[tasks.lint]
+description = "Lint every package"
+run = "pnpm lint"
+
+[tasks.typecheck]
+description = "Typecheck every package"
+run = "pnpm typecheck"
+
+[tasks.video]
+description = "Render the demo film (needs ffmpeg)"
+run = "pnpm video"
+
+[tasks.deck]
+description = "Build the pitch deck PDF"
+dir = "{{config_root}}/apps/pitch-deck"
+run = "typst compile --root ../.. --font-path fonts --ignore-system-fonts main.typ voxshield-pitch.pdf"
+
+[tasks."deck:watch"]
+description = "Rebuild the pitch deck on every save"
+dir = "{{config_root}}/apps/pitch-deck"
+run = "typst watch --root ../.. --font-path fonts --ignore-system-fonts main.typ voxshield-pitch.pdf"
