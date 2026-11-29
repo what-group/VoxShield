@@ -11,6 +11,7 @@ import type { LanguagePack, Report } from "@workspace/drill/types"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/voxshield/select"
 import { Switch, SwitchThumb } from "@workspace/ui/components/voxshield/switch"
 
+import { CreditsLeft } from "@/components/drill/credits-left"
 import { CallNow, SurprisePanel } from "@/components/surprise/panel"
 import type { Speech } from "@/hooks/use-drill"
 
@@ -19,6 +20,7 @@ type Props = {
   speech: Speech
   reports: Report[]
   pushKey: string
+  showCredits: boolean
   onCallNow: (lang: string, slow: boolean) => void
   onRingSoon: (lang: string, slow: boolean) => void
 }
@@ -60,7 +62,7 @@ function KeyNotice({ speech }: { speech: Speech }) {
   )
 }
 
-export function Setup({ packs, speech, reports, pushKey, onCallNow, onRingSoon }: Props) {
+export function Setup({ packs, speech, reports, pushKey, showCredits, onCallNow, onRingSoon }: Props) {
   const [lang, setLang] = React.useState(packs[0]?.lang ?? "")
   const [slow, setSlow] = React.useState(false)
   const pack = packs.find((item) => item.lang === lang)
@@ -80,6 +82,8 @@ export function Setup({ packs, speech, reports, pushKey, onCallNow, onRingSoon }
             times, and the call stops the moment they start to give something away.
           </p>
         </div>
+
+        {showCredits ? <CreditsLeft /> : null}
 
         {pack ? (
           <>

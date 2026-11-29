@@ -4,12 +4,22 @@ import { SPEAKERS, TTS_MODEL } from "@workspace/ml/agents"
 const API = "https://api.elevenlabs.io/v1"
 const TIMEOUT_MS = 8000
 
+export function totalCharacterLimit(): number {
+  return Number(process.env.ELEVENLABS_TOTAL_CREDIT_LIMIT) || 35_000
+}
+
 export function elevenKey(): string {
   return process.env.ELEVENLABS_API_KEY ?? ""
 }
 
 export function coachAgentId(): string {
   return process.env.ELEVENLABS_COACH_AGENT_ID ?? ""
+}
+
+export function isProduction(): boolean {
+  const configured = process.env.IS_PRODUCTION?.trim().toLowerCase()
+  if (configured !== undefined) return configured === "true"
+  return process.env.NODE_ENV === "production"
 }
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
@@ -21,6 +31,34 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
   })
   if (!response.ok) throw new Error(`ElevenLabs failed with ${response.status}`)
   return response
+}
+
+export async function elevenSubscriptionUsage(): Promise<{ characterCount: number; resetAtUnix: number | null }> {
+  const response = await call("/user/subscription")
+  const data: unknown = await response.json()
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !("character_count" in data) ||
+    typeof data.character_count !== "number"
+  ) {
+    throw new Error("Unexpected ElevenLabs subscription response")
+  }
+  return {
+    characterCount: data.character_count,
+    resetAtUnix:
+      "next_character_count_reset_unix" in data && typeof data.next_character_count_reset_unix === "number"
+        ? data.next_character_count_reset_unix
+        : null,
+  }
+}
+
+export async function elevenCharacterCount(): Promise<number> {
+  return (await elevenSubscriptionUsage()).characterCount
+}
+
+export async function hasCharacterBudget(characters: number): Promise<boolean> {
+  return (await elevenCharacterCount()) + characters <= totalCharacterLimit()
 }
 
 export async function synthesise(text: string, lang: string, speaker: Speaker): Promise<ArrayBuffer> {
