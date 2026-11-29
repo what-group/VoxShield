@@ -25,6 +25,11 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     reuseExistingServer: false,
-    env: { WISPR_API_KEY: "e2e" },
+    env: {
+      WISPR_API_KEY: "e2e",
+      ELEVENLABS_API_KEY: "e2e",
+      ELEVENLABS_CALLER_AGENT_ID: "e2e",
+      ELEVENLABS_COACH_AGENT_ID: "e2e",
+    },
   },
 })
