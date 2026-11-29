@@ -22,6 +22,15 @@ const STATUS: Record<Task["kind"], string> = {
   coach: "your coach",
 }
 
+function VoiceOff() {
+  return (
+    <p role="status" className="rounded-2xl bg-card p-4 text-[15px] text-pretty ring-1 ring-(--alarm)">
+      Voice is off because this browser is not giving VoxShield the microphone. To talk to the caller, open this page in
+      Chrome and allow the microphone, or tap an answer below
+    </p>
+  )
+}
+
 function press(send: Props["send"], button: Press) {
   return () => send({ type: "press", button })
 }
@@ -236,6 +245,7 @@ export function CallScreen({ state, send, talking }: Props) {
         )
       }
     >
+      {state.mode === "buttons" && (tag === "consent" || tag === "ringing" || tag === "call") && <VoiceOff />}
       {tag === "consent" && <Consent state={state} send={send} />}
       {tag === "ringing" && (
         <Ringing status={STATUS[state.task.kind]} onAccept={press(send, "accept")} onDecline={press(send, "decline")} />
