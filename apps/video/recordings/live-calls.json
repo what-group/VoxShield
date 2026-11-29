@@ -28,5 +28,16 @@
     "replies": [
       "ಹಲೋ? ಯಾರು ಮಾತಾಡ್ತಿರೋದು?"
     ]
+  },
+  {
+    "id": "live-family",
+    "lang": "en",
+    "script": "family",
+    "seed": 61,
+    "replies": [
+      "Hello? Who is this?",
+      "Oh my God! Beta, are you okay? Where are you?",
+      "Okay beta, I am sending it now. What is the UPI?"
+    ]
   }
 ]
