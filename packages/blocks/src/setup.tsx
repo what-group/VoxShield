@@ -43,6 +43,8 @@ export type SetupViewProps = {
   script: ScriptId
   voices: CallerVoice[]
   voice: CallerVoice | undefined
+  studio?: boolean
+  liveCaller?: boolean
   onLang: (lang: string) => void
   onSlow: (slow: boolean) => void
   onScript: (script: ScriptId) => void
@@ -93,6 +95,8 @@ export function SetupView({
   script,
   voices,
   voice,
+  studio = false,
+  liveCaller = false,
   onLang,
   onSlow,
   onScript,
@@ -205,17 +209,25 @@ export function SetupView({
                 </SelectContent>
               </Select>
 
-              {voice ? (
+              {liveCaller || studio || voice ? (
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-[13px] text-muted-foreground">
-                      The caller speaks as
+                      {liveCaller
+                        ? "The caller talks with you as"
+                        : "The caller speaks as"}
                     </span>
                     <span className="truncate font-medium">
-                      {voice.name}{" "}
-                      <span className="font-mono text-[12px] text-muted-foreground">
-                        {voice.lang}
-                      </span>
+                      {liveCaller
+                        ? "A live AI voice"
+                        : studio
+                          ? "An ElevenLabs voice"
+                          : voice?.name}{" "}
+                      {!studio && !liveCaller && (
+                        <span className="font-mono text-[12px] text-muted-foreground">
+                          {voice?.lang}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <Button onClick={onPreview} className="shrink-0">
@@ -232,7 +244,7 @@ export function SetupView({
               {voices.length > 1 && (
                 <Collapsible>
                   <CollapsibleTrigger className="-mx-2.5 w-[calc(100%+1.25rem)]">
-                    Choose another voice
+                    {studio ? "Choose the backup voice" : "Choose another voice"}
                   </CollapsibleTrigger>
                   <CollapsiblePanel className="pt-2">
                     <Select
@@ -276,8 +288,10 @@ export function SetupView({
           {extra}
 
           <p className="text-[13px] leading-relaxed text-pretty text-muted-foreground">
-            Replies are turned into text by a speech service to decide how the
-            call goes. VoxShield saves neither the audio nor the text.
+            {liveCaller
+              ? "A voice AI service hears the replies during the call and answers them, while word rules decide how the call goes."
+              : "Replies are turned into text by a speech service to decide how the call goes."}{" "}
+            VoxShield saves neither the audio nor the text.
           </p>
 
           <Reports reports={reports} />
@@ -305,7 +319,11 @@ export function SetupView({
                 <dd className="truncate">{languageName(lang)}</dd>
                 <dt className="text-muted-foreground">Voice</dt>
                 <dd className="truncate">
-                  {voice ? voice.name : "Captions only"}
+                  {liveCaller
+                    ? "Live AI"
+                    : studio
+                      ? "ElevenLabs"
+                      : (voice?.name ?? "Captions only")}
                 </dd>
                 <dt className="text-muted-foreground">Speed</dt>
                 <dd>{slow ? "Slow" : "Normal"}</dd>

@@ -12,11 +12,11 @@ export function SiteHeader({ cta = true }: { cta?: boolean }) {
           <Logo />
         </Link>
         <nav aria-label="Site" className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" className="shadow-none max-sm:hidden" render={<Link href="/#scripts" />}>
-            Scripts
+          <Button variant="ghost" size="sm" className="shadow-none max-sm:hidden" render={<Link href="/#how" />}>
+            How it works
           </Button>
-          <Button variant="ghost" size="sm" className="shadow-none max-sm:hidden" render={<Link href="/#rules" />}>
-            Rules
+          <Button variant="ghost" size="sm" className="shadow-none max-sm:hidden" render={<Link href="/#scripts" />}>
+            Scams
           </Button>
           {cta && (
             <Button variant="primary" size="sm" render={<Link href="/drill" />}>

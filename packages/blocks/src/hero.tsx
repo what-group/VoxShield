@@ -51,7 +51,7 @@ function Words({ text, tone }: { text: string; tone: "caller" | "app" }) {
       aria-hidden
       className={cn(
         "font-(family-name:--font-display) text-[clamp(2.6rem,7.4vw,6.75rem)] leading-[0.95] tracking-[-0.015em] text-balance",
-        tone === "app" && "text-(--brand)"
+        tone === "app" && "text-(--brand-ink)"
       )}
     >
       {text.split(" ").map((word, index) => (
@@ -111,6 +111,28 @@ export function Hero() {
         )}
       />
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-8 sm:px-6 sm:pt-12">
+        <div className="flex flex-col gap-6">
+          <h1
+            id="hero"
+            className="max-w-4xl font-(family-name:--font-display) text-[clamp(2.6rem,6.4vw,5.5rem)] leading-[0.95] tracking-[-0.015em] text-balance"
+          >
+            Surprise scam calls that teach your parents to say no
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground sm:text-xl">
+            VoxShield rings your parent&apos;s phone at a random time. An AI caller poses as their bank, the
+            electricity office, the police or you, and pushes for an OTP or money. Hanging up or saying no passes. If
+            they start to give in, the call stops and a coach explains what just happened.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" size="lg" className="h-12 px-6 text-[15px]" render={<Link href="/drill" />}>
+              Try a call now
+            </Button>
+            <Button size="lg" className="h-12 px-6 text-[15px]" render={<Link href="#how" />}>
+              How it works
+            </Button>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-8 rounded-[2rem] border border-border/70 bg-card/40 p-6 backdrop-blur-sm sm:p-10">
           <div className="flex items-center gap-4">
             <CallerAvatar live={!declined} className="text-[15px]" />
@@ -164,7 +186,7 @@ export function Hero() {
                 {declined ? (
                   <RingIcon className="size-7" />
                 ) : (
-                  <EndCallIcon className="size-8" />
+                  <EndCallIcon className="size-9" />
                 )}
                 <span className="sr-only">
                   {declined ? "Ring again" : "Decline the call"}
@@ -176,39 +198,6 @@ export function Hero() {
                   : "Press decline, the way you would want your parent to"}
               </span>
             </div>
-          </div>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-          <div className="flex flex-col gap-5">
-            <h1
-              id="hero"
-              className="font-(family-name:--font-display) text-[clamp(2.4rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.01em] text-balance"
-            >
-              A scam call fire drill that rings your parents unannounced
-            </h1>
-            <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-              Set it up once and the practice call arrives during the week from
-              an unknown number. Your parent answers out loud, and your phone
-              is told how it went so you can call them back.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2 lg:justify-end">
-            <Button
-              variant="primary"
-              size="lg"
-              className="h-12 px-6 text-[15px]"
-              render={<Link href="/drill" />}
-            >
-              Start a practice call
-            </Button>
-            <Button
-              size="lg"
-              className="h-12 px-6 text-[15px]"
-              render={<Link href="#scripts" />}
-            >
-              See the scripts
-            </Button>
           </div>
         </div>
       </div>

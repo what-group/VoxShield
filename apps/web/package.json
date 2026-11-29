@@ -4,10 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "vad:assets": "node vad-assets.mjs",
-    "predev": "node vad-assets.mjs",
     "dev": "next dev",
-    "prebuild": "node vad-assets.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,14 +14,15 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@ricky0123/vad-web": "^0.0.31",
+    "@elevenlabs/client": "^1.38.0",
+    "@google/genai": "^3.6.1",
     "@upstash/qstash": "^2.13.0",
     "@upstash/ratelimit": "^2.2.2",
     "@upstash/redis": "^1.41.1",
     "@workspace/blocks": "workspace:*",
     "@workspace/drill": "workspace:*",
+    "@workspace/ml": "workspace:*",
     "@workspace/ui": "workspace:*",
-    "lucide-react": "^1.81.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.1",

@@ -1,0 +1,32 @@
+{
+  "name": "@workspace/ml",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "data": "node scripts/data.mjs",
+    "agents:push": "node scripts/push.mjs",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,mjs}\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@workspace/drill": "workspace:*"
+  },
+  "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.80.0",
+    "@types/node": "^20",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^10",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    "./data/*": "./data/*",
+    "./agents/*": "./agents/*",
+    "./*": "./src/*.ts"
+  }
+}

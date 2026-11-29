@@ -2,6 +2,14 @@ export function reply(body: Record<string, string>, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
 }
 
+export function json(raw: string): unknown {
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
   return forwarded || request.headers.get("x-real-ip") || "unknown"

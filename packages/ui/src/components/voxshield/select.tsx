@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/select"
+export * from "@workspace/ui/components/primitives/select"
 
 import {
   createSelectController,
@@ -26,7 +26,7 @@ import {
   SelectTrigger as SelectTriggerPart,
   SelectValue as SelectValuePart,
   SelectValueIcon as SelectValueIconPart,
-} from "@workspace/ui/components/voxshield/primitives/select"
+} from "@workspace/ui/components/primitives/select"
 import * as React from "react"
 
 import { CheckIcon, StrokeIcon, XIcon } from "@workspace/ui/lib/icons"
@@ -418,7 +418,7 @@ function SelectItems({ items }: { items?: ListData<unknown> }) {
   })
 }
 
-export type { ListData } from "@workspace/ui/components/voxshield/primitives/select"
+export type { ListData } from "@workspace/ui/components/primitives/select"
 export {
   createSelectController,
   Select,

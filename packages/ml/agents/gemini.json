@@ -1,0 +1,7 @@
+{
+  "apiVersion": "v1alpha",
+  "model": "gemini-3.8-live",
+  "voice": "Charon",
+  "silenceMs": 800,
+  "languages": ["en", "hi", "kn"]
+}

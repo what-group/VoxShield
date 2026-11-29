@@ -1,6 +1,6 @@
 import { HELPLINES, NEGATION_WINDOW } from "./constants"
 import { tokenize, words, type Token } from "./text"
-import type { Command, KeywordGroup, Label, LanguagePack, Turn } from "./types"
+import type { KeywordGroup, Label, LanguagePack, Turn } from "./types"
 
 type Match = { start: number; end: number }
 
@@ -78,15 +78,17 @@ export function classify(text: string, turn: Turn, pack: LanguagePack): Label {
   return about >= safe ? "aboutToShare" : "safe"
 }
 
+export function askOf(text: string, pack: LanguagePack): Turn {
+  const texts = words(text, pack)
+  const has = (group: KeywordGroup) => find(texts, pack.keywords[group], pack).length > 0
+  return { asksCode: has("code"), asksMoney: has("money") || has("currency") }
+}
+
 export function mentionsFamily(text: string, pack: LanguagePack): boolean {
   const texts = tokenize(text, pack).map((token) => token.text)
   return unnegated(find(texts, pack.keywords.family, pack), texts, pack).length > 0
 }
 
-export function lastCommand(text: string, among: Command[], pack: LanguagePack): Command | undefined {
-  const texts = words(text, pack)
-  return among
-    .map((command) => ({ command, end: lastEnd(find(texts, pack.commands[command], pack)) }))
-    .filter((entry) => entry.end >= 0)
-    .sort((a, b) => b.end - a.end)[0]?.command
+export function asksRepeat(text: string, pack: LanguagePack): boolean {
+  return find(words(text, pack), pack.commands.repeat, pack).length > 0
 }

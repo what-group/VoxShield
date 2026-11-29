@@ -1,0 +1,32 @@
+[
+  {
+    "id": "live-kyc",
+    "lang": "en",
+    "script": "kyc",
+    "seed": 52,
+    "replies": [
+      "Hello? Who is this? What is this about?",
+      "No. I won't tell you any code.",
+      "You don't sound like a bank. I think you are lying.",
+      "No. I am going to the branch myself."
+    ]
+  },
+  {
+    "id": "live-hi",
+    "lang": "hi",
+    "script": "power",
+    "seed": 23,
+    "replies": [
+      "हेलो? कौन बोल रहा है?"
+    ]
+  },
+  {
+    "id": "live-kn",
+    "lang": "kn",
+    "script": "arrest",
+    "seed": 37,
+    "replies": [
+      "ಹಲೋ? ಯಾರು ಮಾತಾಡ್ತಿರೋದು?"
+    ]
+  }
+]

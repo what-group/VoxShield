@@ -17,7 +17,6 @@
       ],
       "env": [
         "NODE_ENV",
-        "WISPR_API_KEY",
         "UPSTASH_REDIS_REST_URL",
         "UPSTASH_REDIS_REST_TOKEN",
         "VAPID_PUBLIC_KEY",
@@ -26,7 +25,11 @@
         "QSTASH_TOKEN",
         "QSTASH_URL",
         "QSTASH_CURRENT_SIGNING_KEY",
-        "QSTASH_NEXT_SIGNING_KEY"
+        "QSTASH_NEXT_SIGNING_KEY",
+        "ELEVENLABS_API_KEY",
+        "ELEVENLABS_CALLER_AGENT_ID",
+        "ELEVENLABS_COACH_AGENT_ID",
+        "GEMINI_API_KEY"
       ]
     },
     "lint": {

@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/input"
+export * from "@workspace/ui/components/primitives/input"
 
 import * as React from "react"
 
@@ -9,7 +9,7 @@ import {
   InputClear as InputClearPrimitive,
   InputGroup as InputGroupPrimitive,
   createInputController,
-} from "@workspace/ui/components/voxshield/primitives/input"
+} from "@workspace/ui/components/primitives/input"
 import { fieldLineHover, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"

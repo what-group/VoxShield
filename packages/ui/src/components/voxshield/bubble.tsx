@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/bubble"
+export * from "@workspace/ui/components/primitives/bubble"
 
 import * as React from "react"
 
@@ -9,7 +9,7 @@ import {
   BubbleContent as BubbleContentPrimitive,
   BubbleGroup as BubbleGroupPrimitive,
   BubbleReactions as BubbleReactionsPrimitive,
-} from "@workspace/ui/components/voxshield/primitives/bubble"
+} from "@workspace/ui/components/primitives/bubble"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"

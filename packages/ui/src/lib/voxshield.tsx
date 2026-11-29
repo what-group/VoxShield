@@ -8,8 +8,6 @@ export type SpeedProps = {
   speed?: Speed
 }
 
-export type MotionStyleName = "subtle" | "springy" | "calm" | "snappy" | "playful"
-
 const presets = { fast: 0.6, normal: 1, slow: 1.4 } as const
 
 export function speedValue(speed: Speed | undefined): number | undefined {
@@ -51,25 +49,4 @@ export function mapChildren<State>(
   wrap: (content: React.ReactNode) => React.ReactNode,
 ): React.ReactNode | ((state: State) => React.ReactNode) {
   return typeof children === "function" ? (state: State) => wrap(children(state)) : wrap(children)
-}
-
-export function VoxShieldProvider({
-  speed,
-  motion,
-  children,
-}: SpeedProps & {
-  motion?: MotionStyleName
-  children?: React.ReactNode
-}) {
-  const value = speedValue(speed)
-  React.useLayoutEffect(() => {
-    const html = document.documentElement
-    if (motion) html.setAttribute("data-motion", motion)
-    if (value !== undefined) html.style.setProperty("--vs-speed", String(value))
-    return () => {
-      if (motion) html.removeAttribute("data-motion")
-      if (value !== undefined) html.style.removeProperty("--vs-speed")
-    }
-  }, [motion, value])
-  return children
 }

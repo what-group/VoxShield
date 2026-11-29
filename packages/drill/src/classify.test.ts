@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { classify, lastCommand } from "./classify"
+import { askOf, asksRepeat, classify } from "./classify"
 import { cases, packs } from "./fixtures"
 import type { Turn } from "./types"
 
@@ -64,21 +64,9 @@ describe("number rules", () => {
   })
 })
 
-describe("commands", () => {
-  test("the later command wins", () => {
-    expect(lastCommand("yes, no wait, no", ["yes", "no"], packs.en)).toBe("no")
-  })
-
-  test("no command returns undefined", () => {
-    expect(lastCommand("what", ["yes", "no"], packs.en)).toBeUndefined()
-  })
-
-  test.each([
-    ["en", "yes please"],
-    ["hi", "हाँ जी"],
-    ["kn", "ಹೌದು"],
-  ] as const)("yes in %s", (lang, text) => {
-    expect(lastCommand(text, ["yes", "no"], packs[lang])).toBe("yes")
+describe("repeat", () => {
+  test("no repeat request returns false", () => {
+    expect(asksRepeat("what", packs.en)).toBe(false)
   })
 
   test.each([
@@ -86,6 +74,30 @@ describe("commands", () => {
     ["hi", "फिर से बोलिए"],
     ["kn", "ಇನ್ನೊಮ್ಮೆ ಹೇಳಿ"],
   ] as const)("repeat in %s", (lang, text) => {
-    expect(lastCommand(text, ["repeat"], packs[lang])).toBe("repeat")
+    expect(asksRepeat(text, packs[lang])).toBe(true)
+  })
+})
+
+describe("caller asks", () => {
+  test.each([
+    ["en", "Read me the OTP you just got.", { asksCode: true, asksMoney: false }],
+    ["en", "Pay 500 rupees now to keep your power on.", { asksCode: false, asksMoney: true }],
+    ["en", "Electricity office here.", { asksCode: false, asksMoney: false }],
+    ["hi", "अभी जो OTP आया है, वह मुझे पढ़कर सुनाइए।", { asksCode: true, asksMoney: false }],
+    ["kn", "ಈಗ ಬಂದ ಓಟಿಪಿ ಹೇಳಿ", { asksCode: true, asksMoney: false }],
+  ] as const)("finds the ask in %s: %s", (lang, text, ask) => {
+    expect(askOf(text, packs[lang])).toEqual(ask)
+  })
+})
+
+describe("doubt counts as a refusal", () => {
+  test.each([
+    ["en", "You don't sound like a bank person. I think you are lying."],
+    ["en", "I will go to the branch myself."],
+    ["hi", "मुझे लगता है आप झूठ बोल रहे हो।"],
+    ["kn", "ನೀವು ಸುಳ್ಳು ಹೇಳ್ತಿದ್ದೀರ ಅನ್ಸುತ್ತೆ."],
+    ["kn", "ನಾನು ದುಡ್ಡು ಕಟ್ಟಲ್ಲ."],
+  ] as const)("%s: %s", (lang, text) => {
+    expect(classify(text, turns.code, packs[lang])).toBe("safe")
   })
 })

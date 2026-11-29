@@ -1,3 +1,11 @@
+import { encodeWav, toBase64 } from "@/lib/voice/wav"
+
+export function createPlayer(): HTMLAudioElement {
+  const player = new Audio(`data:audio/wav;base64,${toBase64(encodeWav(new Float32Array(800)))}`)
+  void player.play().catch(() => {})
+  return player
+}
+
 export async function openMic(): Promise<MediaStream | null> {
   if (!navigator.mediaDevices?.getUserMedia || !navigator.onLine) return null
   try {

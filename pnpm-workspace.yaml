@@ -8,3 +8,6 @@ allowBuilds:
   unrs-resolver: true
   msw: false
   protobufjs: false
+
+patchedDependencies:
+  '@elevenlabs/client@1.38.0': patches/@elevenlabs__client@1.38.0.patch

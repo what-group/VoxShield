@@ -41,7 +41,6 @@ export function parsePack(value: unknown): LanguagePack {
     lang: text(pack.lang, "lang"),
     reviewed: pack.reviewed,
     lines: {
-      consent: text(lines.consent, "lines.consent"),
       surprise: text(lines.surprise, "lines.surprise"),
       scripts: record(SCRIPT_IDS, (id) => texts(scripts[id], `lines.scripts.${id}`, LINES_PER_SCRIPT)),
       tips: record(SCRIPT_IDS, (id) => text(tips[id], `lines.tips.${id}`)),
@@ -49,7 +48,6 @@ export function parsePack(value: unknown): LanguagePack {
       stop: text(lines.stop, "lines.stop"),
       partial: text(lines.partial, "lines.partial"),
       hello: text(lines.hello, "lines.hello"),
-      retry: text(lines.retry, "lines.retry"),
     },
     commands: record(COMMANDS, (command) => texts(commands[command], `commands.${command}`)),
     keywords: record(KEYWORD_GROUPS, (group) => texts(keywords[group], `keywords.${group}`)),

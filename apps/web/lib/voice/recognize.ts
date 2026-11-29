@@ -20,7 +20,6 @@ type Recognition = {
 
 type RecognitionClass = new () => Recognition
 
-export type Engine = "wispr" | "browser"
 export type Recognized = { heard: (text: string) => void; silence: () => void; lost: () => void }
 export type Listening = { cancel: () => void }
 

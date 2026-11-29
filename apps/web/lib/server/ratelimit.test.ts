@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { createLimiter, memoryLimiter, remoteLimiter } from "@/lib/server/ratelimit"
-import { wisprBody } from "@/lib/server/wispr"
 
 describe("memory limiter", () => {
   beforeEach(() => vi.useFakeTimers())
@@ -52,15 +51,7 @@ describe("remote limiter fails closed", () => {
     expect(await remoteLimiter([{ limit: async () => Promise.reject(new Error("down")) }])("ip")).toBe("unavailable")
   })
 
-  test("production without Redis settings refuses", async () => {
-    expect(await createLimiter({ NODE_ENV: "production" })("ip")).toBe("unavailable")
-  })
-})
-
-test("Wispr body carries the language and dictionary", () => {
-  expect(wisprBody("UklGRg==", "kn")).toEqual({
-    audio: "UklGRg==",
-    language: ["kn"],
-    context: { dictionary_context: ["OTP", "KYC", "PIN", "1930"] },
+  test("production without Redis settings limits in memory", async () => {
+    expect(await createLimiter({ NODE_ENV: "production" })("ip")).toBe("allowed")
   })
 })

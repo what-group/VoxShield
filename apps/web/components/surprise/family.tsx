@@ -3,7 +3,7 @@
 import { SiteHeader } from "@workspace/blocks/header"
 import { Button } from "@workspace/ui/components/voxshield/button"
 import { useTask } from "@/hooks/use-task"
-import { api, pushSupported, subscribePush } from "@/lib/surprise-client"
+import { api, pushSupported, subscribePush } from "@/lib/surprise/client"
 
 export function Family({ id, pushKey }: { id: string; pushKey: string }) {
   const { busy, message, run } = useTask()

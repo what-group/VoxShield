@@ -8,7 +8,7 @@ const HANDSET =
 export function EndCallIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className}>
-      <path d={HANDSET} className="fill-current" />
+      <path d={HANDSET} className="fill-current" transform="translate(0 -2.2)" />
     </svg>
   )
 }
@@ -16,7 +16,7 @@ export function EndCallIcon({ className }: { className?: string }) {
 export function AnswerIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className}>
-      <path d={HANDSET} className="fill-current" transform="rotate(-135 12 12)" />
+      <path d={HANDSET} className="fill-current" transform="rotate(-135 12 12) translate(0 -2.2)" />
     </svg>
   )
 }

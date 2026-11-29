@@ -3,27 +3,25 @@ import { SiteHeader } from "@workspace/blocks/header"
 import { Hero } from "@workspace/blocks/hero"
 import {
   CallSection,
-  DrillSection,
   FactsSection,
+  HowSection,
+  ProblemSection,
   RulesSection,
   ScriptsSection,
   StartSection,
 } from "@workspace/blocks/home"
-import { Marquee } from "@workspace/blocks/marquee"
 
 export default function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-col gap-32 pb-32">
-        <div className="flex flex-col gap-16">
-          <Hero />
-          <Marquee />
-        </div>
-        <ScriptsSection />
+      <main className="flex flex-col gap-28 pb-28 sm:gap-36 sm:pb-36">
+        <Hero />
+        <ProblemSection />
+        <HowSection />
         <CallSection />
+        <ScriptsSection />
         <RulesSection />
-        <DrillSection />
         <FactsSection />
         <StartSection />
       </main>

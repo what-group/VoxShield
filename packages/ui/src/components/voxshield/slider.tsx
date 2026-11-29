@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/slider"
+export * from "@workspace/ui/components/primitives/slider"
 
 import * as React from "react"
 
@@ -11,7 +11,7 @@ import {
   SliderThumb as SliderThumbPart,
   SliderTrack as SliderTrackPart,
   SliderValue as SliderValuePart,
-} from "@workspace/ui/components/voxshield/primitives/slider"
+} from "@workspace/ui/components/primitives/slider"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
@@ -122,4 +122,4 @@ function SliderThumb({
 
 export { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue }
 
-export { createSliderController } from "@workspace/ui/components/voxshield/primitives/slider"
+export { createSliderController } from "@workspace/ui/components/primitives/slider"

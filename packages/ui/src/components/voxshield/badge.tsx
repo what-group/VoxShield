@@ -1,10 +1,10 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/badge"
+export * from "@workspace/ui/components/primitives/badge"
 
 import * as React from "react"
 
-import { Badge as BadgePrimitive } from "@workspace/ui/components/voxshield/primitives/badge"
+import { Badge as BadgePrimitive } from "@workspace/ui/components/primitives/badge"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"
