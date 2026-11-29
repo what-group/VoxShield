@@ -58,6 +58,7 @@ export type State = {
   passReason: PassReason | null
   enrolling: boolean
   brain: Brain
+  coach: boolean
   callerTurns: number
   turn: Turn
 }
@@ -67,13 +68,13 @@ export type Button = "yes" | "no" | "accept" | "decline" | "hangUp" | "askFamily
 export type Entry = "consent" | "enrol" | "answered" | "declined"
 
 export type Event =
-  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry?: Entry; agent?: boolean }
+  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry?: Entry; agent?: boolean; coach?: boolean }
   | { type: "finished"; seq: number }
   | { type: "heard"; seq: number; audio: Float32Array }
   | { type: "silence"; seq: number }
   | { type: "transcribed"; seq: number; text: string }
   | { type: "failed"; seq: number }
-  | { type: "said"; seq: number; from: Speaker; text: string }
+  | { type: "said"; seq: number; from: Speaker; text: string; partial?: boolean }
   | { type: "parentSaid"; seq: number; text: string }
   | { type: "verdict"; seq: number; kind: Verdict }
   | { type: "callEnded"; seq: number }
@@ -105,6 +106,7 @@ export const initialState: State = {
   passReason: null,
   enrolling: false,
   brain: "script",
+  coach: false,
   callerTurns: 0,
   turn: NO_ASK,
 }
@@ -149,7 +151,8 @@ function close(state: Ready, result: Final): State {
           : []
   if (texts.length === 0) return finish(state, result)
   const phase: Phase = { tag: "closing", result }
-  if (state.brain === "script" || state.callerTurns === 0) return speak(state, phase, texts, "app")
+  const heardCaller = state.lastLine !== ""
+  if (!state.coach || state.mode === "buttons" || !heardCaller) return speak(state, phase, texts, "app")
   const { config, passReason, reply, lastLine } = state
   const debrief: Debrief = { script: config.script, result, passReason, reply, lastLine }
   return go(state, phase, { kind: "coach", debrief, texts }, { caption: null })
@@ -295,9 +298,9 @@ function onTranscribed(base: Ready, text: string): State {
   }
 }
 
-function onSaid(state: Ready, from: Speaker, text: string): State {
+function onSaid(state: Ready, from: Speaker, text: string, partial = false): State {
   const caption: Caption = { from, text }
-  if (from === "app") return { ...state, caption }
+  if (from === "app" || partial) return { ...state, caption }
   return {
     ...state,
     caption,
@@ -327,7 +330,7 @@ function onCallEnded(state: Ready): State {
 function onAgentFailed(state: Ready): State {
   const { task, phase } = state
   if (task.kind === "converse") return fallBack(state)
-  if (task.kind === "coach") return speak({ ...state, brain: "script" }, phase, task.texts, "app")
+  if (task.kind === "coach") return speak({ ...state, coach: false }, phase, task.texts, "app")
   return state
 }
 
@@ -403,7 +406,8 @@ export function reducer(state: State, event: Event): State {
       event.agent && event.mic
         ? { brain: "agent", turn: turnOf(event.config.script, LINES_PER_SCRIPT - 1) }
         : { brain: "script", turn: NO_ASK }
-    return enter({ ...ready, ...live }, event.entry ?? "consent")
+    const coach = Boolean(event.coach && event.mic)
+    return enter({ ...ready, ...live, coach }, event.entry ?? "consent")
   }
   if (event.type === "reset") return { ...initialState, seq: state.seq + 1, drill: state.drill }
   if (!isReady(state) || ["setup", "agreed", "done"].includes(state.phase.tag)) return state
@@ -421,7 +425,9 @@ export function reducer(state: State, event: Event): State {
     case "failed":
       return current(state, event.seq, "transcribe") ? retry(state) : state
     case "said":
-      return current(state, event.seq, "converse", "coach") ? onSaid(state, event.from, event.text) : state
+      return current(state, event.seq, "converse", "coach")
+        ? onSaid(state, event.from, event.text, event.partial)
+        : state
     case "parentSaid":
       return current(state, event.seq, "converse") ? onParentSaid(state, event.text) : state
     case "verdict":

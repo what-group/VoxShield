@@ -297,7 +297,14 @@ describe("surprise entries", () => {
 describe("live agent calls", () => {
   const live = (script: ScriptId = "kyc", lang: keyof typeof packs = "en") => {
     const config: Config = { lang, slow: false, script }
-    const first = reducer(initialState, { type: "start", config, pack: packs[lang], mic: true, agent: true })
+    const first = reducer(initialState, {
+      type: "start",
+      config,
+      pack: packs[lang],
+      mic: true,
+      agent: true,
+      coach: true,
+    })
     return run(first, finished, said(lang === "hi" ? "हाँ" : "yes"), finished, said("hello"))
   }
   const caller =
@@ -431,9 +438,24 @@ describe("live agent calls", () => {
     expect(state.outcome?.lastLine).toBe("Pay •••• rupees now.")
   })
 
+  test("a scripted call still ends with the coach", () => {
+    const config: Config = { lang: "en", slow: false, script: "kyc" }
+    const first = reducer(initialState, { type: "start", config, pack: packs.en, mic: true, coach: true })
+    const state = run(first, finished, said("yes"), finished, said("hello"), finished, said("I won't tell you"))
+    expect(state.task).toMatchObject({ kind: "coach", debrief: { result: "pass" } })
+  })
+
+  test("a partial caller line only updates the caption", () => {
+    const state = talking()
+    const next = run(state, (s) => ({ type: "said", seq: s.seq, from: "caller", text: "Read me", partial: true }))
+    expect(next.caption).toEqual({ from: "caller", text: "Read me" })
+    expect(next.callerTurns).toBe(state.callerTurns)
+    expect(next.lastLine).toBe(state.lastLine)
+  })
+
   test("declining a surprise call needs no coach", () => {
     const config: Config = { lang: "en", slow: false, script: "kyc" }
-    const event: Event = { type: "start", config, pack: packs.en, mic: true, agent: true, entry: "declined" }
+    const event: Event = { type: "start", config, pack: packs.en, mic: true, agent: true, coach: true, entry: "declined" }
     expect(reducer(initialState, event).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.pass] })
   })
 
