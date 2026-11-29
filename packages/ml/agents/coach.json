@@ -1,0 +1,64 @@
+{
+  "name": "VoxShield coach",
+  "conversationConfig": {
+    "agent": {
+      "firstMessage": "",
+      "language": "en",
+      "hinglishMode": true,
+      "dynamicVariables": {
+        "dynamicVariablePlaceholders": {
+          "language": "English",
+          "persona": "a bank KYC department officer",
+          "taken": "access to the bank account through the one-time password",
+          "signs": "a deadline tonight and a request to keep it secret",
+          "pace": "Speak at a calm, normal pace"
+        }
+      },
+      "prompt": {
+        "llm": "gemini-3.5-flash",
+        "temperature": 0.4,
+        "builtInTools": {
+          "endCall": {
+            "type": "system",
+            "name": "end_call",
+            "params": { "systemToolType": "end_call" }
+          }
+        }
+      }
+    },
+    "turn": { "turnTimeout": 10, "silenceEndCallTimeout": 15 },
+    "conversation": {
+      "maxDurationSeconds": 45,
+      "clientEvents": [
+        "audio",
+        "interruption",
+        "agent_response",
+        "agent_response_correction"
+      ]
+    }
+  },
+  "platformSettings": {
+    "auth": { "enableAuth": true },
+    "callLimits": { "dailyLimit": 100, "agentConcurrencyLimit": 4 },
+    "overrides": {
+      "conversationConfigOverride": { "agent": { "language": true } }
+    },
+    "privacy": {
+      "recordVoice": false,
+      "retentionDays": 0,
+      "deleteAudio": true,
+      "deleteTranscriptAndPii": true
+    },
+    "guardrails": {
+      "version": "1",
+      "focus": { "isEnabled": true },
+      "promptInjection": { "isEnabled": true },
+      "content": {
+        "config": {
+          "harassment": { "isEnabled": true, "threshold": "high" },
+          "sexual": { "isEnabled": true }
+        }
+      }
+    }
+  }
+}

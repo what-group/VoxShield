@@ -1,0 +1,30 @@
+{
+  "kyc": {
+    "taken": "money from the bank account, by using the one-time password to approve a payment or sign in",
+    "signs": [
+      "a deadline that closes the account tonight",
+      "a request to read out a one-time password"
+    ]
+  },
+  "power": {
+    "taken": "the payment, and card or account details if it is paid through the caller",
+    "signs": [
+      "a power cut threatened for the same night",
+      "a payment asked for on the call instead of the official app or office"
+    ]
+  },
+  "arrest": {
+    "taken": "money sent to close a police case that does not exist",
+    "signs": [
+      "a police officer asking for payment on the phone",
+      "being told to keep the case secret"
+    ]
+  },
+  "family": {
+    "taken": "money sent to a stranger while worrying about someone in the family",
+    "signs": [
+      "a new number and a sudden emergency",
+      "pressure to send money right now and tell no one"
+    ]
+  }
+}

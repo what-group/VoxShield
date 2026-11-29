@@ -17,12 +17,14 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@elevenlabs/client": "^1.38.0",
     "@ricky0123/vad-web": "^0.0.31",
     "@upstash/qstash": "^2.13.0",
     "@upstash/ratelimit": "^2.2.2",
     "@upstash/redis": "^1.41.1",
     "@workspace/blocks": "workspace:*",
     "@workspace/drill": "workspace:*",
+    "@workspace/ml": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "^1.81.0",
     "next": "16.4.6",

@@ -1,0 +1,18 @@
+{
+  "model": "eleven_v4_turbo",
+  "languages": ["en", "hi", "kn"],
+  "caller": {
+    "name": "VoxShield caller",
+    "id": "SQ8WYwlpzxrTbbuJgi38",
+    "owner": "160aac6f63afb66ad5e88dd7e3271dd69a16a6dbc3dfb2db4d09e55c1b308d65",
+    "stability": 0.35,
+    "similarityBoost": 0.8
+  },
+  "coach": {
+    "name": "VoxShield narrator",
+    "id": "7wlfJf72PCt9FjPj0Beg",
+    "owner": "9d568089e7d2ef03147e942cfa29577d3be7ef67856f4074ed207f910a48f29d",
+    "stability": 0.55,
+    "similarityBoost": 0.8
+  }
+}
