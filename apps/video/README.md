@@ -1,6 +1,6 @@
 # VoxShield demo film
 
-A 3:06 film rendered with [HyperFrames](https://hyperframes.heygen.com). It opens on a real scam call that turns out to be a VoxShield drill, then a Hinglish narrator, with English captions, explains why it matters and how it works. Every phone and desk screen is the site's own code from `packages/blocks`, and every call state comes from the drill reducer in `packages/drill`.
+A 2:59 film rendered with [HyperFrames](https://hyperframes.heygen.com). It opens on a real scam call that turns out to be a VoxShield drill, then a Hinglish narrator, with English captions, explains why it matters and how it works. Every phone and desk screen is the site's own code from `packages/blocks`, and every call state comes from the drill reducer in `packages/drill`.
 
 ## How it fits together
 

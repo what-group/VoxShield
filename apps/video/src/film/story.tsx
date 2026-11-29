@@ -134,7 +134,7 @@ export function Loss({ t }: { t: number }) {
 }
 
 export function Playbook({ t }: { t: number }) {
-  const show = span(t, M.playbook, M.practice, 0.4)
+  const show = span(t, M.playbook, M.reveal, 0.4)
   if (!show) return null
   const current = PLAYBOOK.reduce((found, item, index) => (t >= (M[item.at] ?? Infinity) ? index : found), -1)
   return (
@@ -157,35 +157,6 @@ export function Playbook({ t }: { t: number }) {
           )
         })}
       </ol>
-    </div>
-  )
-}
-
-export function Practice({ t }: { t: number }) {
-  const show = span(t, M.practice, M.reveal, 0.4)
-  if (!show) return null
-  const warnings = progress(t, M.practice + 0.2, 1.6, easeOut)
-  const zero = progress(t, M.practice + 3.0, 0.5, easeOut)
-  return (
-    <div className="absolute inset-0 grid grid-cols-2 items-center gap-24 px-[200px] pb-24" style={{ opacity: show }}>
-      <div className="flex flex-col gap-6">
-        <p className="font-mono text-[30px] tracking-widest text-muted-foreground uppercase">warnings read</p>
-        <div className="flex flex-wrap gap-4">
-          {Array.from({ length: 24 }, (_, index) => (
-            <span
-              key={index}
-              className="h-24 w-6 rounded-full bg-foreground/70"
-              style={{ opacity: clamp(warnings * 24 - index), transform: `scaleY(${clamp(warnings * 24 - index)})` }}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-col gap-4" style={{ opacity: zero }}>
-        <p className="font-mono text-[30px] tracking-widest text-muted-foreground uppercase">times she practised saying no</p>
-        <p className={`${display} text-[320px] text-(--alarm)`} style={{ transform: `scale(${mix(1.3, 1, zero)})`, transformOrigin: "left center" }}>
-          0
-        </p>
-      </div>
     </div>
   )
 }

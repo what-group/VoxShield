@@ -15,7 +15,6 @@ import {
   Intro,
   Loss,
   Playbook,
-  Practice,
   RandomBeat,
   Reveal,
   SetupBeat,
@@ -297,7 +296,6 @@ export function Film({ t }: { t: number }) {
       <Twist t={t} />
       <Loss t={t} />
       <Playbook t={t} />
-      <Practice t={t} />
       <Reveal t={t} />
       <SetupBeat t={t} />
       <RandomBeat t={t} />

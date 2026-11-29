@@ -212,9 +212,6 @@ marks.playOtp = playbook.at(4)
 for (const at of [marks.playName, marks.playDeadline, marks.playSecret, marks.playOtp]) sfx("impact", at - 0.05, 0.22)
 t = playbook.end + 0.3
 
-marks.practice = t
-t = narrate("n-practice", t).end + 0.3
-
 marks.reveal = t
 sfx("impact", t, 0.4)
 t = narrate("n-reveal", t + 0.3).end + 0.4

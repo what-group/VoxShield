@@ -1,6 +1,6 @@
 # Review
 
-Checked with `hyperframes snapshot` at every beat: the intro rings, the question, the call, the twist, the loss figure, the playbook, practice, the reveal, setup, the random ring, the caller beat, the stopped call, the referee, both language phones and the end card.
+Checked with `hyperframes snapshot` at every beat: the intro rings, the question, the call, the twist, the loss figure, the playbook, the reveal, setup, the random ring, the caller beat, the stopped call, the referee, both language phones and the end card.
 
 Fixed during review:
 - The ringing phone from the random beat stayed on screen through the caller beat and the stopped call.
