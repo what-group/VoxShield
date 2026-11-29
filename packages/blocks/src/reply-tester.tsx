@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/voxshield/button"
 import { Input } from "@workspace/ui/components/voxshield/input"
 import { SegmentedControl, SegmentedControlItem } from "@workspace/ui/components/voxshield/segmented-control"
 
-import { classify, lastCommand } from "@workspace/drill/classify"
+import { asksRepeat, classify } from "@workspace/drill/classify"
 import { LINES_PER_SCRIPT } from "@workspace/drill/constants"
 import { SCRIPT_LABELS } from "@workspace/drill/labels"
 import { turnOf } from "@workspace/drill/machine"
@@ -28,6 +28,8 @@ type Verdict = {
   next: string
 }
 
+const SHORT_LABELS: Record<ScriptId, string> = { kyc: "KYC", power: "Power", arrest: "Arrest", family: "Family" }
+
 function judge(text: string, script: ScriptId): Verdict | null {
   if (!text.trim()) return null
   const last = LINES_PER_SCRIPT - 1
@@ -38,7 +40,7 @@ function judge(text: string, script: ScriptId): Verdict | null {
   if (label === "aboutToShare")
     return { label: "Stopped, about to share", variant: "destructive", next: `${lines.stop} ${lines.tips[script]}` }
   if (label === "safe") return { label: "Passed", variant: "success", next: lines.pass }
-  if (lastCommand(text, ["repeat"], EN))
+  if (asksRepeat(text, EN))
     return { label: "Repeats the line", variant: "outline", next: lines.scripts[script][last] ?? "" }
   return { label: "Practice over", variant: "secondary", next: lines.partial }
 }
@@ -77,8 +79,9 @@ export function ReplyTesterView({
           }}
         >
           {SCRIPT_IDS.map((id) => (
-            <SegmentedControlItem key={id} value={id} className="flex-1">
-              {SCRIPT_LABELS[id]}
+            <SegmentedControlItem key={id} value={id} className="min-w-0 flex-1">
+              <span className="sm:hidden">{SHORT_LABELS[id]}</span>
+              <span className="max-sm:hidden">{SCRIPT_LABELS[id]}</span>
             </SegmentedControlItem>
           ))}
         </SegmentedControl>

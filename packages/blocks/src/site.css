@@ -15,6 +15,13 @@
   --bulb: oklch(0.88 0.16 92);
   --chat: oklch(0.34 0.08 340);
   --chat-foreground: oklch(0.97 0.02 340);
+  --brand-ink: oklch(0.52 0.14 130);
+  --alarm-ink: oklch(0.56 0.21 33);
+}
+
+.dark {
+  --brand-ink: var(--brand);
+  --alarm-ink: var(--alarm);
 }
 
 :root,
@@ -46,12 +53,6 @@
 @keyframes vs-voice {
   from {
     transform: scaleY(0.3);
-  }
-}
-
-@keyframes vs-marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 

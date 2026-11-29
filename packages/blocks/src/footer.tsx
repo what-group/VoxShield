@@ -14,13 +14,13 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer" className="flex gap-5 font-mono text-[12px]">
           <Link href="/drill" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            practice call
+            try a call
+          </Link>
+          <Link href="/#how" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            how it works
           </Link>
           <Link href="/#scripts" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            scripts
-          </Link>
-          <Link href="/#rules" className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            rules
+            scams
           </Link>
         </nav>
       </div>

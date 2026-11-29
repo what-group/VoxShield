@@ -65,7 +65,7 @@ function Poster({
     <figure className="flex flex-col gap-3">
       <div
         className={cn(
-          "relative isolate flex min-h-[34rem] flex-col overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)]",
+          "relative isolate flex min-h-[26rem] flex-col md:min-h-[30rem] overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)]",
           outcome === "stop" && "animate-[vs-shake_320ms_ease-in-out_2]",
           className,
         )}
