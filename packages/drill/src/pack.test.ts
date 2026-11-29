@@ -14,8 +14,8 @@ describe("language packs", () => {
   })
 
   test("rejects a missing line", () => {
-    const broken = { ...en, lines: { ...en.lines, retry: "" } }
-    expect(() => parsePack(broken)).toThrow("lines.retry")
+    const broken = { ...en, lines: { ...en.lines, hello: "" } }
+    expect(() => parsePack(broken)).toThrow("lines.hello")
   })
 
   test("rejects a script with three lines", () => {

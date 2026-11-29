@@ -1,19 +1,18 @@
 export const SCRIPT_IDS = ["kyc", "power", "arrest", "family"] as const
 export type ScriptId = (typeof SCRIPT_IDS)[number]
 
-export const COMMANDS = ["yes", "no", "hello", "repeat"] as const
+export const COMMANDS = ["repeat"] as const
 export type Command = (typeof COMMANDS)[number]
 
 export const KEYWORD_GROUPS = ["code", "money", "aboutToShare", "safe", "call", "you", "currency", "time", "family"] as const
 export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 
-export type Result = "pass" | "stop" | "partial" | "incomplete" | "cancelled"
+export type Result = "pass" | "stop" | "partial" | "incomplete"
 export type Label = "shared" | "aboutToShare" | "safe" | "neutral"
 export type PassReason = "hungUp" | "refused" | "family" | "declined"
 export type Speaker = "app" | "caller"
 
 export type Lines = {
-  consent: string
   surprise: string
   scripts: Record<ScriptId, string[]>
   tips: Record<ScriptId, string>
@@ -21,7 +20,6 @@ export type Lines = {
   stop: string
   partial: string
   hello: string
-  retry: string
 }
 
 export type LanguagePack = {
@@ -40,7 +38,7 @@ export type Turn = { asksCode: boolean; asksMoney: boolean }
 
 export type Debrief = {
   script: ScriptId
-  result: Exclude<Result, "cancelled">
+  result: Result
   passReason: PassReason | null
   reply: string
   lastLine: string
@@ -49,6 +47,6 @@ export type Debrief = {
 export type Report = {
   date: string
   script: ScriptId
-  result: Exclude<Result, "cancelled">
+  result: Result
   lastLine: string
 }

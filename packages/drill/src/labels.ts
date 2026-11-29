@@ -12,7 +12,6 @@ export const RESULT_LABELS: Record<Result, string> = {
   stop: "Stopped",
   partial: "Practice over",
   incomplete: "Incomplete",
-  cancelled: "Cancelled",
 }
 
 export function languageName(lang: string): string {
@@ -26,10 +25,9 @@ export const RESULT_BADGES = {
   stop: "destructive",
   partial: "secondary",
   incomplete: "outline",
-  cancelled: "outline",
 } as const satisfies Record<Result, string>
 
-type Finished = Exclude<Result, "cancelled">
+type Finished = Result
 
 export function shareMessage(result: Finished, passReason: PassReason | null): string {
   if (result === "stop") return "A VoxShield practice scam call caught me today. Can you call me so we can go over it?"
