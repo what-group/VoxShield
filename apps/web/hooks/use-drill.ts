@@ -5,7 +5,9 @@ import * as React from "react"
 import { RING_BURST_MS } from "@workspace/drill/constants"
 import { initialState, reducer, type Config, type Entry } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
-import { closeMic, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
+import { callerSession, coachSession } from "@workspace/ml/session"
+import { converse, debrief, fetchToken } from "@/lib/voice/agent"
+import { closeMic, createPlayer, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
 import { listenSession, type Session, type VadSignal } from "@/lib/voice/listen"
 import { canRecognize, recognize, type Engine, type Listening } from "@/lib/voice/recognize"
 import { parseReports, readNoReports, readReports, saveReport, subscribeReports } from "@/lib/voice/reports"
@@ -22,7 +24,11 @@ type Devices = {
   release: () => void
   session: Session | null
   listening: Listening | null
+  player: HTMLAudioElement | null
+  token: Promise<string> | null
 }
+
+export type Speech = { voice: "eleven" | "device"; agentLangs: string[] }
 
 const none = (): Devices => ({
   audio: null,
@@ -32,6 +38,8 @@ const none = (): Devices => ({
   release: () => {},
   session: null,
   listening: null,
+  player: null,
+  token: null,
 })
 
 function after(ms: number, signal: AbortSignal): Promise<void> {
@@ -41,13 +49,20 @@ function after(ms: number, signal: AbortSignal): Promise<void> {
   })
 }
 
-export function useDrill(engine: Engine) {
+function callToken(lang: string): Promise<string> {
+  const token = fetchToken("caller", lang)
+  token.catch(() => {})
+  return token
+}
+
+export function useDrill(engine: Engine, speech: Speech) {
   const [state, dispatch] = React.useReducer(reducer, initialState)
   const raw = React.useSyncExternalStore(subscribeReports, readReports, readNoReports)
   const reports = React.useMemo(() => parseReports(raw), [raw])
   const devices = React.useRef<Devices>(none())
   const saved = React.useRef(0)
   const spoken = React.useRef("")
+  const [talking, setTalking] = React.useState(false)
 
   const teardown = React.useCallback(() => {
     const current = devices.current
@@ -56,6 +71,7 @@ export function useDrill(engine: Engine) {
     current.vad?.destroy()
     closeMic(current.mic)
     void current.audio?.close()
+    current.player?.pause()
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel()
     current.release()
     devices.current = none()
@@ -66,18 +82,20 @@ export function useDrill(engine: Engine) {
       teardown()
       const audio = unlockAudio()
       const release = keepAwake()
+      const player = speech.voice === "eleven" ? createPlayer() : null
+      const agent = speech.agentLangs.includes(config.lang) && navigator.onLine
       if (engine === "browser") {
-        devices.current = { ...none(), audio, voice, release }
-        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine, entry })
+        devices.current = { ...none(), audio, voice, release, player }
+        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine, entry, agent })
         return
       }
       const mic = entry === "declined" ? null : await openMic()
       const emit = (signal: VadSignal) => devices.current.session?.signal(signal)
       const vad = mic ? await createVad(mic, audio, config.slow, emit) : null
-      devices.current = { audio, mic, vad, voice, release, session: null, listening: null }
-      dispatch({ type: "start", config, pack, mic: vad !== null, entry })
+      devices.current = { ...none(), audio, mic, vad, voice, release, player }
+      dispatch({ type: "start", config, pack, mic: vad !== null, entry, agent })
     },
-    [teardown, engine],
+    [teardown, engine, speech],
   )
 
   React.useEffect(() => {
@@ -86,17 +104,55 @@ export function useDrill(engine: Engine) {
     return () => window.removeEventListener("offline", lost)
   }, [])
 
-  const { task, seq, config } = state
+  const { task, seq, config, pack } = state
+  const ringing = state.phase.tag === "ringing" && state.brain === "agent"
 
   React.useEffect(() => {
-    if (!config) return
+    if (ringing && config) devices.current.token ??= callToken(config.lang)
+  }, [ringing, config])
+
+  React.useEffect(() => {
+    if (!config || !pack) return
     const controller = new AbortController()
     const { signal } = controller
     const finished = () => !signal.aborted && dispatch({ type: "finished", seq })
     const current = devices.current
     switch (task.kind) {
-      case "speak":
-        void say(task.texts, current.voice, task.rate, signal).then(finished)
+      case "speak": {
+        const remote = current.player ? { player: current.player, lang: config.lang, voice: task.voice } : undefined
+        void say(task.texts, current.voice, task.rate, signal, remote).then(finished)
+        break
+      }
+      case "converse": {
+        const token = (current.token ?? callToken(config.lang)).catch(() => fetchToken("caller", config.lang))
+        current.token = null
+        const live = () => !signal.aborted
+        converse(
+          callerSession(config, pack, Math.floor(Math.random() * 2 ** 32)),
+          token,
+          {
+            said: (text) => live() && dispatch({ type: "said", seq, from: "caller", text }),
+            parentSaid: (text) => live() && dispatch({ type: "parentSaid", seq, text }),
+            verdict: (kind) => live() && dispatch({ type: "verdict", seq, kind }),
+            talking: (value) => live() && setTalking(value),
+            ended: () => live() && dispatch({ type: "callEnded", seq }),
+            failed: () => live() && dispatch({ type: "agentFailed", seq }),
+          },
+          signal,
+        )
+        break
+      }
+      case "coach":
+        debrief(
+          coachSession(task.debrief, config.slow, pack),
+          fetchToken("coach", config.lang),
+          {
+            said: (text) => !signal.aborted && dispatch({ type: "said", seq, from: "app", text }),
+            finished,
+            failed: () => !signal.aborted && dispatch({ type: "agentFailed", seq }),
+          },
+          signal,
+        )
         break
       case "ring":
         if (current.audio) void ring(current.audio, RING_BURST_MS, signal).then(finished)
@@ -144,8 +200,9 @@ export function useDrill(engine: Engine) {
       current.session = null
       current.listening?.cancel()
       current.listening = null
+      setTalking(false)
     }
-  }, [seq, task, config, engine])
+  }, [seq, task, config, pack, engine])
 
   React.useEffect(() => {
     if (state.phase.tag !== "done" && state.phase.tag !== "agreed") return
@@ -158,5 +215,5 @@ export function useDrill(engine: Engine) {
 
   React.useEffect(() => teardown, [teardown])
 
-  return { state, reports, start, send: dispatch }
+  return { state, reports, start, send: dispatch, talking }
 }

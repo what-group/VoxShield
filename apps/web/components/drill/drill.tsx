@@ -9,16 +9,16 @@ import type { Config } from "@workspace/drill/machine"
 import { Setup } from "@/components/drill/setup"
 import { Agreed } from "@/components/surprise/agreed"
 import type { SurprisePlan } from "@/components/surprise/panel"
-import { useDrill } from "@/hooks/use-drill"
+import { useDrill, type Speech } from "@/hooks/use-drill"
 import type { Engine } from "@/lib/voice/recognize"
 import { voicesFor } from "@/lib/voice/speech"
 import { api, parseSurprise, readSurprise, saveSurprise, subscribePush } from "@/lib/surprise-client"
 import type { Enrolled, Job, Ring } from "@/lib/surprise-types"
 
-type Props = { packs: LanguagePack[]; engine: Engine; pushKey: string; surprise: Ring | null }
+type Props = { packs: LanguagePack[]; engine: Engine; speech: Speech; pushKey: string; surprise: Ring | null }
 
-export function Drill({ packs, engine, pushKey, surprise }: Props) {
-  const { state, reports, start, send } = useDrill(engine)
+export function Drill({ packs, engine, speech, pushKey, surprise }: Props) {
+  const { state, reports, start, send, talking } = useDrill(engine, speech)
   const [incoming, setIncoming] = React.useState(surprise)
   const job = React.useRef<Job | null>(null)
   const enrolment = React.useRef<{ config: Config; plan: SurprisePlan } | null>(null)
@@ -68,6 +68,7 @@ export function Drill({ packs, engine, pushKey, surprise }: Props) {
     return (
       <Setup
         packs={packs}
+        speech={speech}
         reports={reports}
         surprises={pushKey !== ""}
         onStart={start}
@@ -79,5 +80,5 @@ export function Drill({ packs, engine, pushKey, surprise }: Props) {
     )
   }
   if (phase.tag === "agreed") return <Agreed onConfirm={enrol} onCancel={() => send({ type: "reset" })} />
-  return <CallScreen state={state} send={send} />
+  return <CallScreen state={state} send={send} talking={talking} />
 }

@@ -9,7 +9,7 @@ import { AnswerIcon, CallerAvatar, EndCallIcon, RoundButton, VoiceBars } from ".
 import { RESULT_LABELS, shareMessage } from "@workspace/drill/labels"
 import type { Button as Press, Event, State, Task } from "@workspace/drill/machine"
 
-type Props = { state: State; send: (event: Event) => void }
+type Props = { state: State; send: (event: Event) => void; talking?: boolean }
 
 const STATUS: Record<Task["kind"], string> = {
   idle: "tap an answer",
@@ -18,6 +18,8 @@ const STATUS: Record<Task["kind"], string> = {
   wait: "ringing",
   listen: "listening",
   transcribe: "checking",
+  converse: "listening",
+  coach: "your coach",
 }
 
 function press(send: Props["send"], button: Press) {
@@ -55,15 +57,15 @@ function Caption({ state }: { state: State }) {
   )
 }
 
-function Status({ state, live }: { state: State; live: boolean }) {
+function Status({ state, live, talking }: { state: State; live: boolean; talking: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <CallerAvatar live={live} className="text-[14px]" />
       <div className="flex flex-col font-mono text-[12px] tracking-widest uppercase">
         <span>unknown caller</span>
-        <span className="text-muted-foreground">{STATUS[state.task.kind]}</span>
+        <span className="text-muted-foreground">{talking ? STATUS.speak : STATUS[state.task.kind]}</span>
       </div>
-      <VoiceBars live={state.task.kind === "speak"} rest="bg-muted-foreground/50" className="ms-auto" />
+      <VoiceBars live={talking || state.task.kind === "speak"} rest="bg-muted-foreground/50" className="ms-auto" />
     </div>
   )
 }
@@ -113,13 +115,13 @@ function Ringing({ status, onAccept, onDecline }: { status: string; onAccept: ()
   )
 }
 
-function Call({ state, send }: Props) {
+function Call({ state, send, talking = false }: Props) {
   const manual = state.mode === "buttons" || state.task.kind === "idle"
   const shared: Press = state.config?.script === "kyc" ? "tellCode" : "paid"
   return (
     <div className="flex flex-1 flex-col justify-between gap-8">
       <div className="flex flex-col gap-8">
-        <Status state={state} live />
+        <Status state={state} live talking={talking} />
         <Caption state={state} />
       </div>
       <div className="flex flex-col items-center gap-6">
@@ -156,6 +158,11 @@ function Finished({ state, send }: Props) {
         >
           {RESULT_LABELS[result]}
         </h2>
+        {state.task.kind === "coach" && !state.caption && (
+          <p role="status" className="text-xl text-muted-foreground">
+            Your coach is joining
+          </p>
+        )}
         <Caption state={state} />
       </div>
       {state.phase.tag === "done" && (
@@ -215,7 +222,7 @@ export function IncomingCall({ onAccept, onDecline }: { onAccept: () => void; on
   )
 }
 
-export function CallScreen({ state, send }: Props) {
+export function CallScreen({ state, send, talking }: Props) {
   const { tag } = state.phase
   const result = tag === "closing" || tag === "done" ? state.phase.result : null
   return (
@@ -233,7 +240,7 @@ export function CallScreen({ state, send }: Props) {
       {tag === "ringing" && (
         <Ringing status={STATUS[state.task.kind]} onAccept={press(send, "accept")} onDecline={press(send, "decline")} />
       )}
-      {tag === "call" && <Call state={state} send={send} />}
+      {tag === "call" && <Call state={state} send={send} talking={talking} />}
       {(tag === "closing" || tag === "done") && <Finished state={state} send={send} />}
     </Frame>
   )
