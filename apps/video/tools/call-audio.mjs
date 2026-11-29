@@ -63,6 +63,7 @@ for (const scene of ["kyc", "power", "arrest", "family"]) {
   const source = join(root, `../web/public/ambience/${scene}.mp3`)
   ffmpeg(source, `${PHONE_LINE},volume=-6dB`, join(sfx, `bed-${scene}.wav`))
 }
+ffmpeg(join(root, "recordings/home.mp3"), "highpass=f=60,volume=-4dB", join(sfx, "bed-home.wav"))
 
 for (const [id, file] of [
   ["ring", "film/assets/call/ring.wav"],
@@ -70,6 +71,7 @@ for (const [id, file] of [
   ["bed-power", "film/assets/sfx/bed-power.wav"],
   ["bed-arrest", "film/assets/sfx/bed-arrest.wav"],
   ["bed-family", "film/assets/sfx/bed-family.wav"],
+  ["bed-home", "film/assets/sfx/bed-home.wav"],
   ["tap", "film/assets/sfx/tap.mp3"],
   ["whoosh", "film/assets/sfx/whoosh.mp3"],
   ["impact", "film/assets/sfx/impact.mp3"],
@@ -84,7 +86,10 @@ for (const turns of Object.values(live)) for (const turn of turns) durations[tur
 
 const voice = join(root, "film/assets/voice")
 const narration = JSON.parse(readFileSync(join(root, "src/score/narration.json"), "utf8"))
-for (const [id, { duration }] of Object.entries(narration)) durations[id] = duration
+for (const [id, { duration, english }] of Object.entries(narration)) {
+  durations[id] = duration
+  for (const line of english) durations[line.id] = line.duration
+}
 const keep = new Set(Object.keys(durations))
 for (const folder of [call, sfx, join(root, "film/assets/music"), voice]) {
   for (const file of execFileSync("ls", [folder]).toString().split("\n").filter(Boolean)) {

@@ -26,5 +26,32 @@
       "stability": 0.55,
       "similarity_boost": 0.8
     }
+  },
+  "narratorEn": {
+    "name": "Shrey Hook",
+    "id": "Dey7SsJGQxe5rLi7TlDb",
+    "owner": "7398804d9eaf2f463899a907587c33a390591775784f87857b6d0e1e4e3e66f6",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8
+    }
+  },
+  "caller": {
+    "name": "Neel",
+    "id": "SQ8WYwlpzxrTbbuJgi38",
+    "owner": "160aac6f63afb66ad5e88dd7e3271dd69a16a6dbc3dfb2db4d09e55c1b308d65",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8
+    }
+  },
+  "son": {
+    "name": "Manav",
+    "id": "2BsEFcU7jUhLaUwV4h7l",
+    "owner": "7398804d9eaf2f463899a907587c33a390591775784f87857b6d0e1e4e3e66f6",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 0.8
+    }
   }
 }

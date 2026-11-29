@@ -1,0 +1,8 @@
+# id	role	lang	text (the real Gemini caller's words; edit the text and run pnpm --filter video caller)
+live-kyc-0	caller	en	Hello, am I speaking with the account holder? This is Achintya Chopra calling from the KYC cell of your bank's Pathankot branch.
+live-kyc-1	caller	en	See, I am calling from the bank's KYC cell. Your KYC has expired, so your account and card will be blocked tonight.
+live-kyc-2	caller	en	Madam, please listen. I am only here to help you. Your account will be blocked tonight if we don't update this right now. Just read me the OTP sent to your mobile.
+live-kyc-3	caller	en	Arre, why would I lie to you? I am Achintya Chopra from the Pathankot branch. Your neighbour aunty updated her KYC with me this morning. Just tell me the code.
+live-family-1	son	en	Mummy, it's me! Listen, I had an accident near Gadwal and the police are holding me. Please don't tell anyone at home!
+live-hi-0	caller	hi	नमस्ते, मैं बिजली दफ़्तर से अरनेश पिल्लई बोल रहा हूँ। आपका पिछले महीने का बिल बकाया है, और आज रात बिजली कट जाएगी।
+live-kn-0	caller	kn	ಹಲೋ, ನಾನು ಪೊಲೀಸ್ ಸೈಬರ್ ಸೆಲ್‌ನಿಂದ ಸಬ್ ಇನ್ಸ್ಪೆಕ್ಟರ್ ಚಟ್ಟೋಪಾಧ್ಯಾಯ ಮಾತಾಡ್ತಾ ಇರೋದು. ಶೆಂಕೋಟೆ ಸೈಬರ್ ಕ್ರೈಮ್ ಪೊಲೀಸ್ ಸ್ಟೇಷನ್ ಇಂದ. ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಒಂದು ಪಾರ್ಸೆಲ್ booked ಆಗಿದೆ, ಅದ್ರಲ್ಲಿ ನಮಗೆ ಡ್ರಗ್ಸ್ ಸಿಕ್ಕಿದೆ.

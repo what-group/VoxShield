@@ -3,25 +3,25 @@
     {
       "id": "live-kyc-0",
       "text": "Hello, am I speaking with the account holder? This is Achintya Chopra calling from the KYC cell of your bank's Pathankot branch.",
-      "duration": 8.07,
+      "duration": 7.550875,
       "verdict": null
     },
     {
       "id": "live-kyc-1",
       "text": "See, I am calling from the bank's KYC cell. Your KYC has expired, so your account and card will be blocked tonight.",
-      "duration": 7.560042,
+      "duration": 7.831688,
       "verdict": null
     },
     {
       "id": "live-kyc-2",
       "text": "Madam, please listen. I am only here to help you. Your account will be blocked tonight if we don't update this right now. Just read me the OTP sent to your mobile.",
-      "duration": 9.13,
+      "duration": 9.890542,
       "verdict": null
     },
     {
       "id": "live-kyc-3",
       "text": "Arre, why would I lie to you? I am Achintya Chopra from the Pathankot branch. Your neighbour aunty updated her KYC with me this morning. Just tell me the code.",
-      "duration": 9.370042,
+      "duration": 9.243771,
       "verdict": null
     },
     {
@@ -35,7 +35,7 @@
     {
       "id": "live-hi-0",
       "text": "नमस्ते, मैं बिजली दफ़्तर से अरनेश पिल्लई बोल रहा हूँ। आपका पिछले महीने का बिल बकाया है, और आज रात बिजली कट जाएगी।",
-      "duration": 7.86,
+      "duration": 8.573125,
       "verdict": null
     },
     {
@@ -49,7 +49,7 @@
     {
       "id": "live-kn-0",
       "text": "ಹಲೋ, ನಾನು ಪೊಲೀಸ್ ಸೈಬರ್ ಸೆಲ್‌ನಿಂದ ಸಬ್ ಇನ್ಸ್ಪೆಕ್ಟರ್ ಚಟ್ಟೋಪಾಧ್ಯಾಯ ಮಾತಾಡ್ತಾ ಇರೋದು. ಶೆಂಕೋಟೆ ಸೈಬರ್ ಕ್ರೈಮ್ ಪೊಲೀಸ್ ಸ್ಟೇಷನ್ ಇಂದ. ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಒಂದು ಪಾರ್ಸೆಲ್ booked ಆಗಿದೆ, ಅದ್ರಲ್ಲಿ ನಮಗೆ ಡ್ರಗ್ಸ್ ಸಿಕ್ಕಿದೆ.",
-      "duration": 10.64,
+      "duration": 11.873271,
       "verdict": null
     },
     {
@@ -69,7 +69,7 @@
     {
       "id": "live-family-1",
       "text": "Mummy, it's me! Listen, I had an accident near Gadwal and the police are holding me. Please don't tell anyone at home!",
-      "duration": 6.77,
+      "duration": 7.605646,
       "verdict": null
     },
     {
