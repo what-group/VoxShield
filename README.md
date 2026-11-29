@@ -63,6 +63,7 @@ Nothing is needed to start. Each key turns on more, and `/drill` lists the ones 
 | `GEMINI_API_KEY` | No live AI caller. Calls follow a fixed script |
 | `ELEVENLABS_API_KEY` | The phone's own voice reads the fixed lines |
 | `ELEVENLABS_COACH_AGENT_ID` | No spoken coach after the call. `pnpm --filter @workspace/ml agents:push` creates the agent |
+| `ELEVENLABS_TOTAL_CREDIT_LIMIT`, `ELEVENLABS_PRODUCTION_CREDIT_LIMIT`, `IS_PRODUCTION` | ElevenLabs speech stops at 35,000 characters on the account, and at 4,000 for a production deploy. `IS_PRODUCTION` overrides whether the deploy counts as production |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Push keys are made at startup, so phones must turn surprise calls on again after a restart. Generate fixed ones with `pnpm --filter web exec web-push generate-vapid-keys` |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Surprise calls and rate limits live in the server's memory |
 | `QSTASH_TOKEN`, `QSTASH_URL`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | Surprise calls are timed inside the server |
