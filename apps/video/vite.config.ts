@@ -3,10 +3,12 @@ import react from "@vitejs/plugin-react"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
 
+import { deterministic } from "./tools/deterministic"
+
 const ui = fileURLToPath(new URL("../../packages/ui/src", import.meta.url))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), deterministic()],
   base: "./",
   resolve: {
     alias: [

@@ -27,6 +27,12 @@ html[data-film-shell] body {
   overflow: hidden;
 }
 
+*,
+*::before,
+*::after {
+  transition: none !important;
+}
+
 ::-webkit-scrollbar {
   display: none;
 }
