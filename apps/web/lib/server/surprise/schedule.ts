@@ -1,6 +1,6 @@
 import { familyNotice } from "@workspace/drill/labels"
 import type { ScriptId } from "@workspace/drill/types"
-import type { Enrolled, Enrolment, Job, Notice, Outcome, Ring, Subscription, Window } from "@/lib/surprise-types"
+import type { Enrolled, Enrolment, Job, Notice, Outcome, Ring, Subscription, Window } from "@/lib/surprise/types"
 
 export type Store = {
   get: <T>(key: string) => Promise<T | null>
@@ -26,7 +26,8 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const DAYS = 7
 const LEAD = 10 * 60_000
-export const SOON = 30_000
+export const SOON_MIN = 20_000
+export const SOON_SPAN = 100_000
 export const TTL_SECONDS = (14 * DAY) / 1000
 export const MAX_FAMILY = 5
 
@@ -79,7 +80,7 @@ export function createSurprise({ store, push, schedule, now, random, id: newId }
       if (!parent) return false
       const drill = newId()
       await save(id, { ...parent, pending: { ...parent.pending, [drill]: pick(parent.scripts) } })
-      await schedule({ id, drill }, now() + SOON, origin)
+      await schedule({ id, drill }, now() + SOON_MIN + Math.floor(random() * SOON_SPAN), origin)
       return true
     },
 

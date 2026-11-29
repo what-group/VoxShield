@@ -1,8 +1,8 @@
 import { Receiver } from "@upstash/qstash"
 
 import { json, readCapped, reply } from "@/lib/server/http"
-import { parseJob } from "@/lib/server/surprise-input"
-import { surpriseService } from "@/lib/server/surprise-service"
+import { parseJob } from "@/lib/server/surprise/input"
+import { surpriseService } from "@/lib/server/surprise/service"
 
 const MAX_BYTES = 1024
 
@@ -17,7 +17,7 @@ async function signed(receiver: Receiver, signature: string, body: string): Prom
 export async function POST(request: Request): Promise<Response> {
   const { QSTASH_CURRENT_SIGNING_KEY: currentSigningKey, QSTASH_NEXT_SIGNING_KEY: nextSigningKey } = process.env
   const service = surpriseService()
-  if (!currentSigningKey || !nextSigningKey || !service) return reply({ error: "unavailable" }, 503)
+  if (!currentSigningKey || !nextSigningKey) return reply({ error: "unavailable" }, 503)
   const raw = await readCapped(request, MAX_BYTES)
   if (raw === null) return reply({ error: "too_large" }, 413)
   const receiver = new Receiver({ currentSigningKey, nextSigningKey })

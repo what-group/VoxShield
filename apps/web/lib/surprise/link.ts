@@ -1,6 +1,6 @@
 import { isLang } from "@workspace/drill/langs"
 import { SCRIPT_IDS } from "@workspace/drill/types"
-import type { Ring } from "@/lib/surprise-types"
+import type { Ring } from "@/lib/surprise/types"
 
 type Params = Record<string, string | string[] | undefined>
 

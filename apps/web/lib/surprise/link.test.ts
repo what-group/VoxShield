@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { familyLink, parseRing } from "./surprise-link"
+import { familyLink, parseRing } from "./link"
 
 const params = { surprise: "parent", call: "drill", script: "family", lang: "hi", slow: "1" }
 

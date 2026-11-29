@@ -1,4 +1,4 @@
-import type { Enrolled, Subscription } from "@/lib/surprise-types"
+import type { Enrolled, Subscription } from "@/lib/surprise/types"
 
 const KEY = "voxshield.surprise"
 const listeners = new Set<() => void>()

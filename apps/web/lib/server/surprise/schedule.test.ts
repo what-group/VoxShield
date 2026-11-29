@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest"
 
-import { createSurprise, memoryStore, pickTimes, TTL_SECONDS } from "./surprise"
-import { parseEnrolment, parseOutcome, parseSubscription } from "./surprise-input"
-import type { Job, Notice, Ring, Subscription } from "@/lib/surprise-types"
+import { createSurprise, memoryStore, pickTimes, TTL_SECONDS } from "./schedule"
+import { parseEnrolment, parseOutcome, parseSubscription } from "./input"
+import type { Job, Notice, Ring, Subscription } from "@/lib/surprise/types"
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -91,11 +91,11 @@ describe("surprise drills", () => {
     expect(await service.fire(jobs[0]!)).toBe(false)
   })
 
-  test("ring soon schedules a call in thirty seconds", async () => {
+  test("ring soon schedules a call at a random moment in the next two minutes", async () => {
     const { service, jobs, enrol } = setup()
     const { id } = await enrol()
     expect(await service.ringSoon(id, "https://example.test")).toBe(true)
-    expect(jobs.at(-1)?.at).toBe(NOW + 30_000)
+    expect(jobs.at(-1)?.at).toBe(NOW + 70_000)
   })
 
   test("cancelling stops later calls", async () => {

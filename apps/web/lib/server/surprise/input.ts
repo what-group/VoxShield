@@ -1,6 +1,6 @@
 import { isLang } from "@workspace/drill/langs"
 import { SCRIPT_IDS, type PassReason, type ScriptId } from "@workspace/drill/types"
-import type { Enrolment, Job, Outcome, Subscription } from "@/lib/surprise-types"
+import type { Enrolment, Job, Outcome, Subscription } from "@/lib/surprise/types"
 
 type Json = Record<string, unknown>
 

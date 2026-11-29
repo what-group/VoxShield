@@ -46,15 +46,12 @@ function upstash(url: string, token: string, name: string, quota: Quota): Limite
   ])
 }
 
-const closed: Limiter = async () => "unavailable"
-
 export function createLimiter(
   env: Record<string, string | undefined>,
   name = "voxshield",
   quota: Quota = STANDARD,
 ): Limiter {
-  if (env.NODE_ENV !== "production") return memoryLimiter(Date.now, quota)
   const url = env.UPSTASH_REDIS_REST_URL
   const token = env.UPSTASH_REDIS_REST_TOKEN
-  return url && token ? upstash(url, token, name, quota) : closed
+  return url && token ? upstash(url, token, name, quota) : memoryLimiter(Date.now, quota)
 }

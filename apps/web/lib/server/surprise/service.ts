@@ -2,7 +2,7 @@ import { Client } from "@upstash/qstash"
 import { Redis } from "@upstash/redis"
 import { generateVAPIDKeys, sendNotification, WebPushError } from "web-push"
 
-import { createSurprise, memoryStore, type Deps, type Surprise } from "@/lib/server/surprise"
+import { createSurprise, memoryStore, type Deps, type Surprise } from "@/lib/server/surprise/schedule"
 
 type Keys = { publicKey: string; privateKey: string }
 type Cache = { keys?: Keys; service?: Surprise }
@@ -11,14 +11,13 @@ const cache = ((globalThis as { voxshield?: Cache }).voxshield ??= {})
 const RING_TTL = 10 * 60
 const GONE = [404, 410]
 
-function vapidKeys(): Keys | null {
-  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, NODE_ENV } = process.env
+function vapidKeys(): Keys {
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env
   if (publicKey && privateKey) return { publicKey, privateKey }
-  if (NODE_ENV === "production") return null
   return (cache.keys ??= generateVAPIDKeys())
 }
 
-export const pushPublicKey = () => vapidKeys()?.publicKey ?? ""
+export const pushPublicKey = () => vapidKeys().publicKey
 
 function pusher(keys: Keys): Deps["push"] {
   const vapidDetails = { ...keys, subject: process.env.VAPID_SUBJECT || "mailto:push@example.com" }
@@ -67,11 +66,7 @@ function local(keys: Keys): Surprise {
   return service
 }
 
-export function surpriseService(): Surprise | null {
-  if (cache.service) return cache.service
+export function surpriseService(): Surprise {
   const keys = vapidKeys()
-  if (!keys) return null
-  const service = process.env.NODE_ENV === "production" ? hosted(keys) : local(keys)
-  if (service) cache.service = service
-  return service
+  return (cache.service ??= hosted(keys) ?? local(keys))
 }

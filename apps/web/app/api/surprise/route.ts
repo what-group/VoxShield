@@ -1,6 +1,6 @@
 import { reply } from "@/lib/server/http"
-import { parseEnrolment, parseId } from "@/lib/server/surprise-input"
-import { surpriseRoute } from "@/lib/server/surprise-route"
+import { parseEnrolment, parseId } from "@/lib/server/surprise/input"
+import { surpriseRoute } from "@/lib/server/surprise/route"
 
 export const POST = surpriseRoute(parseEnrolment, async (service, enrolment, origin) =>
   reply(await service.enrol(enrolment, origin)),
