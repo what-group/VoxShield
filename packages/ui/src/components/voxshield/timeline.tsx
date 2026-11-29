@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/timeline"
+export * from "@workspace/ui/components/primitives/timeline"
 
 import * as React from "react"
 
@@ -13,7 +13,7 @@ import {
   TimelineTime as TimelineTimePart,
   TimelineTitle as TimelineTitlePart,
   createTimelineController,
-} from "@workspace/ui/components/voxshield/primitives/timeline"
+} from "@workspace/ui/components/primitives/timeline"
 import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"

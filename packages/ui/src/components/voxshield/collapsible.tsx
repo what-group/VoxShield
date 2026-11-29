@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/collapsible"
+export * from "@workspace/ui/components/primitives/collapsible"
 
 import * as React from "react"
 
@@ -8,7 +8,7 @@ import {
   Collapsible as CollapsibleRoot,
   CollapsiblePanel as CollapsiblePanelPart,
   CollapsibleTrigger as CollapsibleTriggerPart,
-} from "@workspace/ui/components/voxshield/primitives/collapsible"
+} from "@workspace/ui/components/primitives/collapsible"
 import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
@@ -72,4 +72,4 @@ function CollapsiblePanel({ className, ...props }: React.ComponentProps<typeof C
 
 export { Collapsible, CollapsiblePanel, CollapsibleTrigger }
 
-export { createCollapsibleController } from "@workspace/ui/components/voxshield/primitives/collapsible"
+export { createCollapsibleController } from "@workspace/ui/components/primitives/collapsible"

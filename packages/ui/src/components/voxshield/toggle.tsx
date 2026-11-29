@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/toggle"
+export * from "@workspace/ui/components/primitives/toggle"
 
 import * as React from "react"
 
@@ -8,7 +8,7 @@ import {
   Toggle as TogglePrimitive,
   ToggleGroup as ToggleGroupPrimitive,
   ToggleIcon as ToggleIconPrimitive,
-} from "@workspace/ui/components/voxshield/primitives/toggle"
+} from "@workspace/ui/components/primitives/toggle"
 import { focusRing, wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
@@ -90,4 +90,4 @@ function ToggleGroup({ speed, className, ...props }: React.ComponentProps<typeof
 
 export { Toggle, ToggleGroup, ToggleIcon }
 
-export { createToggleController, createToggleGroupController } from "@workspace/ui/components/voxshield/primitives/toggle"
+export { createToggleController, createToggleGroupController } from "@workspace/ui/components/primitives/toggle"

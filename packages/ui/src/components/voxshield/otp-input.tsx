@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/otp-input"
+export * from "@workspace/ui/components/primitives/otp-input"
 
 import * as React from "react"
 
@@ -10,7 +10,7 @@ import {
   OTPInputSeparator as OTPInputSeparatorPart,
   OTPInputSlot as OTPInputSlotPrimitive,
   createOTPInputController,
-} from "@workspace/ui/components/voxshield/primitives/otp-input"
+} from "@workspace/ui/components/primitives/otp-input"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
 import { cn } from "@workspace/ui/lib/utils"

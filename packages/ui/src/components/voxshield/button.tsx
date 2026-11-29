@@ -1,10 +1,10 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/button"
+export * from "@workspace/ui/components/primitives/button"
 
 import * as React from "react"
 
-import { ButtonArrow, Button as ButtonPart } from "@workspace/ui/components/voxshield/primitives/button"
+import { ButtonArrow, Button as ButtonPart } from "@workspace/ui/components/primitives/button"
 import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"

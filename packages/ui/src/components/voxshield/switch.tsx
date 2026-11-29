@@ -1,10 +1,10 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/switch"
+export * from "@workspace/ui/components/primitives/switch"
 
 import * as React from "react"
 
-import { Switch as SwitchPrimitive, SwitchThumb as SwitchThumbPrimitive } from "@workspace/ui/components/voxshield/primitives/switch"
+import { Switch as SwitchPrimitive, SwitchThumb as SwitchThumbPrimitive } from "@workspace/ui/components/primitives/switch"
 import { focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
@@ -64,4 +64,4 @@ function SwitchThumb({ className, ...props }: React.ComponentProps<typeof Switch
 
 export { Switch, SwitchThumb }
 
-export { createSwitchController } from "@workspace/ui/components/voxshield/primitives/switch"
+export { createSwitchController } from "@workspace/ui/components/primitives/switch"

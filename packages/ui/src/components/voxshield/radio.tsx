@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/radio"
+export * from "@workspace/ui/components/primitives/radio"
 
 import * as React from "react"
 
@@ -8,7 +8,7 @@ import {
   Radio as RadioPrimitive,
   RadioGroup as RadioGroupPrimitive,
   RadioIndicator as RadioIndicatorPrimitive,
-} from "@workspace/ui/components/voxshield/primitives/radio"
+} from "@workspace/ui/components/primitives/radio"
 import { chosenShadowDark, focusRing } from "@workspace/ui/lib/styles"
 import { Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
@@ -81,4 +81,4 @@ function RadioIndicator({ className, ...props }: React.ComponentProps<typeof Rad
 
 export { Radio, RadioGroup, RadioIndicator }
 
-export { createRadioGroupController } from "@workspace/ui/components/voxshield/primitives/radio"
+export { createRadioGroupController } from "@workspace/ui/components/primitives/radio"

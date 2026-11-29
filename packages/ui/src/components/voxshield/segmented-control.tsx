@@ -1,6 +1,6 @@
 "use client"
 
-export * from "@workspace/ui/components/voxshield/primitives/segmented-control"
+export * from "@workspace/ui/components/primitives/segmented-control"
 
 import * as React from "react"
 
@@ -8,7 +8,7 @@ import {
   SegmentedControl as SegmentedControlRoot,
   SegmentedControlIndicator as SegmentedControlIndicatorPrimitive,
   SegmentedControlItem as SegmentedControlItemPrimitive,
-} from "@workspace/ui/components/voxshield/primitives/segmented-control"
+} from "@workspace/ui/components/primitives/segmented-control"
 import { keyShadow, wellShadow, wellShadowDark } from "@workspace/ui/lib/styles"
 import { mapChildren, Speed, type SpeedProps } from "@workspace/ui/lib/voxshield"
 import { withClass } from "@workspace/ui/lib/class-name"
@@ -120,4 +120,4 @@ function SegmentedControlItem({
 
 export { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem }
 
-export { createSegmentedControlController } from "@workspace/ui/components/voxshield/primitives/segmented-control"
+export { createSegmentedControlController } from "@workspace/ui/components/primitives/segmented-control"
