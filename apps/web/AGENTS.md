@@ -10,8 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## VoxShield app
 
-- Pure logic is in `lib/drill`: `text.ts` (normalising, digit joining, masking), `classify.ts` (reply labels), `machine.ts` (the one reducer) and `pack.ts` (language files). Keep it free of browser and server APIs.
-- Browser effects are thin adapters in `lib/voice`, run by `hooks/use-drill.ts`. Server code is in `lib/server` and `app/api/transcribe`.
-- Language files are `scripts/<lang>.json`, named by a Wispr language code from `lib/drill/langs.ts`. New files ship with `"reviewed": false`; production lists only files a native speaker has reviewed.
-- `pnpm test` runs Vitest. `pnpm test:e2e` runs one Playwright drill per script on the installed Google Chrome at port 3300, with `e2e/speech.wav` as a fake microphone.
-- Set `WISPR_API_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (see `.env.example`). In production the transcribe route refuses requests when Upstash is missing or unreachable.
+- Pure logic is in `packages/drill`: `text.ts` (normalising, digit joining, masking), `classify.ts` (reply labels), `machine.ts` (the one reducer) and `pack.ts` (language files). Keep it free of browser and server APIs.
+- Browser effects are thin adapters in `lib/voice`, run by `hooks/use-drill.ts`. Server code is in `lib/server` and `app/api`.
+- Language files are `packages/drill/scripts/<lang>.json`. New files ship with `"reviewed": false`; production lists only files a native speaker has reviewed.
+- `pnpm test` runs Vitest. `pnpm test:e2e` runs Playwright calls on the installed Google Chrome at port 3300, with a fake microphone and a fake speech recogniser.
