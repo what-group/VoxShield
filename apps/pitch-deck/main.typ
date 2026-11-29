@@ -2,7 +2,7 @@
 
 #let team = ("Anish Shobith P S", "Santhsim Virile Dsouza", "Shawn Wren Saldanha")
 
-#set document(title: "VoxShield pitch deck", author: team)
+#set document(title: "VoxShield pitch deck", author: team, date: none)
 #show: theme
 
 #let names = grid(
@@ -49,7 +49,7 @@
       text(size: 12pt, fill: muted, detail),
     )),
   )
-  #v(32pt)
+  #v(22pt)
   #diagram({
     for (index, item) in ([Blocked KYC], [Power cut tonight], [Parcel with drugs], [Family needs money]).enumerate() {
       let y = -index * 30
@@ -61,6 +61,8 @@
     node(564, -25, 182, 64, entry([OTP or money gone], [A teacher in Indore reportedly lost #box[Rs 97,500]], color: alarm), edge: alarm)
   })
   #v(1fr)
+  #takeaway[Why now: family voices are being cloned for money requests, and a web push can ring a parent's phone for free]
+  #v(2pt)
   #source[Sources: #link("https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930")[ThePrint] on cases and losses, #link("https://www.outlookbusiness.com/news/consumers-complain-about-1722-lakh-pesky-calls-sms-till-may-this-year-mos-telecom")[Outlook Business] on complaints, #link("https://www.freepressjournal.in/indore/indore-cyber-crime-43-year-old-school-teacher-falls-victim-to-ai-voice-cloning-loses-97k")[Free Press Journal] on the Indore case]
 ]
 
@@ -177,6 +179,41 @@
   #source[Source: #link("https://india.unfpa.org/en/news/india-ageing-elderly-make-20-population-2050-unfpa-report")[UNFPA India Ageing Report 2023]]
 ]
 
+#slide[Alternatives and limits][Warnings and advice give a parent no practice][
+  #grid(
+    columns: (480pt, 1fr),
+    column-gutter: 26pt,
+    diagram({
+      import cetz.draw: *
+      rect((20, 0), (480, -262), stroke: 0.9pt + line-color, radius: 7)
+      line((250, 0), (250, -262), stroke: (paint: line-color, dash: "dashed"))
+      line((20, -131), (480, -131), stroke: (paint: line-color, dash: "dashed"))
+      note(135, -274, [Read or typed])
+      note(365, -274, [Spoken])
+      content((8, -196), angle: 90deg, text(size: 9.5pt, fill: muted)[Told what to do])
+      content((8, -66), angle: 90deg, text(size: 9.5pt, fill: muted)[Practises])
+      node(38, -42, 194, 44, entry([ScamDrill], [Typed chat]))
+      node(38, -148, 194, 44, entry([Advice and videos], [Never answers a caller]))
+      node(38, -202, 194, 44, entry([Airtel and Google], [Warn during a call]))
+      node(268, -14, 194, 54, entry([VoxShield], [Surprise calls in Indian languages, family hears], color: lime), edge: lime)
+      node(268, -76, 194, 44, entry([HughKnew], [Cloned voices, US hackathon]))
+      node(268, -174, 194, 44, entry([Reminder calls], [No test under pressure]))
+    }),
+    [
+      #label(fill: alarm)[Honest limits]
+      #v(6pt)
+      #set text(size: 12pt)
+      A web notification is easier to spot than a real call
+      #v(8pt)
+      iPhones need the site added to the home screen
+      #v(8pt)
+      Hindi and Kannada text still needs a native speaker's review
+      #v(8pt)
+      Calls come only after consent, inside the agreed window
+    ],
+  )
+]
+
 #slide[What it depends on][Every outside service has a fallback][
   #diagram({
     let rows = (
@@ -232,42 +269,7 @@
   #takeaway[Real phone calls need a telecom provider and registration in India]
 ]
 
-#slide[Alternatives and limits][Warnings and advice give a parent no practice][
-  #grid(
-    columns: (480pt, 1fr),
-    column-gutter: 26pt,
-    diagram({
-      import cetz.draw: *
-      rect((20, 0), (480, -262), stroke: 0.9pt + line-color, radius: 7)
-      line((250, 0), (250, -262), stroke: (paint: line-color, dash: "dashed"))
-      line((20, -131), (480, -131), stroke: (paint: line-color, dash: "dashed"))
-      note(135, -274, [Read or typed])
-      note(365, -274, [Spoken])
-      content((8, -196), angle: 90deg, text(size: 9.5pt, fill: muted)[Told what to do])
-      content((8, -66), angle: 90deg, text(size: 9.5pt, fill: muted)[Practises])
-      node(38, -42, 194, 44, entry([ScamDrill], [Typed chat]))
-      node(38, -148, 194, 44, entry([Advice and videos], [Never answers a caller]))
-      node(38, -202, 194, 44, entry([Airtel and Google], [Warn during a call]))
-      node(268, -14, 194, 54, entry([VoxShield], [Surprise calls in Indian languages, family hears], color: lime), edge: lime)
-      node(268, -76, 194, 44, entry([HughKnew], [Cloned voices, US hackathon]))
-      node(268, -174, 194, 44, entry([Reminder calls], [No test under pressure]))
-    }),
-    [
-      #label(fill: alarm)[Honest limits]
-      #v(6pt)
-      #set text(size: 12pt)
-      A web notification is easier to spot than a real call
-      #v(8pt)
-      iPhones need the site added to the home screen
-      #v(8pt)
-      Hindi and Kannada text still needs a native speaker's review
-      #v(8pt)
-      Calls come only after consent, inside the agreed window
-    ],
-  )
-]
-
-#slide[Where we are][It works today and is ready for first homes][
+#slide[Where we are and who we are][It works today and is ready for first homes][
   #grid(
     columns: (1fr, 196pt),
     column-gutter: 40pt,
@@ -287,10 +289,14 @@
       )
       #v(1fr)
       #takeaway[Next we run drills in 5 to 10 consenting homes and publish what we learn]
-      #v(10pt)
-      #label(fill: muted)[Team]
-      #v(2pt)
-      #names
+      #v(14pt)
+      #label[Our team]
+      #v(6pt)
+      #diagram({
+        for (index, name) in team.enumerate() {
+          node(index * 171, 0, 163, 40, entry(name, none))
+        }
+      })
     ],
     box(radius: 10pt, clip: true, stroke: 0.9pt + line-color, image("assets/surprise.png", width: 196pt, alt: "Surprise calls turned on, with a family link to send on WhatsApp")),
   )
