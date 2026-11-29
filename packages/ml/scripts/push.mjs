@@ -1,7 +1,17 @@
-import { AGENT_IDS, client, json, read, writeEnv, writeJson } from "./lib.mjs"
+import {
+  AGENT_IDS,
+  api,
+  client,
+  json,
+  read,
+  writeEnv,
+  writeJson,
+} from "./lib.mjs"
 
 const { parsePack } = await import("@workspace/drill/pack")
 const { callerSession, languageName } = await import("../src/session.ts")
+
+const START_TIMEOUT_MS = 10_000
 
 const eleven = client()
 const voices = json("agents/voices.json")
@@ -182,6 +192,32 @@ async function pushAgent(role, extra = {}) {
 
 const caller = await pushAgent("caller")
 const pushed = await eleven.conversationalAi.agents.get(caller)
+async function startProblem(agentId) {
+  const { signedUrl } =
+    await eleven.conversationalAi.conversations.getSignedUrl({ agentId })
+  return new Promise((resolve) => {
+    const socket = new WebSocket(signedUrl)
+    const done = (problem) => {
+      clearTimeout(timer)
+      socket.close()
+      resolve(problem)
+    }
+    const timer = setTimeout(() => done("It did not answer."), START_TIMEOUT_MS)
+    socket.onopen = () =>
+      socket.send(
+        JSON.stringify({ type: "conversation_initiation_client_data" })
+      )
+    socket.onmessage = () => done("")
+    socket.onclose = ({ reason }) => done(reason || "The connection closed.")
+  })
+}
+
+async function blocked(agentId) {
+  const agent = await api(`/convai/agents/${agentId}`)
+  const safety = agent.platform_settings?.safety
+  return Boolean(safety?.is_blocked_non_ivc || safety?.is_blocked_ivc)
+}
+
 const testIds = await ensureTests(
   pushed.conversationConfig.agent.prompt.toolIds ?? []
 )
@@ -189,7 +225,19 @@ await pushAgent("caller", {
   testing: { attachedTests: testIds.map((testId) => ({ testId })) },
 })
 const coach = await pushAgent("coach")
-writeEnv({ [AGENT_IDS.caller]: caller, [AGENT_IDS.coach]: coach })
+const ready = {}
+for (const [role, agentId] of Object.entries({ caller, coach })) {
+  const problem = await startProblem(agentId)
+  ready[AGENT_IDS[role]] = problem ? "" : agentId
+  if (!problem) continue
+  process.exitCode = 1
+  console.error(`The ${role} agent cannot start a call. ${problem}`)
+  if (await blocked(agentId))
+    console.error(
+      "ElevenLabs safety review has blocked it. Ask their support to review the agent"
+    )
+}
+writeEnv(ready)
 console.log(
-  `Wrote both agent IDs to apps/web/.env.local with ${testIds.length} tests attached`
+  `Wrote the IDs of the working agents to apps/web/.env.local, with ${testIds.length} tests attached`
 )

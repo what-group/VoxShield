@@ -1,9 +1,13 @@
 import { setTimeout as wait } from "node:timers/promises"
-import { AGENT_IDS, client } from "./lib.mjs"
+import { AGENT_IDS, client, json } from "./lib.mjs"
 
 const POLL_MS = 5000
 const eleven = client()
-const agentId = process.env[AGENT_IDS.caller]
+const { name } = json("agents/caller.json")
+const { agents } = await eleven.conversationalAi.agents.list({ search: name })
+const agentId =
+  process.env[AGENT_IDS.caller] ??
+  agents.find((agent) => agent.name === name)?.agentId
 if (!agentId) throw new Error("Run agents:push first")
 
 const only = process.argv[2]

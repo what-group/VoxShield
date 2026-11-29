@@ -37,8 +37,18 @@ export function writeEnv(values) {
     ? readFileSync(WEB_ENV, "utf8").split("\n").filter(Boolean)
     : []
   const kept = lines.filter((line) => !(line.split("=")[0] in values))
-  const added = Object.entries(values).map(([key, value]) => `${key}=${value}`)
+  const added = Object.entries(values)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`)
   writeFileSync(WEB_ENV, [...kept, ...added].join("\n") + "\n", { mode: 0o600 })
+}
+
+export async function api(path) {
+  const response = await fetch(`https://api.elevenlabs.io/v1${path}`, {
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY },
+  })
+  if (!response.ok) throw new Error(`ElevenLabs ${response.status} on ${path}`)
+  return response.json()
 }
 
 export function client() {
