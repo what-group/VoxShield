@@ -2,7 +2,7 @@ import type { Config } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
 import gemini from "../agents/gemini.json" with { type: "json" }
 import { CALLER_PROMPT } from "./prompts"
-import { callerSession } from "./session"
+import { callerVariables } from "./session"
 
 export const LIVE_LANGS: readonly string[] = gemini.languages
 
@@ -31,13 +31,13 @@ export function liveCaller(
   pack: LanguagePack,
   seed: number
 ) {
-  const { dynamicVariables } = callerSession(config, pack, seed)
+  const variables = callerVariables(config, pack, seed)
   return {
     apiVersion: gemini.apiVersion,
     model: gemini.model,
     config: {
       responseModalities: ["AUDIO"],
-      systemInstruction: fill(CALLER_PROMPT, dynamicVariables),
+      systemInstruction: fill(CALLER_PROMPT, variables),
       speechConfig: {
         voiceConfig: { prebuiltVoiceConfig: { voiceName: gemini.voice } },
       },
