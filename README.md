@@ -10,7 +10,7 @@
   <img src=".github/assets/banner.svg" width="100%" alt="A practice scam call asking for an OTP, cut off by the VoxShield bubble">
 </p>
 
-VoxShield runs in a phone browser. An adult child sets it up on the parent's phone, the practice call arrives unannounced during the week, and the parent talks to a caller who wants an OTP or a payment. With ElevenLabs set up, an AI voice plays the caller and answers what the parent says, then a coach voice talks them through the result. The child can also pick a script and hand the phone over for a call right away. Refusing passes the drill, while reading out a code or agreeing to pay stops it with one rule to remember. There is no login, and VoxShield stores no audio or transcript.
+VoxShield runs in a phone browser. An adult child sets it up on the parent's phone, the practice call arrives unannounced during the week, and the parent talks to a caller who wants an OTP or a payment. With a Gemini key, an AI voice plays the caller in a live two way conversation. With ElevenLabs set up, a coach voice then talks the parent through the result. The child can also pick a script and hand the phone over for a call right away. Refusing passes the drill, while reading out a code or agreeing to pay stops it with one rule to remember. There is no login, and VoxShield stores no audio or transcript.
 
 ## Quick start
 
@@ -35,7 +35,7 @@ Each script is four lines long. The caller says who they are, makes a threat, as
 
 1. Setup picks the script, language, backup voice and slow mode.
 2. The app reads a practice line, then rings from an unknown number for up to 30 seconds.
-3. Once answered, the AI caller says line 1 and keeps talking. Without it, the app reads four lines and listens for up to 10 seconds after each.
+3. Once answered, the live caller opens with line 1, answers whatever the parent says and can be talked over. Without it, the app reads four lines and listens for up to 10 seconds after each.
 4. Fixed word rules label each reply, and the label decides what happens next.
 5. A coach voice says what happened and the rule to remember.
 
@@ -43,7 +43,7 @@ Each script is four lines long. The caller says who they are, makes a threat, as
 | --- | --- |
 | Refuses, hangs up, asks family or names a helpline | Passed |
 | Shares a code or a payment, or says they are about to | Stopped, with the script's tip |
-| Anything else | The call goes on, ending in Practice over after eight AI caller turns or the fourth script line |
+| Anything else | The call goes on, ending in Practice over after eight live caller turns, three silences or the fourth script line |
 
 The AI caller can also report that the parent refused or gave in, which covers replies the word lists miss. The rules come first: a risky reply on the lists stops the call whatever the caller thinks. In a live call the script's own ask counts from the first reply, so four digits during a KYC call count as a shared code.
 
@@ -74,23 +74,34 @@ For each parent phone the server keeps its push subscription, the family phones'
 
 ## Voice and caller
 
+Each row adds to the one above. Set keys in `apps/web/.env.local`.
+
 | Setup | What the parent hears |
 | --- | --- |
 | No key | The script, in the phone's own voice, or captions when it has none |
-| `ELEVENLABS_API_KEY` | The script, in ElevenLabs voices through `/api/speak` |
-| Key and both agent IDs | An AI caller and coach over a live call, through ElevenLabs Agents |
+| `ELEVENLABS_API_KEY` | Practice, script and result lines in ElevenLabs voices through `/api/speak` |
+| Coach agent ID | A coach that talks about what happened, through ElevenLabs Agents |
+| `GEMINI_API_KEY` | A live caller that converses, through the Gemini Live API |
 
-When the key runs out of credits, a request fails or the phone goes offline, the drill drops to the row above and carries on from the next script line.
+When a request fails, credits run out or the phone goes offline, the drill drops back a row and carries on from the next script line.
 
-To set it up, add the key to `apps/web/.env.local`, then create the agents:
+### Live caller
+
+Get a key from [Google AI Studio](https://aistudio.google.com/apikey) and add it as `GEMINI_API_KEY`. The server swaps it for a single-use token that locks the model, voice and instructions, so the key never reaches the phone. The model and voice are in `packages/ml/agents/gemini.json`, and the instructions are in `packages/ml/src/prompts.ts`.
+
+On Google's free tier, audio and text sent to the API can be used to improve their products and read by reviewers. Use a billed project before real parents try it.
+
+### Coach
 
 ```bash
 pnpm --filter @workspace/ml agents:push
 ```
 
-This creates or updates both agents, attaches nine simulation tests and writes `ELEVENLABS_CALLER_AGENT_ID` and `ELEVENLABS_COACH_AGENT_ID` to the same file. Run `pnpm --filter @workspace/ml agents:eval` to run the tests. Both commands use ElevenLabs credits.
+This creates or updates the ElevenLabs agents, attaches nine simulation tests and writes the IDs of the agents that can open a call to `apps/web/.env.local`. Run `pnpm --filter @workspace/ml agents:eval` to run the tests. Both commands use ElevenLabs credits.
 
-The agents live in `packages/ml/agents`: a prompt and a settings file each, with voices in `voices.json`. Languages listed there get the live caller. The agents record no audio, keep transcripts for zero days, accept only tokens from this server and allow 100 calls a day each.
+ElevenLabs' safety review blocked the caller agent on our account, so only the coach runs on ElevenLabs. The caller agent stays in the repo and is used only if ElevenLabs allows it and no Gemini key is set. Ask their support before relying on it.
+
+The agents record no audio, keep transcripts for zero days, accept only tokens from this server and allow 100 calls a day each.
 
 `/api/speak` reads only lines that exist in a language file. It and `/api/agent/session` are rate limited, and in production they need the Upstash variables or they refuse every request.
 
@@ -104,7 +115,7 @@ Example caller lines come from a public Hinglish scam call dataset, a few per dr
 | `WISPR_API_KEY` set | Wispr Flow, through the `/api/transcribe` route |
 | No microphone or no support | The drill switches to large buttons |
 
-These cover the practice line and the ringing screen, and the whole call when there is no AI caller. During a live call ElevenLabs turns the replies into text.
+These cover the practice line and the ringing screen, and the whole call when there is no live caller. During a live call the live voice service turns the replies into text. The microphone only works in a real browser such as Chrome, on `localhost` or HTTPS.
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` to set keys. In production the Wispr route also needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for rate limiting, and it refuses requests without them.
 
@@ -127,7 +138,7 @@ See `apps/video/README.md` for voices, recordings and each step.
 | `apps/video` | The demo film, rendered with HyperFrames from the same blocks and reducer |
 | `packages/drill` | Reducer, reply rules and language packs, with no browser or server code |
 | `packages/drill/scripts` | One language file per language, such as `en.json` |
-| `packages/ml` | The ElevenLabs agents, their tests, and the example lines and facts they use |
+| `packages/ml` | The live caller and coach setups, agent tests, and the example lines and facts they use |
 | `packages/blocks` | The site sections, call screen, setup view and reply tester |
 | `packages/ui` | VoxShield components built on ui-sdk |
 
@@ -140,7 +151,7 @@ See `apps/video/README.md` for voices, recordings and each step.
 | `pnpm lint` | ESLint across the monorepo |
 | `pnpm typecheck` | `tsc --noEmit` across the monorepo |
 | `pnpm test` | Vitest unit tests |
-| `pnpm --filter web test:e2e` | Playwright drills in Chrome with a fake microphone and ElevenLabs mocked |
+| `pnpm --filter web test:e2e` | Playwright drills in Chrome with a fake microphone and the voice services mocked |
 | `pnpm --filter @workspace/ml data` | Rebuilds the example lines from the dataset |
 | `pnpm --filter @workspace/ml agents:push` | Creates or updates the ElevenLabs agents |
 | `pnpm --filter @workspace/ml agents:eval` | Runs the agent simulation tests |
