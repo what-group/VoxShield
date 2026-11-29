@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 
 import { Drill } from "@/components/drill/drill"
 import { loadPacks } from "@/lib/load"
-import { agentLangs, elevenKey } from "@/lib/server/eleven"
+import { callerLangs, coachLangs } from "@/lib/server/caller"
+import { elevenKey } from "@/lib/server/eleven"
 import { pushPublicKey } from "@/lib/server/surprise-service"
 import { parseRing } from "@/lib/surprise-link"
 
@@ -13,7 +14,7 @@ export default async function DrillPage({ searchParams }: { searchParams: Promis
     <Drill
       packs={loadPacks()}
       engine={process.env.WISPR_API_KEY ? "wispr" : "browser"}
-      speech={{ voice: elevenKey() ? "eleven" : "device", agentLangs: agentLangs() }}
+      speech={{ voice: elevenKey() ? "eleven" : "device", callerLangs: callerLangs(), coachLangs: coachLangs() }}
       pushKey={pushPublicKey()}
       surprise={parseRing(await searchParams)}
     />

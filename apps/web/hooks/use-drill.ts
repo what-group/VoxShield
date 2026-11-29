@@ -5,8 +5,9 @@ import * as React from "react"
 import { RING_BURST_MS } from "@workspace/drill/constants"
 import { initialState, reducer, type Config, type Entry } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
+import type { Grant } from "@/lib/grant"
 import { callerSession, coachSession } from "@workspace/ml/session"
-import { converse, debrief, fetchToken } from "@/lib/voice/agent"
+import { converse, debrief, fetchGrant } from "@/lib/voice/agent"
 import { closeMic, createPlayer, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
 import { listenSession, type Session, type VadSignal } from "@/lib/voice/listen"
 import { canRecognize, recognize, type Engine, type Listening } from "@/lib/voice/recognize"
@@ -25,10 +26,10 @@ type Devices = {
   session: Session | null
   listening: Listening | null
   player: HTMLAudioElement | null
-  token: Promise<string> | null
+  grant: Promise<Grant> | null
 }
 
-export type Speech = { voice: "eleven" | "device"; agentLangs: string[] }
+export type Speech = { voice: "eleven" | "device"; callerLangs: string[]; coachLangs: string[] }
 
 const none = (): Devices => ({
   audio: null,
@@ -39,7 +40,7 @@ const none = (): Devices => ({
   session: null,
   listening: null,
   player: null,
-  token: null,
+  grant: null,
 })
 
 function after(ms: number, signal: AbortSignal): Promise<void> {
@@ -49,10 +50,10 @@ function after(ms: number, signal: AbortSignal): Promise<void> {
   })
 }
 
-function callToken(lang: string): Promise<string> {
-  const token = fetchToken("caller", lang)
-  token.catch(() => {})
-  return token
+function callGrant({ lang, script, slow }: Config): Promise<Grant> {
+  const grant = fetchGrant({ role: "caller", lang, script, slow })
+  grant.catch(() => {})
+  return grant
 }
 
 export function useDrill(engine: Engine, speech: Speech) {
@@ -83,17 +84,18 @@ export function useDrill(engine: Engine, speech: Speech) {
       const audio = unlockAudio()
       const release = keepAwake()
       const player = speech.voice === "eleven" ? createPlayer() : null
-      const agent = speech.agentLangs.includes(config.lang) && navigator.onLine
+      const agent = speech.callerLangs.includes(config.lang) && navigator.onLine
+      const coach = speech.coachLangs.includes(config.lang) && navigator.onLine
       if (engine === "browser") {
         devices.current = { ...none(), audio, voice, release, player }
-        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine, entry, agent })
+        dispatch({ type: "start", config, pack, mic: canRecognize() && navigator.onLine, entry, agent, coach })
         return
       }
       const mic = entry === "declined" ? null : await openMic()
       const emit = (signal: VadSignal) => devices.current.session?.signal(signal)
       const vad = mic ? await createVad(mic, audio, config.slow, emit) : null
       devices.current = { ...none(), audio, mic, vad, voice, release, player }
-      dispatch({ type: "start", config, pack, mic: vad !== null, entry, agent })
+      dispatch({ type: "start", config, pack, mic: vad !== null, entry, agent, coach })
     },
     [teardown, engine, speech],
   )
@@ -108,7 +110,7 @@ export function useDrill(engine: Engine, speech: Speech) {
   const ringing = state.phase.tag === "ringing" && state.brain === "agent"
 
   React.useEffect(() => {
-    if (ringing && config) devices.current.token ??= callToken(config.lang)
+    if (ringing && config) devices.current.grant ??= callGrant(config)
   }, [ringing, config])
 
   React.useEffect(() => {
@@ -124,13 +126,19 @@ export function useDrill(engine: Engine, speech: Speech) {
         break
       }
       case "converse": {
-        const token = (current.token ?? callToken(config.lang)).catch(() => fetchToken("caller", config.lang))
-        current.token = null
+        const grant = (current.grant ?? callGrant(config)).catch(() => callGrant(config))
+        current.grant = null
+        if (!current.audio) {
+          dispatch({ type: "agentFailed", seq })
+          break
+        }
         const live = () => !signal.aborted
         converse(
           callerSession(config, pack, Math.floor(Math.random() * 2 ** 32)),
-          token,
+          grant,
+          current.audio,
           {
+            saying: (text) => live() && dispatch({ type: "said", seq, from: "caller", text, partial: true }),
             said: (text) => live() && dispatch({ type: "said", seq, from: "caller", text }),
             parentSaid: (text) => live() && dispatch({ type: "parentSaid", seq, text }),
             verdict: (kind) => live() && dispatch({ type: "verdict", seq, kind }),
@@ -145,7 +153,7 @@ export function useDrill(engine: Engine, speech: Speech) {
       case "coach":
         debrief(
           coachSession(task.debrief, config.slow, pack),
-          fetchToken("coach", config.lang),
+          fetchGrant({ role: "coach", lang: config.lang }),
           {
             said: (text) => !signal.aborted && dispatch({ type: "said", seq, from: "app", text }),
             finished,

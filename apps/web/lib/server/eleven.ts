@@ -1,5 +1,5 @@
 import type { Speaker } from "@workspace/drill/types"
-import { AGENT_LANGS, SPEAKERS, TTS_MODEL, type Role } from "@workspace/ml/agents"
+import { SPEAKERS, TTS_MODEL, type Role } from "@workspace/ml/agents"
 
 const API = "https://api.elevenlabs.io/v1"
 const TIMEOUT_MS = 8000
@@ -11,10 +11,6 @@ export function elevenKey(): string {
 export function agentId(role: Role): string {
   const ids = { caller: process.env.ELEVENLABS_CALLER_AGENT_ID, coach: process.env.ELEVENLABS_COACH_AGENT_ID }
   return ids[role] ?? ""
-}
-
-export function agentLangs(): string[] {
-  return elevenKey() && agentId("caller") && agentId("coach") ? [...AGENT_LANGS] : []
 }
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {

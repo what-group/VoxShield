@@ -66,7 +66,7 @@ export function Setup({ packs, speech, reports, surprises, onStart, onEnrol }: P
       voices={voices}
       voice={voice}
       studio={speech.voice === "eleven"}
-      liveCaller={speech.agentLangs.includes(lang)}
+      liveCaller={speech.callerLangs.includes(lang)}
       onLang={setLang}
       onSlow={setSlow}
       onScript={setScript}

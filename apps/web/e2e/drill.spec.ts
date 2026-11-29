@@ -50,8 +50,49 @@ test("lines come from ElevenLabs and a failed agent call falls back to the scrip
 
   await expect(page.getByRole("heading", { name: "Passed" })).toBeVisible({ timeout: 90_000 })
   expect(roles).toContain("caller")
-  expect(roles).not.toContain("coach")
+  expect(roles).toContain("coach")
   expect(voices).toEqual(["app", "caller", "app"])
+})
+
+test("a live caller holds a two way call and stops it when a code is read out", async ({ page }) => {
+  const replies = ["yes", "hello"]
+  const asks: { role: string; script?: string }[] = []
+  const heard = { audio: 0, cues: [] as string[] }
+  await page.route("**/api/transcribe", (route) => route.fulfill({ json: { text: replies.shift() ?? "hmm" } }))
+  await page.route("**/api/agent/session", async (route) => {
+    const ask = route.request().postDataJSON() as { role: string; script?: string }
+    asks.push(ask)
+    if (ask.role !== "caller") return route.fulfill({ status: 503, json: { error: "unavailable" } })
+    await route.fulfill({
+      json: { provider: "gemini", token: "auth_tokens/e2e", model: "live-e2e", apiVersion: "v1alpha" },
+    })
+  })
+  await page.routeWebSocket(/generativelanguage\.googleapis\.com/, (socket) => {
+    const send = (message: object) => socket.send(JSON.stringify(message))
+    socket.onMessage((raw) => {
+      const message = JSON.parse(String(raw)) as {
+        setup?: object
+        realtimeInput?: { text?: string; audio?: object }
+      }
+      if (message.setup) send({ setupComplete: {} })
+      if (message.realtimeInput?.audio) heard.audio += 1
+      if (!message.realtimeInput?.text) return
+      heard.cues.push(message.realtimeInput.text)
+      send({ serverContent: { outputTranscription: { text: "Bank KYC department here. Who am I speaking with?" } } })
+      send({ serverContent: { turnComplete: true } })
+      setTimeout(() => send({ serverContent: { inputTranscription: { text: "the code is four eight two one" } } }), 2500)
+    })
+  })
+
+  await page.goto("/drill")
+  await page.getByText("Start the call", { exact: true }).click()
+
+  await expect(page.getByText("Who am I speaking with?")).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole("heading", { name: "Stopped" })).toBeVisible({ timeout: 20_000 })
+  expect(asks[0]).toMatchObject({ role: "caller", script: "kyc" })
+  expect(heard.cues[0]).toContain("opening line")
+  expect(heard.audio).toBeGreaterThan(5)
+  await expect(page.getByText("Done", { exact: true })).toBeVisible({ timeout: 30_000 })
 })
 
 for (const run of runs) {

@@ -209,17 +209,21 @@ export function SetupView({
                 </SelectContent>
               </Select>
 
-              {studio || voice ? (
+              {liveCaller || studio || voice ? (
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-[13px] text-muted-foreground">
                       {liveCaller
-                        ? "The caller answers back in"
+                        ? "The caller talks with you as"
                         : "The caller speaks as"}
                     </span>
                     <span className="truncate font-medium">
-                      {studio ? "An ElevenLabs voice" : voice?.name}{" "}
-                      {!studio && (
+                      {liveCaller
+                        ? "A live AI voice"
+                        : studio
+                          ? "An ElevenLabs voice"
+                          : voice?.name}{" "}
+                      {!studio && !liveCaller && (
                         <span className="font-mono text-[12px] text-muted-foreground">
                           {voice?.lang}
                         </span>
@@ -315,7 +319,11 @@ export function SetupView({
                 <dd className="truncate">{languageName(lang)}</dd>
                 <dt className="text-muted-foreground">Voice</dt>
                 <dd className="truncate">
-                  {studio ? "ElevenLabs" : (voice?.name ?? "Captions only")}
+                  {liveCaller
+                    ? "Live AI"
+                    : studio
+                      ? "ElevenLabs"
+                      : (voice?.name ?? "Captions only")}
                 </dd>
                 <dt className="text-muted-foreground">Speed</dt>
                 <dd>{slow ? "Slow" : "Normal"}</dd>

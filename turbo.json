@@ -29,7 +29,8 @@
         "QSTASH_NEXT_SIGNING_KEY",
         "ELEVENLABS_API_KEY",
         "ELEVENLABS_CALLER_AGENT_ID",
-        "ELEVENLABS_COACH_AGENT_ID"
+        "ELEVENLABS_COACH_AGENT_ID",
+        "GEMINI_API_KEY"
       ]
     },
     "lint": {
