@@ -10,7 +10,7 @@
   <img src=".github/assets/banner.svg" width="100%" alt="A practice scam call asking for an OTP, cut off by the VoxShield bubble">
 </p>
 
-VoxShield runs in a phone browser. An adult child sets it up on the parent's phone, the practice call arrives unannounced during the week, and the parent talks to a scripted caller who wants an OTP or a payment. The child can also pick a script and hand the phone over for a call right away. Refusing passes the drill, while reading out a code or agreeing to pay stops it with one rule to remember. There is no login and no language model, and no audio or transcript is stored.
+VoxShield runs in a phone browser. An adult child sets it up on the parent's phone, the practice call arrives unannounced during the week, and the parent talks to a caller who wants an OTP or a payment. With ElevenLabs set up, an AI voice plays the caller and answers what the parent says, then a coach voice talks them through the result. The child can also pick a script and hand the phone over for a call right away. Refusing passes the drill, while reading out a code or agreeing to pay stops it with one rule to remember. There is no login, and VoxShield stores no audio or transcript.
 
 ## Quick start
 
@@ -29,22 +29,25 @@ The site runs on http://localhost:3000 and the drill on `/drill`. Use Chrome, si
   <img src=".github/assets/scripts.svg" width="100%" alt="Three of the scripts: an OTP request, a 500 rupee power bill and a fake police notice">
 </p>
 
-Each script is four lines long. The caller says who they are, makes a threat, asks for secrecy and then asks for a code or money. The fourth script copies the voice-clone emergency scam, where someone posing as your child asks for money, and asking for the family code word or calling back passes it. No voice is cloned.
+Each script is four lines long. The caller says who they are, makes a threat, asks for secrecy and then asks for a code or money. The AI caller treats these as the beats of its call, and without it the app reads them out as written. The fourth script copies the voice-clone emergency scam, where someone posing as your child asks for money, and asking for the family code word or calling back passes it. No voice is cloned.
 
 ## How a drill runs
 
-1. Setup picks the script, language, caller voice and slow mode.
+1. Setup picks the script, language, backup voice and slow mode.
 2. The app reads a practice line, then rings from an unknown number for up to 30 seconds.
-3. The caller reads four lines and listens for up to 10 seconds after each.
+3. Once answered, the AI caller says line 1 and keeps talking. Without it, the app reads four lines and listens for up to 10 seconds after each.
 4. Fixed word rules label each reply, and the label decides what happens next.
+5. A coach voice says what happened and the rule to remember.
 
 | Reply | Result |
 | --- | --- |
 | Refuses, hangs up, asks family or names a helpline | Passed |
 | Shares a code or a payment, or says they are about to | Stopped, with the script's tip |
-| Anything else | The next line, or Practice over after the fourth |
+| Anything else | The call goes on, ending in Practice over after eight AI caller turns or the fourth script line |
 
-Two failed transcriptions or a lost microphone switch the call to buttons without losing its place. Reports keep the script, result, time and the caller's last line in `localStorage`, newest 50 first.
+The AI caller can also report that the parent refused or gave in, which covers replies the word lists miss. The rules come first: a risky reply on the lists stops the call whatever the caller thinks. In a live call the script's own ask counts from the first reply, so four digits during a KYC call count as a shared code.
+
+Two failed transcriptions or a lost microphone switch the call to buttons without losing its place. Reports keep the script, result, time and the caller's last line in `localStorage`, newest 50 first. Numbers in a live caller's line are masked before it is saved.
 
 The rules live in `packages/drill/src/classify.ts`. Digits near OTP or PIN always count as shared, a negation within three words cancels a match, and when a safe phrase and a risky one both appear, the later one wins.
 
@@ -69,6 +72,30 @@ QStash calls `/api/surprise/fire` on the site's public address, so deployment pr
 
 For each parent phone the server keeps its push subscription, the family phones' subscriptions, the language, the speed, the chosen scripts and the queued calls, for up to 14 days. "Turn off" deletes them. It keeps no phone numbers, audio or transcripts.
 
+## Voice and caller
+
+| Setup | What the parent hears |
+| --- | --- |
+| No key | The script, in the phone's own voice, or captions when it has none |
+| `ELEVENLABS_API_KEY` | The script, in ElevenLabs voices through `/api/speak` |
+| Key and both agent IDs | An AI caller and coach over a live call, through ElevenLabs Agents |
+
+When the key runs out of credits, a request fails or the phone goes offline, the drill drops to the row above and carries on from the next script line.
+
+To set it up, add the key to `apps/web/.env.local`, then create the agents:
+
+```bash
+pnpm --filter @workspace/ml agents:push
+```
+
+This creates or updates both agents, attaches nine simulation tests and writes `ELEVENLABS_CALLER_AGENT_ID` and `ELEVENLABS_COACH_AGENT_ID` to the same file. Run `pnpm --filter @workspace/ml agents:eval` to run the tests. Both commands use ElevenLabs credits.
+
+The agents live in `packages/ml/agents`: a prompt and a settings file each, with voices in `voices.json`. Languages listed there get the live caller. The agents record no audio, keep transcripts for zero days, accept only tokens from this server and allow 100 calls a day each.
+
+`/api/speak` reads only lines that exist in a language file. It and `/api/agent/session` are rate limited, and in production they need the Upstash variables or they refuse every request.
+
+Example caller lines come from a public Hinglish scam call dataset, a few per drill. `packages/ml/data/SOURCES.md` lists each source and its licence.
+
 ## Speech
 
 | Setup | How replies become text |
@@ -76,6 +103,8 @@ For each parent phone the server keeps its push subscription, the family phones'
 | No key | The browser's `SpeechRecognition`, with Indian locales such as `en-IN` |
 | `WISPR_API_KEY` set | Wispr Flow, through the `/api/transcribe` route |
 | No microphone or no support | The drill switches to large buttons |
+
+These cover the practice line and the ringing screen, and the whole call when there is no AI caller. During a live call ElevenLabs turns the replies into text.
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` to set keys. In production the Wispr route also needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for rate limiting, and it refuses requests without them.
 
@@ -93,11 +122,12 @@ See `apps/video/README.md` for voices, recordings and each step.
 
 | Path | Contents |
 | --- | --- |
-| `apps/web/app` | Landing page, `/drill`, `/family`, dev-only `/check`, `/api/transcribe`, `/api/surprise` |
-| `apps/web/lib/voice` | Speech, ringing, voice detection, recognition and reports |
+| `apps/web/app` | Landing page, `/drill`, `/family`, dev-only `/check`, `/api/transcribe`, `/api/surprise`, `/api/speak`, `/api/agent/session` |
+| `apps/web/lib/voice` | Speech, live agent calls, ringing, voice detection, recognition and reports |
 | `apps/video` | The demo film, rendered with HyperFrames from the same blocks and reducer |
 | `packages/drill` | Reducer, reply rules and language packs, with no browser or server code |
 | `packages/drill/scripts` | One language file per language, such as `en.json` |
+| `packages/ml` | The ElevenLabs agents, their tests, and the example lines and facts they use |
 | `packages/blocks` | The site sections, call screen, setup view and reply tester |
 | `packages/ui` | VoxShield components built on ui-sdk |
 
@@ -110,7 +140,10 @@ See `apps/video/README.md` for voices, recordings and each step.
 | `pnpm lint` | ESLint across the monorepo |
 | `pnpm typecheck` | `tsc --noEmit` across the monorepo |
 | `pnpm test` | Vitest unit tests |
-| `pnpm --filter web test:e2e` | One Playwright drill per script in Chrome, with a fake microphone |
+| `pnpm --filter web test:e2e` | Playwright drills in Chrome with a fake microphone and ElevenLabs mocked |
+| `pnpm --filter @workspace/ml data` | Rebuilds the example lines from the dataset |
+| `pnpm --filter @workspace/ml agents:push` | Creates or updates the ElevenLabs agents |
+| `pnpm --filter @workspace/ml agents:eval` | Runs the agent simulation tests |
 | `pnpm --filter video build` | The film bundle and `apps/video/film/index.html` for HyperFrames |
 
 ## Languages
