@@ -1,17 +1,11 @@
-import { closeMic, openMic } from "@/lib/voice/device"
-import { encodeWav, toBase64 } from "@/lib/voice/transcribe"
+import { encodeWav, toBase64 } from "@/lib/voice/wav"
 
 const RATE = 16000
 const HEADER_BYTES = 44
 
-export async function captureMic(onChunk: (data: string, mimeType: string) => void): Promise<() => void> {
-  const stream = await openMic()
-  if (!stream) throw new Error("Microphone unavailable")
+export async function captureMic(stream: MediaStream, onChunk: (data: string, mimeType: string) => void): Promise<() => void> {
   const context = new AudioContext({ sampleRate: RATE })
-  const release = () => {
-    closeMic(stream)
-    void context.close()
-  }
+  const release = () => void context.close()
   try {
     await context.audioWorklet.addModule("/pcm-worklet.js")
     const node = new AudioWorkletNode(context, "pcm-capture", { numberOfOutputs: 0 })

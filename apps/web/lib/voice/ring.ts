@@ -20,9 +20,12 @@ export function ring(context: AudioContext, ms: number, signal: AbortSignal): Pr
     gain.gain.setValueAtTime(0, now + off)
   }
   return new Promise((resolve) => {
+    let stopped = false
     const stop = () => {
+      if (stopped) return
+      stopped = true
       clearTimeout(timer)
-      tones.forEach((tone) => tone.stop())
+      if (context.state !== "closed") tones.forEach((tone) => tone.stop())
       gain.disconnect()
       resolve()
     }

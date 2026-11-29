@@ -12,12 +12,14 @@ const MAX_CALL_MS = 180_000
 export async function dialGemini(
   grant: Extract<Grant, { provider: "gemini" }>,
   speakers: AudioContext,
+  output: AudioNode,
+  mic: MediaStream,
   handlers: CallHandlers,
 ): Promise<() => void> {
   const { GoogleGenAI } = await import("@google/genai")
   const ai = new GoogleGenAI({ apiKey: grant.token, httpOptions: { apiVersion: grant.apiVersion } })
   let session: Session | null = null
-  const player = pcmPlayer(speakers, (talking) => {
+  const player = pcmPlayer(speakers, output, (talking) => {
     handlers.talking(talking)
     if (!talking) turns.drained()
   })
@@ -43,7 +45,7 @@ export async function dialGemini(
     session?.close()
   }
   try {
-    release = await captureMic((data, mimeType) => session?.sendRealtimeInput({ audio: { data, mimeType } }))
+    release = await captureMic(mic, (data, mimeType) => session?.sendRealtimeInput({ audio: { data, mimeType } }))
   } catch (error) {
     close()
     throw error

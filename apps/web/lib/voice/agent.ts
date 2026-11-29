@@ -1,15 +1,15 @@
-import type { Language, PartialOptions, VoiceConversation } from "@elevenlabs/client"
+import type { Language } from "@elevenlabs/client"
 
 import { COACH_TIMEOUT_MS } from "@workspace/drill/constants"
 import type { Verdict } from "@workspace/drill/machine"
 import type { ScriptId } from "@workspace/drill/types"
 import type { Role } from "@workspace/ml/agents"
-import type { AgentSession, CoachSession } from "@workspace/ml/session"
+import type { CoachSession } from "@workspace/ml/session"
 import { parseGrant, type Grant } from "@/lib/grant"
 import { dialGemini } from "@/lib/voice/gemini"
 
-export const FIRST_WORD_MS = 10_000
-export const QUIET_MS = 2500
+const FIRST_WORD_MS = 10_000
+const COACH_QUIET_MS = 2500
 const GRANT_TIMEOUT_MS = 10_000
 const SPEECH = /[\p{L}\p{N}]/u
 
@@ -29,9 +29,7 @@ export type CoachHandlers = {
   failed: () => void
 }
 
-export type GrantRequest = { role: Role; lang: string; script?: ScriptId; slow?: boolean }
-
-type Options = Partial<Pick<PartialOptions, "onMessage" | "onDisconnect" | "onModeChange" | "clientTools">>
+type GrantRequest = { role: Role; lang: string; script?: ScriptId; slow?: boolean }
 
 export async function fetchGrant(request: GrantRequest): Promise<Grant> {
   const response = await fetch("/api/agent/session", {
@@ -44,23 +42,6 @@ export async function fetchGrant(request: GrantRequest): Promise<Grant> {
   if (!response.ok) throw new Error(String(response.status))
   return parseGrant(await response.json())
 }
-
-async function connect(session: AgentSession, grant: Grant, options: Options): Promise<VoiceConversation> {
-  if (grant.provider !== "elevenlabs") throw new Error("Not an ElevenLabs grant")
-  const { Conversation } = await import("@elevenlabs/client")
-  const { language, firstMessage } = session.overrides.agent
-  return Conversation.startSession({
-    ...options,
-    conversationToken: grant.token,
-    connectionType: "webrtc",
-    textOnly: false,
-    stripAudioTags: true,
-    dynamicVariables: session.dynamicVariables,
-    overrides: { agent: { language: language as Language, ...(firstMessage ? { firstMessage } : {}) } },
-  })
-}
-
-const hangUp = (conversation: VoiceConversation) => () => void conversation.endSession().catch(() => {})
 
 function hold(signal: AbortSignal, onGiveUp: () => void) {
   let release: (() => void) | null = null
@@ -88,28 +69,11 @@ function hold(signal: AbortSignal, onGiveUp: () => void) {
   }
 }
 
-async function dialAgent(session: AgentSession, grant: Grant, handlers: CallHandlers): Promise<() => void> {
-  const conversation = await connect(session, grant, {
-    onMessage: ({ message, role }) => {
-      if (!SPEECH.test(message)) return
-      if (role === "user") handlers.parentSaid(message)
-      else handlers.said(message)
-    },
-    onModeChange: ({ mode }) => handlers.talking(mode === "speaking"),
-    onDisconnect: (details) => (details.reason === "error" ? handlers.failed() : handlers.ended()),
-    clientTools: {
-      verdict: ({ kind }: { kind?: unknown }) => {
-        if (kind === "refused" || kind === "complied") handlers.verdict(kind)
-      },
-    },
-  })
-  return hangUp(conversation)
-}
-
 export function converse(
-  session: AgentSession,
   grant: Promise<Grant>,
   speakers: AudioContext,
+  output: AudioNode,
+  mic: MediaStream,
   handlers: CallHandlers,
   signal: AbortSignal,
 ) {
@@ -140,9 +104,10 @@ export function converse(
   }
   line.expect(FIRST_WORD_MS)
   grant
-    .then((value) =>
-      value.provider === "gemini" ? dialGemini(value, speakers, live) : dialAgent(session, value, live),
-    )
+    .then((value) => {
+      if (value.provider !== "gemini") throw new Error("The caller needs a Gemini grant")
+      return dialGemini(value, speakers, output, mic, live)
+    })
     .then(line.adopt, live.failed)
 }
 
@@ -160,8 +125,16 @@ export function debrief(session: CoachSession, grant: Promise<Grant>, handlers: 
   signal.addEventListener("abort", () => clearTimeout(quiet), { once: true })
   line.expect(COACH_TIMEOUT_MS)
   grant
-    .then((value) =>
-      connect(session, value, {
+    .then(async (value) => {
+      if (value.provider !== "elevenlabs") throw new Error("The coach needs an ElevenLabs grant")
+      const { Conversation } = await import("@elevenlabs/client")
+      return Conversation.startSession({
+        conversationToken: value.token,
+        connectionType: "webrtc",
+        textOnly: false,
+        stripAudioTags: true,
+        dynamicVariables: session.dynamicVariables,
+        overrides: { agent: { language: session.language as Language } },
         onMessage: ({ message, role }) => {
           if (!line.open() || role !== "agent" || !SPEECH.test(message)) return
           spoke = true
@@ -170,14 +143,14 @@ export function debrief(session: CoachSession, grant: Promise<Grant>, handlers: 
         },
         onModeChange: ({ mode }) => {
           clearTimeout(quiet)
-          if (mode === "listening" && spoke) quiet = setTimeout(settle, QUIET_MS)
+          if (mode === "listening" && spoke) quiet = setTimeout(settle, COACH_QUIET_MS)
         },
         onDisconnect: settle,
-      }),
-    )
+      })
+    })
     .then(
       (conversation) => {
-        line.adopt(hangUp(conversation))
+        line.adopt(() => void conversation.endSession().catch(() => {}))
         if (!line.open()) return
         conversation.setMicMuted(true)
         conversation.sendUserMessage(session.kickoff)

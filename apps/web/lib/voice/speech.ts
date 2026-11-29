@@ -10,12 +10,6 @@ export function voicesFor(lang: string): SpeechSynthesisVoice[] {
   return [...new Map(matching.map((voice) => [voice.voiceURI, voice])).values()]
 }
 
-export function onVoicesChanged(listener: () => void): () => void {
-  if (typeof speechSynthesis === "undefined") return () => {}
-  speechSynthesis.addEventListener("voiceschanged", listener)
-  return () => speechSynthesis.removeEventListener("voiceschanged", listener)
-}
-
 export function captionMs(text: string, rate: number): number {
   return Math.max(1500, (text.length * 70) / rate)
 }

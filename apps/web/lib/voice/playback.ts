@@ -8,7 +8,7 @@ export function decodePcm(data: string): Float32Array<ArrayBuffer> {
   return Float32Array.from(new Int16Array(bytes.buffer, 0, bytes.length >> 1), (sample) => sample / 0x8000)
 }
 
-export function pcmPlayer(context: AudioContext, talking: (talking: boolean) => void): Player {
+export function pcmPlayer(context: AudioContext, output: AudioNode, talking: (talking: boolean) => void): Player {
   const live = new Set<AudioBufferSourceNode>()
   let next = 0
   return {
@@ -19,7 +19,7 @@ export function pcmPlayer(context: AudioContext, talking: (talking: boolean) => 
       buffer.copyToChannel(samples, 0)
       const source = context.createBufferSource()
       source.buffer = buffer
-      source.connect(context.destination)
+      source.connect(output)
       next = Math.max(next, context.currentTime + LEAD_S)
       source.start(next)
       next += buffer.duration
