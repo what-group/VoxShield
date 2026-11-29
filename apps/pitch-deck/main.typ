@@ -76,10 +76,10 @@
     phone("call", "AI caller speaking while the parent refuses"),
     phone("passed", "Passed result after the parent refused"),
     phone("stopped", "Stopped result after the parent agreed to pay"),
-    entry([1 It rings], [At a random time inside the window the parent agreed to]),
-    entry([2 They talk], [An AI caller poses as a bank, an officer or their child]),
-    entry([3 Passed], [Saying no three times or hanging up], color: lime),
-    entry([4 Stopped], [Starting to share a code or agreeing to pay, then a coach explains], color: alarm),
+    entry([1\. It rings], [At a random time inside the window the parent agreed to]),
+    entry([2\. They talk], [An AI caller poses as a bank, an officer or their child]),
+    entry([3\. Passed], [Saying no three times or hanging up], color: lime),
+    entry([4\. Stopped], [Starting to share a code or agreeing to pay, then a coach explains], color: alarm),
   )
 ]
 
