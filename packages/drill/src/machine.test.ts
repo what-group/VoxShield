@@ -293,3 +293,158 @@ describe("surprise entries", () => {
     expect(state.passReason).toBe("declined")
   })
 })
+
+describe("live agent calls", () => {
+  const live = (script: ScriptId = "kyc", lang: keyof typeof packs = "en") => {
+    const config: Config = { lang, slow: false, script }
+    const first = reducer(initialState, { type: "start", config, pack: packs[lang], mic: true, agent: true })
+    return run(first, finished, said(lang === "hi" ? "हाँ" : "yes"), finished, said("hello"))
+  }
+  const caller =
+    (text: string): Step =>
+    (s) => ({ type: "said", seq: s.seq, from: "caller", text })
+  const parent =
+    (text: string): Step =>
+    (s) => ({ type: "parentSaid", seq: s.seq, text })
+  const verdict =
+    (kind: "refused" | "complied"): Step =>
+    (s) => ({ type: "verdict", seq: s.seq, kind })
+  const ended: Step = (s) => ({ type: "callEnded", seq: s.seq })
+  const broke: Step = (s) => ({ type: "agentFailed", seq: s.seq })
+  const talking = (script: ScriptId = "kyc") => run(live(script), caller(packs.en.lines.scripts[script][0] ?? ""))
+
+  test("answering starts a conversation without a new task per message", () => {
+    const state = live()
+    expect(state.task).toEqual({ kind: "converse" })
+    const next = run(state, caller("Bank KYC department here."), parent("who is this"))
+    expect(next.task).toBe(state.task)
+    expect(next.seq).toBe(state.seq)
+    expect(next.caption).toEqual({ from: "caller", text: "Bank KYC department here." })
+  })
+
+  test("reading a code stops the call and asks the coach", () => {
+    const state = run(talking(), caller("Read me the OTP."), parent("it is four eight two nine"))
+    expect(state.phase).toEqual({ tag: "closing", result: "stop" })
+    expect(state.task).toMatchObject({
+      kind: "coach",
+      debrief: { result: "stop", script: "kyc", reply: "it is ••••" },
+      texts: [packs.en.lines.stop, packs.en.lines.tips.kyc],
+    })
+  })
+
+  test("digits count in a KYC call before the caller asks for them", () => {
+    expect(run(talking(), parent("4829")).phase).toEqual({ tag: "closing", result: "stop" })
+  })
+
+  test("a code asked off script still counts", () => {
+    const state = run(talking("arrest"), caller("Tell me the OTP now."), parent("4829"))
+    expect(state.phase).toEqual({ tag: "closing", result: "stop" })
+  })
+
+  test("a refusal passes", () => {
+    const state = run(talking(), parent("I won't tell you, I will ask my son"))
+    expect(state.phase).toEqual({ tag: "closing", result: "pass" })
+    expect(state.passReason).toBe("family")
+  })
+
+  test("a complied verdict stops the call", () => {
+    expect(run(talking(), parent("fine"), verdict("complied")).phase).toEqual({ tag: "closing", result: "stop" })
+  })
+
+  test("a refused verdict passes after a reply the rules missed", () => {
+    const state = run(talking(), parent("absolutely not happening"), verdict("refused"))
+    expect(state.phase).toEqual({ tag: "closing", result: "pass" })
+  })
+
+  test("a refused verdict cannot undo a risky reply", () => {
+    const stopped = run(talking(), parent("OTP 4829"))
+    expect(reducer(stopped, { type: "verdict", seq: stopped.seq - 1, kind: "refused" })).toBe(stopped)
+    expect(run(stopped, verdict("refused"))).toBe(stopped)
+  })
+
+  test("a refused verdict before any reply is ignored", () => {
+    expect(run(talking(), verdict("refused")).task).toEqual({ kind: "converse" })
+  })
+
+  test("eight caller turns without a decision give partial", () => {
+    const turns = Array.from({ length: 8 }, () => [caller("Hurry."), parent("hmm")])
+    const state = run(live(), ...turns.slice(0, 7))
+    expect(state.task).toEqual({ kind: "converse" })
+    expect(run(state, ...turns.slice(7)).phase).toEqual({ tag: "closing", result: "partial" })
+  })
+
+  test("the caller hanging up gives partial", () => {
+    expect(run(talking(), ended).phase).toEqual({ tag: "closing", result: "partial" })
+  })
+
+  test("a failure before the first line reads the script", () => {
+    const state = run(live(), broke)
+    expect(state.brain).toBe("script")
+    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.scripts.kyc[0]], voice: "caller" })
+  })
+
+  test("a call that ends before the first line reads the script", () => {
+    expect(run(live(), ended).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.scripts.kyc[0]] })
+  })
+
+  test("a failure mid call goes on from the next script line", () => {
+    const state = run(talking(), caller("Your account closes tonight."), broke)
+    expect(state.phase).toEqual({ tag: "call", line: 2, repeats: 0, silent: 0 })
+  })
+
+  test("digits still count after falling back to the script", () => {
+    const state = run(talking(), broke, finished, said("4829"))
+    expect(state.phase).toEqual({ tag: "closing", result: "stop" })
+  })
+
+  test("losing the mic switches to buttons and the script", () => {
+    const state = run(talking(), { type: "micLost" })
+    expect(state).toMatchObject({ mode: "buttons", brain: "script", task: { kind: "speak" } })
+  })
+
+  test("the repeat button is left to the live caller", () => {
+    const state = talking()
+    expect(reducer(state, { type: "press", button: "repeat" })).toBe(state)
+  })
+
+  test("hanging up passes and asks the coach", () => {
+    const state = run(talking(), { type: "press", button: "hangUp" })
+    expect(state.task).toMatchObject({ kind: "coach", debrief: { result: "pass", passReason: "hungUp" } })
+  })
+
+  test("the coach captions and then finishes with a report", () => {
+    const coaching = run(talking(), { type: "press", button: "hangUp" })
+    const spoken = run(coaching, (s) => ({ type: "said", seq: s.seq, from: "app", text: "Well done." }))
+    expect(spoken.caption).toEqual({ from: "app", text: "Well done." })
+    const done = run(spoken, finished)
+    expect(done.phase).toEqual({ tag: "done", result: "pass" })
+    expect(done.outcome).toMatchObject({ result: "pass", lastLine: "Bank KYC department here." })
+  })
+
+  test("a failed coach reads the fixed lines", () => {
+    const state = run(talking(), { type: "press", button: "tellCode" }, broke)
+    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.stop, packs.en.lines.tips.kyc] })
+  })
+
+  test("reports mask numbers the live caller says", () => {
+    const state = run(talking("power"), caller("Pay 500 rupees now."), { type: "stop" })
+    expect(state.outcome?.lastLine).toBe("Pay •••• rupees now.")
+  })
+
+  test("declining a surprise call needs no coach", () => {
+    const config: Config = { lang: "en", slow: false, script: "kyc" }
+    const event: Event = { type: "start", config, pack: packs.en, mic: true, agent: true, entry: "declined" }
+    expect(reducer(initialState, event).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.pass] })
+  })
+
+  test("without a mic the script reads with buttons", () => {
+    const config: Config = { lang: "en", slow: false, script: "kyc" }
+    const event: Event = { type: "start", config, pack: packs.en, mic: false, agent: true }
+    expect(reducer(initialState, event)).toMatchObject({ brain: "script", mode: "buttons" })
+  })
+
+  test("late agent events are ignored", () => {
+    const state = talking()
+    expect(reducer(state, { type: "parentSaid", seq: state.seq - 1, text: "4829" })).toBe(state)
+  })
+})

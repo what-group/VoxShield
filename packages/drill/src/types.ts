@@ -10,6 +10,7 @@ export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 export type Result = "pass" | "stop" | "partial" | "incomplete" | "cancelled"
 export type Label = "shared" | "aboutToShare" | "safe" | "neutral"
 export type PassReason = "hungUp" | "refused" | "family" | "declined"
+export type Speaker = "app" | "caller"
 
 export type Lines = {
   consent: string

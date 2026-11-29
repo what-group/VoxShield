@@ -1,6 +1,7 @@
-import { classify, lastCommand, mentionsFamily } from "./classify"
+import { askOf, classify, lastCommand, mentionsFamily } from "./classify"
 import {
   LINES_PER_SCRIPT,
+  MAX_CALLER_TURNS,
   MAX_FAILURES,
   MAX_REPEATS,
   MAX_SILENT_LINES,
@@ -12,10 +13,12 @@ import {
   speechRate,
 } from "./constants"
 import { mask } from "./text"
-import type { LanguagePack, PassReason, Report, Result, ScriptId, Turn } from "./types"
+import type { Debrief, LanguagePack, PassReason, Report, Result, ScriptId, Speaker, Turn } from "./types"
 
 export type Config = { lang: string; slow: boolean; script: ScriptId }
 export type Mode = "voice" | "buttons"
+export type Brain = "agent" | "script"
+export type Verdict = "refused" | "complied"
 type Final = Exclude<Result, "cancelled">
 
 export type Phase =
@@ -29,13 +32,15 @@ export type Phase =
 
 export type Task =
   | { kind: "idle" }
-  | { kind: "speak"; texts: string[]; rate: number }
+  | { kind: "speak"; texts: string[]; rate: number; voice: Speaker }
   | { kind: "ring" }
   | { kind: "wait"; ms: number }
   | { kind: "listen"; ms: number }
   | { kind: "transcribe"; audio: Float32Array }
+  | { kind: "converse" }
+  | { kind: "coach"; debrief: Debrief; texts: string[] }
 
-export type Caption = { from: "app" | "caller"; text: string } | null
+export type Caption = { from: Speaker; text: string } | null
 
 export type State = {
   phase: Phase
@@ -52,6 +57,9 @@ export type State = {
   outcome: Omit<Report, "date"> | null
   passReason: PassReason | null
   enrolling: boolean
+  brain: Brain
+  callerTurns: number
+  turn: Turn
 }
 
 export type Button = "yes" | "no" | "accept" | "decline" | "hangUp" | "askFamily" | "tellCode" | "paid" | "repeat"
@@ -59,12 +67,17 @@ export type Button = "yes" | "no" | "accept" | "decline" | "hangUp" | "askFamily
 export type Entry = "consent" | "enrol" | "answered" | "declined"
 
 export type Event =
-  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry?: Entry }
+  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry?: Entry; agent?: boolean }
   | { type: "finished"; seq: number }
   | { type: "heard"; seq: number; audio: Float32Array }
   | { type: "silence"; seq: number }
   | { type: "transcribed"; seq: number; text: string }
   | { type: "failed"; seq: number }
+  | { type: "said"; seq: number; from: Speaker; text: string }
+  | { type: "parentSaid"; seq: number; text: string }
+  | { type: "verdict"; seq: number; kind: Verdict }
+  | { type: "callEnded"; seq: number }
+  | { type: "agentFailed"; seq: number }
   | { type: "press"; button: Button }
   | { type: "micLost" }
   | { type: "stop" }
@@ -72,7 +85,9 @@ export type Event =
 
 type Ready = State & { config: Config; pack: LanguagePack }
 
-const TIMED: Task["kind"][] = ["speak", "ring", "wait"]
+const TIMED: Task["kind"][] = ["speak", "ring", "wait", "coach"]
+const CONVERSE: Task = { kind: "converse" }
+const NO_ASK: Turn = { asksCode: false, asksMoney: false }
 
 export const initialState: State = {
   phase: { tag: "setup" },
@@ -89,6 +104,9 @@ export const initialState: State = {
   outcome: null,
   passReason: null,
   enrolling: false,
+  brain: "script",
+  callerTurns: 0,
+  turn: NO_ASK,
 }
 
 export function turnOf(script: ScriptId, line: number): Turn {
@@ -96,12 +114,16 @@ export function turnOf(script: ScriptId, line: number): Turn {
   return { asksCode: last && script === "kyc", asksMoney: last && script !== "kyc" }
 }
 
+function merge(a: Turn, b: Turn): Turn {
+  return { asksCode: a.asksCode || b.asksCode, asksMoney: a.asksMoney || b.asksMoney }
+}
+
 function go(state: Ready, phase: Phase, task: Task, patch: Partial<State> = {}): State {
   return { ...state, phase, task, seq: state.seq + 1, ...patch }
 }
 
-function speak(state: Ready, phase: Phase, texts: string[], from: "app" | "caller", rate?: number): State {
-  return go(state, phase, { kind: "speak", texts, rate: rate ?? speechRate(state.config.slow) }, {
+function speak(state: Ready, phase: Phase, texts: string[], from: Speaker, rate?: number): State {
+  return go(state, phase, { kind: "speak", texts, rate: rate ?? speechRate(state.config.slow), voice: from }, {
     caption: { from, text: texts.join(" ") },
   })
 }
@@ -126,7 +148,11 @@ function close(state: Ready, result: Final): State {
           ? [lines.partial]
           : []
   if (texts.length === 0) return finish(state, result)
-  return speak(state, { tag: "closing", result }, texts, "app")
+  const phase: Phase = { tag: "closing", result }
+  if (state.brain === "script" || state.callerTurns === 0) return speak(state, phase, texts, "app")
+  const { config, passReason, reply, lastLine } = state
+  const debrief: Debrief = { script: config.script, result, passReason, reply, lastLine }
+  return go(state, phase, { kind: "coach", debrief, texts }, { caption: null })
 }
 
 function pass(state: Ready, passReason: PassReason): State {
@@ -183,7 +209,13 @@ function unclearConsent(state: Ready, tries: number): State {
 }
 
 function answer(state: Ready): State {
-  return sayLine(state, 0, 0, 0)
+  if (state.brain === "script" || state.mode === "buttons") return sayLine(state, 0, 0, 0)
+  return go(state, { tag: "call", line: 0, repeats: 0, silent: 0 }, CONVERSE, { caption: null, reply: "" })
+}
+
+function fallBack(state: Ready): State {
+  const line = Math.min(state.callerTurns, LINES_PER_SCRIPT - 1)
+  return sayLine({ ...state, brain: "script" }, line, 0, 0)
 }
 
 function agree(state: Ready): State {
@@ -252,7 +284,7 @@ function onTranscribed(base: Ready, text: string): State {
       return ringCycle(state, phase.elapsed)
     }
     case "call": {
-      const label = classify(text, turnOf(state.config.script, phase.line), pack)
+      const label = classify(text, merge(state.turn, turnOf(state.config.script, phase.line)), pack)
       if (label === "shared" || label === "aboutToShare") return close(state, "stop")
       if (label === "safe") return passSpoken(state, text)
       if (lastCommand(text, ["repeat"], pack)) return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
@@ -261,6 +293,42 @@ function onTranscribed(base: Ready, text: string): State {
     default:
       return state
   }
+}
+
+function onSaid(state: Ready, from: Speaker, text: string): State {
+  const caption: Caption = { from, text }
+  if (from === "app") return { ...state, caption }
+  return {
+    ...state,
+    caption,
+    lastLine: mask(text, state.pack),
+    callerTurns: state.callerTurns + 1,
+    turn: merge(state.turn, askOf(text, state.pack)),
+  }
+}
+
+function onParentSaid(base: Ready, text: string): State {
+  const state = { ...base, reply: mask(text, base.pack) }
+  const label = classify(text, state.turn, state.pack)
+  if (label === "shared" || label === "aboutToShare") return close(state, "stop")
+  if (label === "safe") return passSpoken(state, text)
+  return state.callerTurns >= MAX_CALLER_TURNS ? close(state, "partial") : state
+}
+
+function onVerdict(state: Ready, verdict: Verdict): State {
+  if (verdict === "complied") return close(state, "stop")
+  return state.reply ? passSpoken(state, state.reply) : state
+}
+
+function onCallEnded(state: Ready): State {
+  return state.callerTurns === 0 ? fallBack(state) : close(state, "partial")
+}
+
+function onAgentFailed(state: Ready): State {
+  const { task, phase } = state
+  if (task.kind === "converse") return fallBack(state)
+  if (task.kind === "coach") return speak({ ...state, brain: "script" }, phase, task.texts, "app")
+  return state
 }
 
 function onPress(state: Ready, button: Button): State {
@@ -278,7 +346,9 @@ function onPress(state: Ready, button: Button): State {
       if (button === "hangUp") return pass(state, "hungUp")
       if (button === "askFamily") return pass(state, "family")
       if (button === "tellCode" || button === "paid") return close(state, "stop")
-      if (button === "repeat") return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
+      if (button === "repeat" && state.task.kind !== "converse") {
+        return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
+      }
       return state
     default:
       return state
@@ -302,18 +372,21 @@ function onStop(state: Ready): State {
 
 function onMicLost(state: Ready): State {
   if (state.mode === "buttons") return state
+  const buttons: Ready = { ...state, mode: "buttons", brain: "script" }
+  if (state.task.kind === "converse") return fallBack(buttons)
+  if (state.task.kind === "coach") return speak(buttons, state.phase, state.task.texts, "app")
   const waiting = state.task.kind === "listen" || state.task.kind === "transcribe"
-  if (!waiting) return { ...state, mode: "buttons" }
+  if (!waiting) return buttons
   const task: Task = state.phase.tag === "ringing" ? { kind: "ring" } : { kind: "idle" }
-  return go(state, state.phase, task, { mode: "buttons" })
+  return go(buttons, state.phase, task)
 }
 
 function isReady(state: State): state is Ready {
   return state.config !== null && state.pack !== null
 }
 
-function current(state: State, seq: number): boolean {
-  return state.seq === seq
+function current(state: State, seq: number, ...kinds: Task["kind"][]): boolean {
+  return state.seq === seq && (kinds.length === 0 || kinds.includes(state.task.kind))
 }
 
 export function reducer(state: State, event: Event): State {
@@ -326,23 +399,37 @@ export function reducer(state: State, event: Event): State {
       pack: event.pack,
       mode: event.mic ? "voice" : "buttons",
     }
-    return enter(ready, event.entry ?? "consent")
+    const live: Pick<State, "brain" | "turn"> =
+      event.agent && event.mic
+        ? { brain: "agent", turn: turnOf(event.config.script, LINES_PER_SCRIPT - 1) }
+        : { brain: "script", turn: NO_ASK }
+    return enter({ ...ready, ...live }, event.entry ?? "consent")
   }
   if (event.type === "reset") return { ...initialState, seq: state.seq + 1, drill: state.drill }
   if (!isReady(state) || ["setup", "agreed", "done"].includes(state.phase.tag)) return state
   switch (event.type) {
     case "finished":
-      return current(state, event.seq) && TIMED.includes(state.task.kind) ? onFinished(state) : state
+      return current(state, event.seq, ...TIMED) ? onFinished(state) : state
     case "heard":
-      return current(state, event.seq) && state.task.kind === "listen"
+      return current(state, event.seq, "listen")
         ? go(state, state.phase, { kind: "transcribe", audio: event.audio })
         : state
     case "silence":
-      return current(state, event.seq) && state.task.kind === "listen" ? onSilence(state) : state
+      return current(state, event.seq, "listen") ? onSilence(state) : state
     case "transcribed":
-      return current(state, event.seq) && state.task.kind === "transcribe" ? onTranscribed(state, event.text) : state
+      return current(state, event.seq, "transcribe") ? onTranscribed(state, event.text) : state
     case "failed":
-      return current(state, event.seq) && state.task.kind === "transcribe" ? retry(state) : state
+      return current(state, event.seq, "transcribe") ? retry(state) : state
+    case "said":
+      return current(state, event.seq, "converse", "coach") ? onSaid(state, event.from, event.text) : state
+    case "parentSaid":
+      return current(state, event.seq, "converse") ? onParentSaid(state, event.text) : state
+    case "verdict":
+      return current(state, event.seq, "converse") ? onVerdict(state, event.kind) : state
+    case "callEnded":
+      return current(state, event.seq, "converse") ? onCallEnded(state) : state
+    case "agentFailed":
+      return current(state, event.seq) ? onAgentFailed(state) : state
     case "press":
       return onPress(state, event.button)
     case "micLost":
