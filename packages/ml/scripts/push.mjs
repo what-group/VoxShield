@@ -173,6 +173,10 @@ async function pushAgent(role, extra = {}) {
   const body = agentBody(role, await ensureVoice(role))
   body.platformSettings = { ...body.platformSettings, ...extra }
   const existing = await findAgent(role, body.name)
+  if (existing && (await blocked(existing))) {
+    console.log(`Left ${body.name} as it is while ElevenLabs blocks it`)
+    return existing
+  }
   if (existing) {
     await eleven.conversationalAi.agents.update(existing, body)
     console.log(`Updated ${body.name} (${existing})`)
