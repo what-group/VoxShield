@@ -22,6 +22,8 @@ const STATUS: Record<Task["kind"], string> = {
   coach: "your coach",
 }
 
+const LONG_CAPTION = 110
+
 function VoiceOff() {
   return (
     <p role="status" className="rounded-2xl bg-card p-4 text-[15px] text-pretty ring-1 ring-(--alarm)">
@@ -48,10 +50,17 @@ function Choices({ items, send }: { items: [Press, string, "default" | "primary"
 }
 
 function Caption({ state }: { state: State }) {
+  const long = (state.caption?.text.length ?? 0) > LONG_CAPTION
   return (
     <div aria-live="polite" className="flex flex-col gap-5">
       {state.caption && (
-        <p key={state.caption.text} className="font-(family-name:--font-display) text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.02] text-balance">
+        <p
+          key={long ? state.caption.from : state.caption.text}
+          className={cn(
+            "font-(family-name:--font-display) text-balance",
+            long ? "text-[1.75rem] leading-[1.15]" : "text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.02]",
+          )}
+        >
           {state.caption.text}
         </p>
       )}
