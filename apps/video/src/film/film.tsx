@@ -34,6 +34,8 @@ const RING = 1.6
 const AGREE = { top: 1276, left: 36, width: 172, height: 32 }
 const SETUP_SCROLL = 716
 const OTP = "the OTP is 4 8 2 1"
+const STAGE_Y = 486
+const DEVICE = 1.0
 
 const noop = () => {}
 
@@ -125,51 +127,51 @@ function Ground({ t }: { t: number }) {
 }
 
 const callKeys: Key[] = [
-  { t: 0, ...at(195, 175, 2.3, 1250) },
-  { t: RING, ...at(195, 300, 2.0, 1250), move: 0.01 },
-  { t: 2 * RING, ...at(250, 740, 2.1, 1250), move: 0.01 },
-  { t: 3 * RING, ...at(195, 422, 1.0, 1300), move: 0.01 },
+  { t: 0, ...at(195, 175, 2.3, 1440) },
+  { t: RING, ...at(195, 300, 2.0, 1440), move: 0.01 },
+  { t: 2 * RING, ...at(250, 740, 2.1, 1480), move: 0.01 },
+  { t: 3 * RING, ...at(195, 422, 1.0, 1380), move: 0.01 },
   { t: 4 * RING, ...at(195, 422, 1.05, 1420), move: 0.01 },
-  { t: M.accept + 0.25, ...at(195, 422, 1.12, 780), move: 0.7 },
-  { t: M.pass - 0.2, ...at(195, 422, 1.18, 780), move: 0.6 },
-  { t: M.twist - 0.3, ...at(195, 422, 1.18, 780, H + 760), move: 0.7 },
+  { t: M.accept + 0.25, ...at(195, 422, DEVICE, 780, STAGE_Y), move: 0.7 },
+  { t: M.pass - 0.2, ...at(195, 422, DEVICE, 780, STAGE_Y), move: 0.6 },
+  { t: M.twist - 0.3, ...at(195, 422, DEVICE, 780, H + 760), move: 0.7 },
 ]
 
 const setupKeys: Key[] = [
-  { t: 0, ...at(195, 422, 1.12, 1300, H + 760) },
-  { t: M.setup - 0.2, ...at(195, 422, 1.12, 1300), move: 0.7 },
-  { t: M.random - 0.4, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
+  { t: 0, ...at(195, 422, DEVICE, 1300, H + 760) },
+  { t: M.setup - 0.2, ...at(195, 422, DEVICE, 1300, STAGE_Y), move: 0.7 },
+  { t: M.random - 0.4, ...at(195, 422, DEVICE, 1300, -760), move: 0.6 },
 ]
 
 const ringKeys: Key[] = [
-  { t: 0, ...at(195, 422, 1.12, 1300, H + 760) },
-  { t: M.random - 0.4, ...at(195, 422, 1.12, 1300), move: 0.6 },
-  { t: M.caller - 0.5, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
+  { t: 0, ...at(195, 422, DEVICE, 1300, H + 760) },
+  { t: M.random - 0.4, ...at(195, 422, DEVICE, 1300, STAGE_Y), move: 0.6 },
+  { t: M.caller - 0.5, ...at(195, 422, DEVICE, 1300, -760), move: 0.6 },
 ]
 
 const showKeys: Key[] = [
-  { t: 0, ...at(195, 422, 1.12, 1300, H + 760) },
-  { t: M.caller - 0.3, ...at(195, 422, 1.12, 1300), move: 0.7 },
-  { t: M.givein - 0.4, ...at(195, 422, 1.12, 1300, -760), move: 0.6 },
+  { t: 0, ...at(195, 422, DEVICE, 1300, H + 760) },
+  { t: M.caller - 0.3, ...at(195, 422, DEVICE, 1300, STAGE_Y), move: 0.7 },
+  { t: M.givein - 0.4, ...at(195, 422, DEVICE, 1300, -760), move: 0.6 },
 ]
 
 const familyKeys: Key[] = [
-  { t: 0, ...at(195, 422, 1.16, 780, H + 760) },
-  { t: M.givein - 0.1, ...at(195, 422, 1.16, 780), move: 0.7 },
-  { t: M.referee - 0.4, ...at(195, 422, 1.16, 780, -760), move: 0.6 },
+  { t: 0, ...at(195, 422, DEVICE, 780, H + 760) },
+  { t: M.givein - 0.1, ...at(195, 422, DEVICE, 780, STAGE_Y), move: 0.7 },
+  { t: M.referee - 0.4, ...at(195, 422, DEVICE, 780, -760), move: 0.6 },
 ]
 
 const SHOW_AT = M.refusal2 + 5
 
 const deskKeys: Key[] = [
-  { t: 0, x: W / 2, y: H + 900, scale: 1.4 },
-  { t: M.referee - 0.3, x: W / 2, y: H / 2, scale: 1.4, move: 0.7 },
-  { t: M.typeEnd + 0.4, x: W / 2, y: H / 2 + 30, scale: 1.48, move: 1.2 },
-  { t: M.langs - 0.4, x: W / 2, y: -900, scale: 1.4, move: 0.6 },
+  { t: 0, x: W / 2, y: H + 900, scale: 1.22 },
+  { t: M.referee - 0.3, x: W / 2, y: STAGE_Y, scale: 1.22, move: 0.7 },
+  { t: M.typeEnd + 0.4, x: W / 2, y: STAGE_Y + 10, scale: 1.26, move: 1.2 },
+  { t: M.langs - 0.4, x: W / 2, y: -900, scale: 1.22, move: 0.6 },
 ]
 
-const LANG_SCALE = 0.86
-const LANG_Y = H / 2 + 60
+const LANG_SCALE = 0.82
+const LANG_Y = 500
 
 const hindiKeys: Key[] = [
   { t: 0, ...at(195, 422, LANG_SCALE, 700, H + 760) },

@@ -42,11 +42,11 @@ export function Intro({ t }: { t: number }) {
   const ring = Math.min(3, Math.floor(t / RING))
   const asking = t >= M.question
   const slam = progress(t, ring * RING + 0.05, 0.22, easeOut)
-  const question = progress(t, M.question + 0.05, 0.5, easeOut)
+  const question = progress(t, M.question + 0.02, 0.12, easeOut)
   return (
-    <div className="absolute top-0 bottom-0 left-[120px] flex w-[860px] flex-col justify-center">
+    <div className="absolute top-0 bottom-0 left-[120px] flex w-[720px] flex-col justify-center">
       {asking ? (
-        <p className={`${display} text-[124px] text-foreground`} style={{ clipPath: `inset(0 ${(1 - question) * 100}% 0 0)` }}>
+        <p className={`${display} text-[118px] text-foreground`} style={{ opacity: question }}>
           Who&apos;s calling your mother today?
         </p>
       ) : (
@@ -55,7 +55,7 @@ export function Intro({ t }: { t: number }) {
             unknown number, {ring === 3 ? "11:43 am" : "11:42 am"}
           </p>
           <p
-            className={`${display} text-[176px] text-(--alarm)`}
+            className={`${display} text-[150px] text-(--alarm)`}
             style={{ transform: `scale(${mix(1.25, 1, slam)})`, transformOrigin: "left center", opacity: clamp(slam * 3) }}
           >
             {CALLERS[ring]}
@@ -100,14 +100,14 @@ export function Tally({ t }: { t: number }) {
 export function Twist({ t }: { t: number }) {
   const show = span(t, M.twist, M.loss, 0.2)
   if (!show) return null
-  const first = progress(t, M.twist + 0.2, 0.7, easeInOut)
-  const second = progress(t, M.twist2, 0.7, easeInOut)
+  const first = progress(t, M.twist + 0.2, 0.15, easeOut)
+  const second = progress(t, M.twist2, 0.15, easeOut)
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 pb-24 text-center" style={{ opacity: show }}>
-      <p className={`${display} text-[168px] text-foreground`} style={{ clipPath: `inset(0 ${(1 - first) * 100}% 0 0)` }}>
+      <p className={`${display} text-[168px] text-foreground`} style={{ opacity: first }}>
         This call is fake
       </p>
-      <p className={`${display} text-[168px] text-(--alarm)`} style={{ clipPath: `inset(0 ${(1 - second) * 100}% 0 0)` }}>
+      <p className={`${display} text-[168px] text-(--alarm)`} style={{ opacity: second }}>
         The next one won&apos;t be
       </p>
     </div>
@@ -202,15 +202,15 @@ export function Reveal({ t }: { t: number }) {
   const show = span(t, M.reveal, M.setup, 0.2)
   if (!show) return null
   const mark = progress(t, M.reveal, 0.6, easeOut)
-  const word = progress(t, M.reveal + 0.35, 0.6, easeOut)
-  const line = progress(t, M.reveal + 1.6, 0.7, easeOut)
+  const word = progress(t, M.reveal + 0.3, 0.3, easeOut)
+  const line = progress(t, M.reveal + 1.6, 0.15, easeOut)
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-14 pb-24" style={{ opacity: show }}>
       <div className="flex items-center gap-8">
         <LogoMark className="size-40" style={{ transform: `scale(${mix(0.5, 1, mark)}) rotate(${mix(-16, 0, mark)}deg)`, opacity: mark }} />
         <Wordmark size={140} wipe={word} />
       </div>
-      <p className={`${display} max-w-[22ch] text-center text-[88px] text-foreground`} style={{ clipPath: `inset(0 ${(1 - line) * 100}% 0 0)` }}>
+      <p className={`${display} max-w-[22ch] text-center text-[88px] text-foreground`} style={{ opacity: line }}>
         Surprise scam calls that teach your parents to say no
       </p>
     </div>
@@ -290,10 +290,10 @@ export function Subtitles({ t }: { t: number }) {
   if (t < M.accept || (t >= M.twist && t < M.loss) || t >= M.lockup - 0.3) return null
   const caption = captionAt(t)
   if (!caption) return null
-  const enter = progress(t, caption.start, 0.2, easeOut)
+  const enter = progress(t, caption.start, 0.08, easeOut)
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[72px] z-30 flex justify-center px-[160px]" style={{ opacity: enter }}>
-      <p className="max-w-[1500px] rounded-2xl bg-black/70 px-8 py-4 text-center text-[44px] leading-tight font-medium text-balance text-white">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[30px] z-30 flex justify-center px-[160px]" style={{ opacity: enter }}>
+      <p className="max-w-[1600px] rounded-xl bg-black/80 px-7 py-3 text-center text-[38px] leading-tight font-medium text-white">
         {caption.text}
       </p>
     </div>
