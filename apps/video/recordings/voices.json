@@ -1,21 +1,30 @@
 {
   "model": "eleven_v4",
   "narrator": {
+    "name": "Harish",
+    "id": "iF4EGhdPrfeyzQw30TZJ",
+    "owner": "cb5acf823964fa976ba9b7014ff1f8230d1b6c8430edbe7e53ac6b1ab58d0ce8",
+    "settings": {
+      "stability": 0.42,
+      "similarity_boost": 0.8
+    }
+  },
+  "parent": {
+    "name": "Neha Lal",
+    "id": "TxRZ2581UTwvEZHpajup",
+    "owner": "276af5ffcac0fbc8608a449fb61ca5e6ba7a31d82d831b39895a73f46943c6b1",
+    "settings": {
+      "stability": 0.45,
+      "similarity_boost": 0.8
+    }
+  },
+  "app": {
     "name": "Nishi",
     "id": "7wlfJf72PCt9FjPj0Beg",
     "owner": "9d568089e7d2ef03147e942cfa29577d3be7ef67856f4074ed207f910a48f29d",
-    "settings": { "stability": 0.55, "similarity_boost": 0.8 }
-  },
-  "caller": {
-    "name": "Neel",
-    "id": "SQ8WYwlpzxrTbbuJgi38",
-    "owner": "160aac6f63afb66ad5e88dd7e3271dd69a16a6dbc3dfb2db4d09e55c1b308d65",
-    "settings": { "stability": 0.35, "similarity_boost": 0.8 }
-  },
-  "parent": {
-    "name": "Shayne",
-    "id": "vKnhz1CSirDNQVFqLbul",
-    "owner": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
-    "settings": { "stability": 0.45, "similarity_boost": 0.8 }
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.8
+    }
   }
 }

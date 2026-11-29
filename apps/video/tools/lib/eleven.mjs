@@ -38,11 +38,12 @@ export async function ensureVoice(role) {
   if (!voice) throw new Error(`no ${role} voice in recordings/voices.json`)
   if (!voice.owner) return voice.id
   const { voices } = await call("/voices?show_legacy=false")
-  const owned = voices.find((item) => item.voice_id === voice.id || item.name === `VoxShield ${role}`)
+  const name = `VoxShield ${role} ${voice.name}`
+  const owned = voices.find((item) => item.voice_id === voice.id || item.name === name)
   if (owned) return owned.voice_id
   const added = await call(`/voices/add/${voice.owner}/${voice.id}`, {
     method: "POST",
-    body: JSON.stringify({ new_name: `VoxShield ${role}` }),
+    body: JSON.stringify({ new_name: name }),
   })
   return added.voice_id
 }

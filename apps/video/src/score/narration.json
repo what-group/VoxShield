@@ -1,0 +1,196 @@
+{
+  "n-question": {
+    "duration": 2.72,
+    "captions": [
+      {
+        "start": 0,
+        "en": "Who's calling your mother today?"
+      }
+    ]
+  },
+  "n-twist": {
+    "duration": 5.84,
+    "captions": [
+      {
+        "start": 0,
+        "en": "This call was fake."
+      },
+      {
+        "start": 1.4,
+        "en": "VoxShield made it."
+      },
+      {
+        "start": 3.12,
+        "en": "But the next one won't be."
+      }
+    ]
+  },
+  "n-loss": {
+    "duration": 10.72,
+    "captions": [
+      {
+        "start": 0,
+        "en": "In 2024 alone, Indians lost ₹22,845 crore to cyber fraud."
+      },
+      {
+        "start": 6.84,
+        "en": "Many of these scams start with one ordinary phone call."
+      }
+    ]
+  },
+  "n-playbook": {
+    "duration": 17.12,
+    "captions": [
+      {
+        "start": 0,
+        "en": "And the playbook never changes."
+      },
+      {
+        "start": 3.04,
+        "en": "First, a name you trust."
+      },
+      {
+        "start": 8.84,
+        "en": "Then a deadline."
+      },
+      {
+        "start": 12.2,
+        "en": "Then a secret."
+      },
+      {
+        "start": 14.84,
+        "en": "And finally, the OTP."
+      }
+    ]
+  },
+  "n-practice": {
+    "duration": 7.04,
+    "captions": [
+      {
+        "start": 0,
+        "en": "Our parents have read plenty of warnings."
+      },
+      {
+        "start": 2.68,
+        "en": "But have they ever practised saying no to a confident voice?"
+      }
+    ]
+  },
+  "n-reveal": {
+    "duration": 4.56,
+    "captions": [
+      {
+        "start": 0,
+        "en": "That's why we built VoxShield."
+      },
+      {
+        "start": 2.59,
+        "en": "A fire drill for scam calls."
+      }
+    ]
+  },
+  "n-setup": {
+    "duration": 7.04,
+    "captions": [
+      {
+        "start": 0,
+        "en": "You set it up once, on your parent's phone."
+      },
+      {
+        "start": 3.48,
+        "en": "Pick a language, read them the consent line, done."
+      }
+    ]
+  },
+  "n-random": {
+    "duration": 5.92,
+    "captions": [
+      {
+        "start": 0,
+        "en": "Then, at any hour of the week, the phone rings."
+      },
+      {
+        "start": 3.96,
+        "en": "And the scam is random too."
+      }
+    ]
+  },
+  "n-caller": {
+    "duration": 10.48,
+    "captions": [
+      {
+        "start": 0,
+        "en": "The caller is an AI running on Gemini Live."
+      },
+      {
+        "start": 3.32,
+        "en": "A new name and a new town on every call."
+      },
+      {
+        "start": 5.8,
+        "en": "And more pressure after every no, like a real scammer."
+      }
+    ]
+  },
+  "n-givein": {
+    "duration": 2.56,
+    "captions": [
+      {
+        "start": 0,
+        "en": "But what if she gives in?"
+      }
+    ]
+  },
+  "n-stopped": {
+    "duration": 6.72,
+    "captions": [
+      {
+        "start": 0,
+        "en": "The call stops right there."
+      },
+      {
+        "start": 1.6,
+        "en": "Then it explains what a real scammer would have taken, and one rule to remember."
+      }
+    ]
+  },
+  "n-referee": {
+    "duration": 9.28,
+    "captions": [
+      {
+        "start": 0,
+        "en": "The AI never decides the result."
+      },
+      {
+        "start": 2.72,
+        "en": "Word rules check every reply, in every language."
+      },
+      {
+        "start": 5.96,
+        "en": "One digit of an OTP, and the call ends."
+      }
+    ]
+  },
+  "n-langs": {
+    "duration": 6.8,
+    "captions": [
+      {
+        "start": 0,
+        "en": "In English, Hindi and Kannada."
+      },
+      {
+        "start": 2.35,
+        "en": "Nothing is recorded, and every result reaches your phone."
+      }
+    ]
+  },
+  "n-end": {
+    "duration": 4.72,
+    "captions": [
+      {
+        "start": 0,
+        "en": "VoxShield. Practise on a fake call before the real one."
+      }
+    ]
+  }
+}
