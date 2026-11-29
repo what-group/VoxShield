@@ -67,7 +67,7 @@ function words(alignment) {
   return list
 }
 
-export async function speak({ role, text, lang = "en", file, timing }) {
+export async function speak({ role, text, lang = "en", file, timing, before, after }) {
   const voice = await ensureVoice(role)
   const settings = VOICES[role].settings ?? { stability: 0.45, similarity_boost: 0.8 }
   const body = {
@@ -76,6 +76,8 @@ export async function speak({ role, text, lang = "en", file, timing }) {
     voice_settings: settings,
     apply_text_normalization: "auto",
     ...(lang === "en" ? {} : { language_code: lang }),
+    ...(before ? { previous_text: before } : {}),
+    ...(after ? { next_text: after } : {}),
   }
   const result = await call(`/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_128`, {
     method: "POST",

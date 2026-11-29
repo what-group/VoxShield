@@ -11,7 +11,7 @@
       {
         "start": 0,
         "id": "n-question-en-0",
-        "duration": 2.056896
+        "duration": 2.388479
       }
     ]
   },
@@ -35,17 +35,17 @@
       {
         "start": 0,
         "id": "n-twist-en-0",
-        "duration": 1.253438
+        "duration": 1.236375
       },
       {
         "start": 1.4,
         "id": "n-twist-en-1",
-        "duration": 0.808708
+        "duration": 0.780833
       },
       {
         "start": 3.12,
         "id": "n-twist-en-2",
-        "duration": 2.137896
+        "duration": 2.066833
       }
     ]
   },
@@ -65,12 +65,12 @@
       {
         "start": 0,
         "id": "n-loss-en-0",
-        "duration": 5.602354
+        "duration": 5.5745
       },
       {
         "start": 6.84,
         "id": "n-loss-en-1",
-        "duration": 2.565042
+        "duration": 2.614292
       }
     ]
   },
@@ -102,27 +102,27 @@
       {
         "start": 0,
         "id": "n-playbook-en-0",
-        "duration": 2.899646
+        "duration": 2.872292
       },
       {
         "start": 3.04,
         "id": "n-playbook-en-1",
-        "duration": 5.657583
+        "duration": 5.630563
       },
       {
         "start": 8.84,
         "id": "n-playbook-en-2",
-        "duration": 2.864896
+        "duration": 3.021313
       },
       {
         "start": 12.2,
         "id": "n-playbook-en-3",
-        "duration": 2.30125
+        "duration": 2.472604
       },
       {
         "start": 14.84,
         "id": "n-playbook-en-4",
-        "duration": 2.304333
+        "duration": 2.410375
       }
     ]
   },
@@ -142,12 +142,12 @@
       {
         "start": 0,
         "id": "n-reveal-en-0",
-        "duration": 1.779792
+        "duration": 1.839563
       },
       {
         "start": 2.59,
         "id": "n-reveal-en-1",
-        "duration": 1.922854
+        "duration": 1.961958
       }
     ]
   },
@@ -167,12 +167,12 @@
       {
         "start": 0,
         "id": "n-setup-en-0",
-        "duration": 2.078625
+        "duration": 2.132542
       },
       {
         "start": 3.48,
         "id": "n-setup-en-1",
-        "duration": 2.466125
+        "duration": 2.795229
       }
     ]
   },
@@ -192,12 +192,12 @@
       {
         "start": 0,
         "id": "n-random-en-0",
-        "duration": 3.547771
+        "duration": 3.742396
       },
       {
         "start": 3.96,
         "id": "n-random-en-1",
-        "duration": 2.103917
+        "duration": 2.0915
       }
     ]
   },
@@ -221,17 +221,17 @@
       {
         "start": 0,
         "id": "n-caller-en-0",
-        "duration": 3.177438
+        "duration": 3.152083
       },
       {
         "start": 3.32,
         "id": "n-caller-en-1",
-        "duration": 1.76825
+        "duration": 1.875021
       },
       {
         "start": 5.8,
         "id": "n-caller-en-2",
-        "duration": 4.833458
+        "duration": 4.810021
       }
     ]
   },
@@ -247,7 +247,7 @@
       {
         "start": 0,
         "id": "n-givein-en-0",
-        "duration": 1.576313
+        "duration": 1.921583
       }
     ]
   },
@@ -267,12 +267,12 @@
       {
         "start": 0,
         "id": "n-stopped-en-0",
-        "duration": 0.821229
+        "duration": 0.910042
       },
       {
         "start": 1.6,
         "id": "n-stopped-en-1",
-        "duration": 3.414833
+        "duration": 3.743917
       }
     ]
   },
@@ -296,17 +296,17 @@
       {
         "start": 0,
         "id": "n-referee-en-0",
-        "duration": 2.31375
+        "duration": 2.246688
       },
       {
         "start": 2.72,
         "id": "n-referee-en-1",
-        "duration": 2.530042
+        "duration": 2.464188
       },
       {
         "start": 5.96,
         "id": "n-referee-en-2",
-        "duration": 2.408042
+        "duration": 2.495375
       }
     ]
   },
@@ -326,12 +326,12 @@
       {
         "start": 0,
         "id": "n-langs-en-0",
-        "duration": 2.2085
+        "duration": 2.1835
       },
       {
         "start": 2.35,
         "id": "n-langs-en-1",
-        "duration": 3.496604
+        "duration": 3.851917
       }
     ]
   },
@@ -347,7 +347,7 @@
       {
         "start": 0,
         "id": "n-end-en-0",
-        "duration": 4.103833
+        "duration": 4.063708
       }
     ]
   }
