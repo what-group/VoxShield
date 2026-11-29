@@ -2,7 +2,6 @@
   "lang": "en",
   "reviewed": true,
   "lines": {
-    "consent": "This is a practice call, so never say a real code. The caller is a computer, and an online voice service hears what you say. VoxShield saves none of it. Shall we start?",
     "surprise": "Practice scam calls will ring this phone at surprise times this week. Never say a real code. The caller is a computer, and an online voice service hears what you say. VoxShield saves none of it. Do you agree?",
     "scripts": {
       "kyc": [
@@ -39,13 +38,9 @@
     "pass": "Well done. That was the right thing to do.",
     "stop": "Let's stop here. This was practice, but a real caller could now take your money. If you ever lose money this way, call 1930.",
     "partial": "Practice over. Next time, hang up.",
-    "hello": "Hello? Can you hear me?",
-    "retry": "Sorry, say that again?"
+    "hello": "Hello? Can you hear me?"
   },
   "commands": {
-    "yes": ["i agree", "yes", "yeah", "yep", "ok", "okay", "sure", "start", "go ahead"],
-    "no": ["no", "nope", "not now", "don't start"],
-    "hello": ["hello", "hi", "hey", "who is this", "who is calling", "speaking"],
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
   },
   "keywords": {
@@ -114,7 +109,17 @@
       "1930",
       "fraud",
       "scam",
-      "fake"
+      "fake",
+      "lying",
+      "liar",
+      "don't believe",
+      "not believe",
+      "go to the branch",
+      "visit the branch",
+      "go to the office",
+      "go there myself",
+      "won't send",
+      "not sending"
     ],
     "call": ["call", "dial", "phone", "ring"],
     "you": ["you", "your", "yours"],
