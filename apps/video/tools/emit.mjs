@@ -8,10 +8,12 @@ const server = await createServer({ root, configFile: join(root, "vite.config.ts
 const { CUES, DURATION } = await server.ssrLoadModule("/src/score/score.ts")
 await server.close()
 
-const TRACK = { music: 4, call: 1, reply: 2, sfx: 3, ambience: 5, voice: 6 }
+const TRACK = { music: 4, call: 1, reply: 2, sfx: 3, ambience: 5, voice: 6, "voice-en": 6 }
+const NARRATION = process.env.NARRATION === "en" ? "voice-en" : "voice"
+const SKIP = NARRATION === "voice" ? "voice-en" : "voice"
 const seconds = (value) => String(Math.round(value * 1000) / 1000)
 
-const audio = CUES.map((cue, index) => {
+const audio = CUES.filter((cue) => cue.kind !== SKIP).map((cue, index) => {
   const attributes = [
     `id="${cue.kind}-${String(index).padStart(2, "0")}-${cue.id}"`,
     `class="clip"`,
@@ -60,4 +62,4 @@ ${audio}
 `
 
 writeFileSync(join(root, "film/index.html"), html)
-console.log(`film/index.html: ${CUES.length} audio clips, ${DURATION}s`)
+console.log(`film/index.html: ${CUES.filter((cue) => cue.kind !== SKIP).length} audio clips, ${DURATION}s, ${NARRATION === "voice" ? "Hinglish" : "English"} narration`)

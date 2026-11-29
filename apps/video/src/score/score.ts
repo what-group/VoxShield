@@ -6,7 +6,7 @@ import durations from "./durations.json"
 import live from "./live.json"
 import narration from "./narration.json"
 
-export type CueKind = "call" | "reply" | "sfx" | "ambience" | "music" | "voice"
+export type CueKind = "call" | "reply" | "sfx" | "ambience" | "music" | "voice" | "voice-en"
 export type Cue = {
   id: string
   src: string
@@ -20,7 +20,11 @@ export type Cue = {
 }
 export type Caption = { start: number; end: number; text: string }
 type Turn = { id: string; text: string; duration: number }
-type Narration = { duration: number; captions: { start: number; en: string }[] }
+type Narration = {
+  duration: number
+  captions: { start: number; en: string }[]
+  english: { start: number; id: string; duration: number }[]
+}
 type Timed = { t: number; make: (state: State) => Event }
 export type Snapshot = { t: number; state: State }
 
@@ -57,7 +61,15 @@ const marks: Record<string, number> = {}
 const talking: [number, number][] = []
 let t = 0
 
-const FOLDER: Record<CueKind, string> = { call: "call", reply: "call", sfx: "sfx", ambience: "sfx", music: "music", voice: "voice" }
+const FOLDER: Record<CueKind, string> = {
+  call: "call",
+  reply: "call",
+  sfx: "sfx",
+  ambience: "sfx",
+  music: "music",
+  voice: "voice",
+  "voice-en": "voice",
+}
 
 function cue(id: string, kind: CueKind, at: number, options: Partial<Pick<Cue, "volume" | "trim" | "duration" | "fadeIn" | "fadeOut">> = {}) {
   const ext = kind === "music" || ["tap", "whoosh", "impact"].includes(id) ? "mp3" : "wav"
@@ -80,7 +92,7 @@ function cue(id: string, kind: CueKind, at: number, options: Partial<Pick<Cue, "
 const sfx = (id: string, at: number, volume = 0.5) => cue(id, "sfx", at, { volume })
 
 function narrate(id: string, at: number, from = 0, to?: number): { start: number; end: number; at: (index: number) => number } {
-  const { duration, captions: lines } = script(id)
+  const { duration, captions: lines, english } = script(id)
   const last = to ?? lines.length - 1
   const trim = lines[from]?.start ?? 0
   const stop = lines[last + 1]?.start ?? duration
@@ -90,24 +102,28 @@ function narrate(id: string, at: number, from = 0, to?: number): { start: number
     if (!line) continue
     const end = (lines[index + 1]?.start ?? duration) - trim
     captions.push({ start: at + line.start - trim, end: at + Math.min(end, stop - trim), text: line.en })
+    const spoken = english[index]
+    if (spoken) cue(spoken.id, "voice-en", at + spoken.start - trim, { volume: 1 })
   }
   return { start: at, end: at + stop - trim, at: (index) => at + (lines[index]?.start ?? 0) - trim }
-}
-
-function bed(id: string, from: number, to: number, volume: number) {
-  const clip = length(id)
-  for (let at = from; at < to; at += clip) {
-    cue(id, "ambience", at, { volume, duration: Math.min(clip, to - at), fadeIn: at === from ? 0.4 : 0, fadeOut: at + clip >= to ? 0.8 : 0 })
-  }
 }
 
 function music(id: string, startsAt: number, from: number, to: number, volume: number, fadeIn = 0.6, fadeOut = 0.6) {
   cue(id, "music", from, { trim: from - startsAt, duration: to - from, volume, fadeIn, fadeOut })
 }
 
+function under(id: string, from: number, duration: number, volume: number) {
+  const clip = length(id)
+  const trim = (from * 7.3) % Math.max(0.1, clip - duration - 0.5)
+  cue(id, "ambience", from, { trim, duration: Math.min(duration, clip - trim), volume, fadeIn: 0.15, fadeOut: 0.25 })
+}
+
 class Drill {
   events: Timed[] = []
-  constructor(readonly name: string) {}
+  constructor(
+    readonly name: string,
+    readonly sides: { caller: string; parent: string } = { caller: "bed-kyc", parent: "bed-home" },
+  ) {}
 
   at(when: number, make: Timed["make"]) {
     this.events.push({ t: when, make })
@@ -120,6 +136,7 @@ class Drill {
   caller(turn: Turn, options: { volume?: number; duration?: number; fadeOut?: number } = {}) {
     const duration = options.duration ?? turn.duration
     cue(turn.id, "call", t, { volume: options.volume ?? 1, duration, fadeOut: options.fadeOut ?? 0 })
+    under(this.sides.caller, t - 0.1, duration + 0.3, 0.7)
     talking.push([t, t + duration])
     const words = turn.text.split(" ")
     const speaking = Math.min(duration, turn.duration) * 0.92
@@ -134,6 +151,7 @@ class Drill {
   parent(id: string, text: string) {
     t += GAP
     cue(id, "reply", t)
+    under(this.sides.parent, t - 0.15, length(id) + 0.35, 0.45)
     t += length(id)
     this.at(t + 0.15, (state) => ({ type: "parentSaid", seq: state.seq, text }))
     t += GAP
@@ -173,7 +191,7 @@ sfx("tap", marks.accept, 0.6)
 t = marks.accept
 
 const english = turns("live-kyc")
-const call = new Drill("call")
+const call = new Drill("call", { caller: "bed-kyc", parent: "bed-home" })
 call.start({ lang: "en", slow: false, script: "kyc" })
 t += 0.6
 marks.callStart = t
@@ -189,7 +207,6 @@ t = marks.pass + 0.4
 cue("app-pass", "call", t, { volume: 0.9 })
 t += length("app-pass")
 call.finished()
-bed("bed-kyc", marks.callStart - 0.3, marks.pass + 0.2, 0.55)
 t += 0.8
 
 const SCORE_AT = t
@@ -243,14 +260,13 @@ marks.givein = t
 t = narrate("n-givein", t).end + 0.3
 
 const familyTurns = turns("live-family")
-const family = new Drill("family")
+const family = new Drill("family", { caller: "bed-family", parent: "bed-home" })
 family.start({ lang: "en", slow: false, script: "family" }, t - 0.2)
 marks.familyStart = t
 family.caller(familyTurns[1]!)
 family.parent("live-family-parent-2", FAMILY_REPLIES[0]!)
 marks.stop = t - GAP + 0.15
 sfx("impact", marks.stop, 0.4)
-bed("bed-family", marks.familyStart - 0.3, marks.stop + 0.3, 0.5)
 const stopped = narrate("n-stopped", marks.stop + 0.9)
 t = stopped.end + 0.3
 family.finished(t)
@@ -265,9 +281,9 @@ marks.langs = t
 const langs = narrate("n-langs", t + 0.3, 0, 0)
 const hindiTurn = turns("live-hi")[0]!
 const kannadaTurn = turns("live-kn")[0]!
-const hindi = new Drill("hindi")
+const hindi = new Drill("hindi", { caller: "bed-power", parent: "bed-home" })
 hindi.start({ lang: "hi", slow: false, script: "power" }, t - 1)
-const kannada = new Drill("kannada")
+const kannada = new Drill("kannada", { caller: "bed-arrest", parent: "bed-home" })
 kannada.start({ lang: "kn", slow: false, script: "arrest" }, t - 1)
 t = langs.end + 0.3
 marks.hindi = t
@@ -282,7 +298,7 @@ t = narrate("n-langs", t, 1).end + 0.6
 marks.end = t
 marks.lockup = t + 0.2
 narrate("n-end", t + 0.9)
-t += 0.9 + length("n-end") + 1.8
+t += 0.9 + length("n-end") + 1.2
 marks.done = t
 
 export const DURATION = Math.ceil(t * 10) / 10

@@ -6,16 +6,19 @@
   "scripts": {
     "dev": "vite",
     "voices": "node tools/find-voices.mjs",
-    "audio": "node tools/narration.mjs && node tools/call-audio.mjs",
+    "audio": "node tools/narration.mjs && node tools/caller-voice.mjs && node tools/call-audio.mjs",
     "build": "vite build && node tools/emit.mjs",
     "check": "cd film && npx -y hyperframes@0.9.104 check",
     "preview": "cd film && npx -y hyperframes@0.9.104 preview",
     "snapshot": "cd film && npx -y hyperframes@0.9.104 snapshot --review",
     "render": "cd film && npx -y hyperframes@0.9.104 render -q delivery -o renders/voxshield-demo.mp4",
-    "video": "pnpm audio && pnpm build && pnpm render",
+    "video": "pnpm audio && pnpm build && pnpm render && pnpm render:en && pnpm dual",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "calls": "node tools/live-call.mjs"
+    "calls": "node tools/live-call.mjs",
+    "render:en": "NARRATION=en node tools/emit.mjs && cd film && npx -y hyperframes@0.9.104 render -q delivery -o renders/voxshield-demo-en.mp4 && cd .. && node tools/emit.mjs",
+    "dual": "node tools/dual-audio.mjs",
+    "caller": "node tools/caller-voice.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
