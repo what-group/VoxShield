@@ -1,15 +1,8 @@
-import {
-  AGENT_IDS,
-  api,
-  client,
-  json,
-  read,
-  writeEnv,
-  writeJson,
-} from "./lib.mjs"
+import { AGENT_IDS, api, client, json, writeEnv, writeJson } from "./lib.mjs"
 
 const { parsePack } = await import("@workspace/drill/pack")
 const { callerSession, languageName } = await import("../src/session.ts")
+const { CALLER_PROMPT, COACH_PROMPT } = await import("../src/prompts.ts")
 
 const START_TIMEOUT_MS = 10_000
 
@@ -153,7 +146,8 @@ async function ensureTests(toolIds) {
 function agentBody(role, voiceId) {
   const body = json(`agents/${role}.json`)
   const { stability, similarityBoost } = voices[role]
-  body.conversationConfig.agent.prompt.prompt = read(`agents/${role}.md`)
+  const prompts = { caller: CALLER_PROMPT, coach: COACH_PROMPT }
+  body.conversationConfig.agent.prompt.prompt = prompts[role]
   body.conversationConfig.tts = {
     modelId: voices.model,
     voiceId,

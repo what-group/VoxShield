@@ -9,6 +9,8 @@ import caller from "../agents/caller.json" with { type: "json" }
 import coach from "../agents/coach.json" with { type: "json" }
 import voices from "../agents/voices.json" with { type: "json" }
 import dataset from "../data/hinglish.json" with { type: "json" }
+import { liveCaller, LIVE_LANGS } from "./live"
+import { CALLER_PROMPT, COACH_PROMPT } from "./prompts"
 import { callerSession, coachSession, EXAMPLE_COUNT } from "./session"
 
 const read = (path: string) =>
@@ -32,9 +34,7 @@ describe.each(voices.languages)("sessions in %s", (lang) => {
   test.each(SCRIPT_IDS)("fill every caller variable for %s", (script) => {
     const session = callerSession({ script, slow: false }, pack(lang), 1)
     const supplied = Object.keys(session.dynamicVariables)
-    expect(supplied).toEqual(
-      expect.arrayContaining(variables(read("../agents/caller.md")))
-    )
+    expect(supplied).toEqual(expect.arrayContaining(variables(CALLER_PROMPT)))
     expect(supplied.sort()).toEqual(
       Object.keys(
         caller.conversationConfig.agent.dynamicVariables
@@ -50,9 +50,7 @@ describe.each(voices.languages)("sessions in %s", (lang) => {
   test("fill every coach variable", () => {
     const session = coachSession(debrief, true, pack(lang))
     const supplied = Object.keys(session.dynamicVariables)
-    expect(supplied).toEqual(
-      expect.arrayContaining(variables(read("../agents/coach.md")))
-    )
+    expect(supplied).toEqual(expect.arrayContaining(variables(COACH_PROMPT)))
     expect(supplied.sort()).toEqual(
       Object.keys(
         coach.conversationConfig.agent.dynamicVariables
@@ -87,4 +85,14 @@ test("dataset lines that mention an OTP read as asking for a code", () => {
   const asking = lines.filter((line) => /otp/i.test(line))
   expect(asking.length).toBeGreaterThan(0)
   for (const line of asking) expect(askOf(line, pack("hi")).asksCode).toBe(true)
+})
+
+describe.each(LIVE_LANGS)("the live caller in %s", (lang) => {
+  test.each(SCRIPT_IDS)("gets a full instruction for %s", (script) => {
+    const { config } = liveCaller({ script, slow: false }, pack(lang), 1)
+    expect(config.systemInstruction).not.toContain("{{")
+    expect(config.systemInstruction).toContain(
+      pack(lang).lines.scripts[script][0]
+    )
+  })
 })
