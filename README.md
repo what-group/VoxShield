@@ -26,7 +26,7 @@ mise run dev
 
 Open http://localhost:3000/drill and tap **Call me now**. The microphone only works on `localhost` or HTTPS.
 
-Or run it in Docker, with no keys needed to start:
+Or run only the site in Docker, which needs no keys, mise or Typst to start:
 
 ```bash
 docker compose up --build
