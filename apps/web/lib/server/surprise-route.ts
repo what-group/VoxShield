@@ -1,18 +1,10 @@
-import { clientIp, readCapped, reply } from "@/lib/server/http"
+import { clientIp, json, readCapped, reply } from "@/lib/server/http"
 import { createLimiter } from "@/lib/server/ratelimit"
 import type { Surprise } from "@/lib/server/surprise"
 import { surpriseService } from "@/lib/server/surprise-service"
 
 const MAX_BYTES = 4096
 const limiter = createLimiter(process.env, "voxshield:surprise")
-
-export function json(raw: string): unknown {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
 
 export function surpriseRoute<T>(
   parse: (body: unknown) => T | null,

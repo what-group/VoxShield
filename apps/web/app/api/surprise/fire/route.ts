@@ -1,8 +1,7 @@
 import { Receiver } from "@upstash/qstash"
 
-import { readCapped, reply } from "@/lib/server/http"
+import { json, readCapped, reply } from "@/lib/server/http"
 import { parseJob } from "@/lib/server/surprise-input"
-import { json } from "@/lib/server/surprise-route"
 import { surpriseService } from "@/lib/server/surprise-service"
 
 const MAX_BYTES = 1024
