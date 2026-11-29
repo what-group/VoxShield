@@ -20,10 +20,7 @@ registerHooks({
 
 if (existsSync(WEB_ENV)) process.loadEnvFile(WEB_ENV)
 
-export const AGENT_IDS = {
-  caller: "ELEVENLABS_CALLER_AGENT_ID",
-  coach: "ELEVENLABS_COACH_AGENT_ID",
-}
+export const AGENT_IDS = { coach: "ELEVENLABS_COACH_AGENT_ID" }
 
 export const read = (path) => readFileSync(join(root, path), "utf8")
 export const json = (path) => JSON.parse(read(path))
