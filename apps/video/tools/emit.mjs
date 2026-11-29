@@ -8,7 +8,7 @@ const server = await createServer({ root, configFile: join(root, "vite.config.ts
 const { CUES, DURATION } = await server.ssrLoadModule("/src/score/score.ts")
 await server.close()
 
-const TRACK = { music: 4, voice: 1, call: 2, reply: 2, sfx: 3, ambience: 5 }
+const TRACK = { music: 4, call: 1, reply: 2, sfx: 3, ambience: 5 }
 const seconds = (value) => String(Math.round(value * 1000) / 1000)
 
 const audio = CUES.map((cue, index) => {
@@ -20,7 +20,8 @@ const audio = CUES.map((cue, index) => {
     `data-duration="${seconds(cue.duration)}"`,
     cue.trim ? `data-media-start="${seconds(cue.trim)}"` : "",
     `data-volume="${cue.volume}"`,
-    cue.kind === "music" ? `data-fade-in="1.5" data-fade-out="3"` : cue.kind === "ambience" ? `data-fade-in="0.3" data-fade-out="0.8"` : "",
+    cue.fadeIn ? `data-fade-in="${cue.fadeIn}"` : "",
+    cue.fadeOut ? `data-fade-out="${cue.fadeOut}"` : "",
     `data-track-index="${TRACK[cue.kind]}"`,
   ].filter(Boolean)
   return `      <audio ${attributes.join(" ")}></audio>`
