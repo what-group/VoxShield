@@ -14,14 +14,14 @@ for (const file of [hinglish, english]) {
 
 execFileSync("ffmpeg", [
   "-y", "-loglevel", "error",
-  "-i", hinglish,
   "-i", english,
+  "-i", hinglish,
   "-map", "0:v", "-map", "0:a", "-map", "1:a",
   "-c", "copy",
-  "-metadata:s:a:0", "language=hin", "-metadata:s:a:0", "title=Hinglish",
-  "-metadata:s:a:1", "language=eng", "-metadata:s:a:1", "title=English",
+  "-metadata:s:a:0", "language=eng", "-metadata:s:a:0", "title=English",
+  "-metadata:s:a:1", "language=hin", "-metadata:s:a:1", "title=Hinglish",
   "-disposition:a:0", "default", "-disposition:a:1", "0",
   "-movflags", "+faststart",
   out,
 ])
-console.log(`Wrote ${out} with Hinglish and English audio`)
+console.log(`Wrote ${out} with English and Hinglish audio`)
