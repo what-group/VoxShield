@@ -3,7 +3,7 @@
 import * as React from "react"
 
 type Usage = { used: number; limit: number; remaining: number }
-type CreditUsage = { total: Usage; production: Usage }
+type CreditUsage = { total: Usage | null; production: Usage }
 
 const number = new Intl.NumberFormat("en-US")
 
@@ -54,6 +54,11 @@ export function CreditsLeft({ floating = false }: { floating?: boolean }) {
               style={{ width: `${Math.min(100, (usage.production.used / usage.production.limit) * 100)}%` }}
             />
           </div>
+          {usage.production.remaining === 0 ? (
+            <p role="status" className="text-xs text-muted-foreground">
+              Calls still work. The phone reads its lines in this device&apos;s own voice until credits reset.
+            </p>
+          ) : null}
         </>
       ) : (
         <p role="status" className="text-xs text-muted-foreground">Credit usage is temporarily unavailable.</p>

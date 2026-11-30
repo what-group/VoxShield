@@ -53,9 +53,9 @@ export async function releaseProductionCharacters(characters: number): Promise<v
 }
 
 export async function creditUsage() {
-  const [totalUsed, productionUsed] = await Promise.all([elevenCharacterCount(), productionCharactersUsed()])
+  const [total, productionUsed] = await Promise.all([elevenCharacterCount().catch(() => null), productionCharactersUsed()])
   return {
-    total: { used: totalUsed, limit: totalCharacterLimit(), remaining: Math.max(0, totalCharacterLimit() - totalUsed) },
+    total: total === null ? null : { used: total, limit: totalCharacterLimit(), remaining: Math.max(0, totalCharacterLimit() - total) },
     production: {
       used: productionUsed,
       limit: productionCharacterLimit(),
