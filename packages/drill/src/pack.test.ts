@@ -9,8 +9,8 @@ describe("language packs", () => {
     expect(Object.values(pack.lines.scripts).every((lines) => lines.length === 4)).toBe(true)
   })
 
-  test("production offers only the reviewed languages", () => {
-    expect(visible(Object.values(packs), true).map((pack) => pack.lang)).toEqual(["en"])
+  test("production offers every reviewed language", () => {
+    expect(visible(Object.values(packs), true).map((pack) => pack.lang)).toEqual(["en", "hi", "kn"])
   })
 
   test("rejects a missing line", () => {
@@ -29,6 +29,6 @@ describe("language packs", () => {
 
   test("production lists only reviewed packs", () => {
     const reviewed = { ...packs.en, reviewed: true }
-    expect(visible([reviewed, packs.hi], true)).toEqual([reviewed])
+    expect(visible([reviewed, { ...packs.hi, reviewed: false }], true)).toEqual([reviewed])
   })
 })
