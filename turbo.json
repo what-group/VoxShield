@@ -29,7 +29,13 @@
         "ELEVENLABS_API_KEY",
         "ELEVENLABS_CALLER_AGENT_ID",
         "ELEVENLABS_COACH_AGENT_ID",
-        "GEMINI_API_KEY"
+        "GEMINI_API_KEY",
+        "IS_PRODUCTION",
+        "ELEVENLABS_TOTAL_CREDIT_LIMIT",
+        "ELEVENLABS_PRODUCTION_CREDIT_LIMIT",
+        "NEXT_PUBLIC_SITE_URL",
+        "VERCEL_PROJECT_PRODUCTION_URL",
+        "PORT"
       ]
     },
     "lint": {
