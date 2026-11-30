@@ -1,4 +1,4 @@
-import { AGENT_IDS, api, client, json, writeEnv, writeJson } from "./lib.mjs"
+import { AGENT_IDS, api, client, json, WEB_ENV, writeEnv, writeJson } from "./lib.mjs"
 
 const { COACH_PROMPT } = await import("../src/prompts.ts")
 
@@ -105,5 +105,5 @@ if (problem) {
   console.error(`The coach agent cannot start a call. ${problem}`)
   if (await blocked(coach)) console.error("ElevenLabs safety review has blocked it. Ask their support to review the agent")
 } else {
-  console.log("Wrote the coach agent ID to apps/web/.env.local")
+  console.log(`Wrote the coach agent ID to ${WEB_ENV}`)
 }

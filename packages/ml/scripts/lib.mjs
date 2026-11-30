@@ -1,11 +1,11 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { registerHooks } from "node:module"
-import { dirname, join } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const WEB_ENV = join(root, "../../apps/web/.env.local")
+export const WEB_ENV = resolve(root, "../..", process.env.ENV_FILE ?? "apps/web/.env.local")
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -52,7 +52,7 @@ export function client() {
   const apiKey = process.env.ELEVENLABS_API_KEY
   if (!apiKey)
     throw new Error(
-      "ELEVENLABS_API_KEY is not set. Add it to apps/web/.env.local"
+      `ELEVENLABS_API_KEY is not set. Add it to ${WEB_ENV}`
     )
   return new ElevenLabsClient({ apiKey })
 }

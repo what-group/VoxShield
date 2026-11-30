@@ -68,6 +68,8 @@ Nothing is needed to start. Each key turns on more, and `/drill` lists the ones 
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Surprise calls and rate limits live in the server's memory |
 | `QSTASH_TOKEN`, `QSTASH_URL`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | Surprise calls are timed inside the server |
 
+To keep dev and production apart on one ElevenLabs account, make two API keys, each with its own credit limit, and give the production host the production key. Both keys can share one coach agent. Give each key read access to User, or the credit check fails. To move production to another account, create its coach agent with `ENV_FILE=apps/web/.env.production.local pnpm --filter @workspace/ml agents:push`, which reads the key from that file and writes the agent ID back to it.
+
 Docker and `pnpm dev` keep one server running, so memory and timers are enough. Upstash Redis and QStash are only for serverless hosting such as Vercel, where nothing stays in memory between requests.
 
 ## Layout
