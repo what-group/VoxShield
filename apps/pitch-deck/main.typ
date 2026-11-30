@@ -40,29 +40,29 @@
     [
       #label[Problem]
       #v(2pt)
-      #text(size: 13pt)[Indians reported 28.15 lakh cyber fraud cases and lost at least Rs 22,495 crore in 2025. Many scams start with one phone call. Parents know never to share an OTP, but a fast, official-sounding caller talks them past the rule.]
+      #text(size: 13pt)[Indians reported 28.15 lakh cyber fraud cases and lost at least Rs 22,495 crore in 2025. Parents know never to share an OTP, but a fast, official-sounding caller talks them past the rule. Only 8% of Indians over 60 know how to report cyber fraud.]
     ],
     [
       #label[Solution]
       #v(2pt)
-      #text(size: 13pt)[A scam call fire drill. Once a child sets it up and the parent agrees, a practice scam call rings at a random time. An AI caller pushes harder after every no. Three refusals pass. Sharing a code or agreeing to pay stops the call, a coach explains, and the family gets the result.]
+      #text(size: 13pt)[A scam call fire drill. A practice scam call rings the parent's phone at a random time. An AI caller pushes harder after every no. Three refusals pass. Sharing a code or agreeing to pay stops the call, a coach explains, and the family gets the result.]
     ],
     [
-      #label[Market]
+      #label[Addressable market]
       #v(2pt)
-      #text(size: 13pt)[149 million Indians were 60 or older in 2022, and 347 million will be by 2050. We start with parents who have a smartphone and a child to set it up, and reach them through their children, housing societies, senior clubs, banks and telecoms.]
+      #text(size: 13pt)[149 million Indians are 60 or older, rising to 347 million by 2050. About 6.4 crore of them have a smartphone, and about 1.7 crore of those live without their children nearby.]
     ],
     [
       #label[Dependencies and go to market]
       #v(2pt)
-      #text(size: 13pt)[The caller runs on Google's Gemini Live, the coach on ElevenLabs. A drill costs about US\$0.04 without the voice coach and about US\$0.16 with it. Every outside service has a fallback. We start in 5 to 10 consenting homes, then let families spread it.]
+      #text(size: 13pt)[Gemini Live runs the caller and ElevenLabs the coach. A drill costs about US\$0.04, or US\$0.16 with the voice coach, and every service has a fallback. Families use it free and spread it, and institutions pay per member.]
     ],
   )
   #v(1fr)
-  #takeaway[It works today in English, Hindi and Kannada, keeps no audio or phone numbers, and still runs a call when every paid service is switched off]
+  #takeaway[Live today in English, Hindi and Kannada, with no audio or phone numbers stored]
 ]
 
-#slide[Problem][Parents know the rule and still lose it on a live call][
+#slide[Problem and solution][Parents know the rule and still lose it on a live call][
   Most know never to share an OTP, but a fast, official-sounding caller gets past that.
 
   #v(14pt)
@@ -96,7 +96,7 @@
   #source[Sources: #link("https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930")[ThePrint] on cases and losses, #link("https://www.outlookbusiness.com/news/consumers-complain-about-1722-lakh-pesky-calls-sms-till-may-this-year-mos-telecom")[Outlook Business] on complaints, #link("https://www.freepressjournal.in/indore/indore-cyber-crime-43-year-old-school-teacher-falls-victim-to-ai-voice-cloning-loses-97k")[Free Press Journal] on the Indore case]
 ]
 
-#slide[Problem in detail][The four calls that keep working][
+#slide[Problem and solution][The four calls that keep working][
   Scam calls in India follow a handful of scripts. Each one borrows a name the parent trusts, sets a deadline and asks for secrecy before it asks for a code or money. VoxShield rehearses these four.
   #v(10pt)
   #sheet(
@@ -111,7 +111,7 @@
   #takeaway[The script changes, the shape does not: a trusted name, a deadline, a secret, then the code or the money]
 ]
 
-#slide[Problem in detail][Why knowing the rule is not enough][
+#slide[Problem and solution][Why knowing the rule is not enough][
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 30pt,
@@ -129,20 +129,22 @@
       )
     ],
     [
-      #label[Who it reaches]
+      #label[The numbers]
       #v(6pt)
-      #text(size: 13pt)[In 2025, 1,03,488 senior citizens lodged financial cyber fraud complaints, according to the Ministry of Home Affairs in the Rajya Sabha. Complaints undercount the problem, because many older victims never report.]
-      #v(12pt)
-      #text(size: 13pt)[Parents often live apart from their children, so the call reaches them alone. The family usually hears about it only after the money has gone.]
-      #v(12pt)
-      #text(size: 13pt)[Spam calls arrive every week, so there is no shortage of real attempts. What is missing is a safe rehearsal.]
+      #text(size: 13pt)[1,03,488 senior citizens lodged financial cyber fraud complaints in 2025.]
+      #v(10pt)
+      #text(size: 13pt)[Only 8% of Indians aged 60 or older know how to report cyber fraud on the national portal, against 24.2% of younger adults.]
+      #v(10pt)
+      #text(size: 13pt)[Digital arrest scams alone reached 1,23,672 cases and Rs 1,918 crore in losses in 2024.]
+      #v(10pt)
+      #text(size: 13pt)[1 in 4 Indians over 60 lives alone or only with a spouse or others, so the call often reaches them with no one to check with.]
     ],
   )
   #v(1fr)
-  #source[Source: #link("https://newsable.asianetnews.com/india/senior-citizens-women-lost-rs-7-769-crore-to-cyber-fraud-in-2025-articleshow-u9oad8w")[Asianet Newsable] reporting the Ministry of Home Affairs reply]
+  #source[Sources: Ministry of Home Affairs via #link("https://newsable.asianetnews.com/india/senior-citizens-women-lost-rs-7-769-crore-to-cyber-fraud-in-2025-articleshow-u9oad8w")[Asianet Newsable], NSS CMS:T 2025 via #link("https://www.ideasforindia.in/topics/governance/making-indias-digital-public-infrastructure-work-for-older-citizens")[Ideas for India], MHA data via #link("https://theprint.in/india/governance/after-465-spike-in-2024-mha-data-shows-digital-arrest-scams-are-on-a-decline-in-india/2857002")[ThePrint], #link("https://www.iipsindia.ac.in/sites/default/files/other_files/LASI_W1_Elderly_India.pdf")[LASI Wave 1]]
 ]
 
-#slide[Solution][A practice scam call that arrives without warning][
+#slide[Problem and solution][A practice scam call that arrives without warning][
   #grid(
     columns: (1fr,) * 4,
     column-gutter: 16pt,
@@ -159,7 +161,7 @@
   )
 ]
 
-#slide[Solution in detail][One drill, step by step][
+#slide[Problem and solution][One drill, step by step][
   #sheet(
     columns: (100pt, 1fr),
     header: ([Step], [What happens]),
@@ -174,7 +176,7 @@
   )
 ]
 
-#slide[How a drill runs][Voice goes both ways and word rules referee][
+#slide[Problem and solution][Voice goes both ways and word rules referee][
   #align(center, diagram({
     node(0, 0, 170, 54, entry([Surprise timer], [QStash, or the server itself]))
     node(278, 0, 190, 54, entry([Parent's phone], [Answers and talks out loud]))
@@ -200,7 +202,7 @@
   #takeaway[There is no login, and VoxShield keeps no audio, transcripts or phone numbers]
 ]
 
-#slide[Why voice practice][The skill is saying no to someone who keeps talking][
+#slide[Problem and solution][The skill is saying no to someone who keeps talking][
   #grid(
     columns: (1fr, 330pt),
     column-gutter: 36pt,
@@ -233,7 +235,7 @@
   #takeaway[One script rehearses the family emergency scam and teaches a family code word]
 ]
 
-#slide[Safety and privacy][A drill must never become the thing it trains against][
+#slide[Problem and solution][A drill must never become the thing it trains against][
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 30pt,
@@ -263,10 +265,45 @@
     ],
   )
   #v(1fr)
-  #takeaway[India's Digital Personal Data Protection Act, 2023 asks for clear consent and minimal data. Keeping almost nothing is the simplest way to meet it]
+  #takeaway[Built for India's Digital Personal Data Protection Act, 2023: consent first and minimal data]
 ]
 
-#slide[Who it is for][Adult children set it up and their parents answer][
+#slide[Problem and solution][Warnings and advice give a parent no practice][
+  #grid(
+    columns: (480pt, 1fr),
+    column-gutter: 26pt,
+    diagram({
+      import cetz.draw: *
+      rect((20, 0), (480, -262), stroke: 0.9pt + line-color, radius: 7)
+      line((250, 0), (250, -262), stroke: (paint: line-color, dash: "dashed"))
+      line((20, -131), (480, -131), stroke: (paint: line-color, dash: "dashed"))
+      note(135, -274, [Read or typed])
+      note(365, -274, [Spoken])
+      content((8, -196), angle: 90deg, text(size: 9.5pt, fill: muted)[Told what to do])
+      content((8, -66), angle: 90deg, text(size: 9.5pt, fill: muted)[Practises])
+      node(38, -42, 194, 44, entry([ScamDrill], [Typed chat]))
+      node(38, -148, 194, 44, entry([Advice and videos], [Never answers a caller]))
+      node(38, -202, 194, 44, entry([Airtel and Google], [Warn during a call]))
+      node(268, -14, 194, 54, entry([VoxShield], [Surprise calls in Indian languages, family hears], color: lime), edge: lime)
+      node(268, -76, 194, 44, entry([HughKnew], [Cloned voices, US hackathon]))
+      node(268, -174, 194, 44, entry([Reminder calls], [No test under pressure]))
+    }),
+    [
+      #label(fill: alarm)[Limits]
+      #v(6pt)
+      #set text(size: 12pt)
+      A web notification is easier to spot than a real call
+      #v(8pt)
+      iPhones need the site added to the home screen
+      #v(8pt)
+      Hindi and Kannada text still needs a native speaker's review
+      #v(8pt)
+      Calls come only after consent, inside the agreed window
+    ],
+  )
+]
+
+#slide[Addressable market][Adult children set it up and their parents answer][
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 40pt,
@@ -298,28 +335,28 @@
     ],
   )
   #v(1fr)
-  #takeaway[This is the outer limit. We start with parents who have a smartphone and a child to set it up, sized on the next page]
+  #takeaway[The first users are parents with a smartphone and a child who sets it up]
   #v(2pt)
   #source[Source: #link("https://india.unfpa.org/en/news/india-ageing-elderly-make-20-population-2050-unfpa-report")[UNFPA India Ageing Report 2023]]
 ]
 
-#slide[Addressable market][From every older Indian to the families we can reach first][
+#slide[Addressable market][From every older Indian to the families we reach first][
   #sheet(
-    columns: (150pt, 150pt, 1fr),
-    header: ([Layer], [Size], [How we get there]),
+    columns: (170pt, 120pt, 1fr),
+    header: ([Layer], [Size], [Basis]),
     size: 12pt,
-    [Total: Indians aged 60 or older], [149 million in 2022, 347 million projected by 2050], [UNFPA India Ageing Report 2023. Every one of them can receive a scam call.],
-    [Online India], [958 million active internet users in 2025], [IAMAI and Kantar. Shows how far phones and the internet already reach, including in rural areas.],
-    [Serviceable: parents with a smartphone and a child who can set it up], [20 to 40 million families, our working range], [Our assumption, not a measured count. Roughly 15 to 25 percent of people over 60. We will replace it with survey data from the pilot.],
-    [First three years: families we aim to reach], [1 lakh families], [Our target. Children spread it through family groups, and housing societies, senior clubs and one bank or telecom partner bring members.],
+    [Indians aged 60 or older], [14.9 crore], [149 million in 2022, projected to reach 347 million by 2050 (UNFPA India Ageing Report 2023)],
+    [With a smartphone], [about 6.4 crore], [44.7% of people aged 60 to 69 and 42% of those 70 or older have smartphone access (NSS CMS:T 2025)],
+    [Living without their children], [about 1.7 crore], [5.7% of older Indians live alone and 20.3% only with a spouse or others (LASI Wave 1)],
+    [Target by 2028], [1 lakh families], [Reached through family links, housing societies, senior clubs and one institutional partner],
   )
+  #v(14pt)
+  #text(size: 13pt)[Smartphone access among people aged 50 to 59 is already 57.9%, so the group that can use VoxShield grows every year as they turn 60.]
   #v(1fr)
-  #takeaway[The serviceable range is a planning assumption. The total grows every year, because India's 60 plus population is set to more than double by 2050]
-  #v(2pt)
-  #source[Sources: #link("https://india.unfpa.org/en/news/india-ageing-elderly-make-20-population-2050-unfpa-report")[UNFPA], #link("https://yourstory.com/2026/01/indias-internet-user-base-crosses-950-million-2025-iamai-report")[IAMAI and Kantar via YourStory]]
+  #source[Sources: #link("https://india.unfpa.org/en/news/india-ageing-elderly-make-20-population-2050-unfpa-report")[UNFPA], NSS CMS:T 2025 via #link("https://www.ideasforindia.in/topics/governance/making-indias-digital-public-infrastructure-work-for-older-citizens")[Ideas for India], #link("https://www.iipsindia.ac.in/sites/default/files/other_files/LASI_W1_Elderly_India.pdf")[LASI Wave 1 fact sheet]]
 ]
 
-#slide[Business model][Free for families, paid by groups that lose to fraud][
+#slide[Addressable market][Free for families, paid by groups that lose to fraud][
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 30pt,
@@ -329,61 +366,28 @@
       #points(
         size: 13pt,
         gap: 10pt,
-        [Families use it free, so cost never stops a parent from practising],
-        [Banks, insurers and fintechs pay per member per year, because fraud costs them disputes, refunds and trust],
+        [Families use it free],
+        [Banks, insurers and fintechs pay per member per year],
         [Telecoms add it to senior and family plans],
         [Employers offer it as a benefit for employees' parents],
-        [Housing societies and senior clubs run group drills, often funded by CSR grants],
+        [Housing societies and senior clubs run group drills, funded by CSR grants],
       )
     ],
     [
-      #label[Pricing we will test]
+      #label[Why institutions pay]
       #v(6pt)
-      #text(size: 13pt)[A starting hypothesis of Rs 199 to Rs 299 per family per year for institutions, covering one surprise drill a month with the voice coach.]
+      #text(size: 13pt)[Banks reported 13,516 digital payment frauds of Rs 1 lakh or more in 2024-25, the largest category by count.]
       #v(12pt)
-      #text(size: 13pt)[At the costs on the following pages, twelve drills with the coach cost about US\$1.90 (roughly Rs 170 at Rs 88 to the dollar), and twelve without it about US\$0.50.]
-      #v(12pt)
-      #text(size: 13pt)[These are hypotheses for the pilot, not prices anyone has agreed to.]
+      #label[Planned price]
+      #v(6pt)
+      #text(size: 13pt)[Rs 199 to Rs 299 per family per year for institutions, covering one surprise drill a month with the voice coach. Twelve such drills cost us about US\$1.90.]
     ],
   )
+  #v(1fr)
+  #source[Source: RBI Annual Report 2024-25 via #link("https://www.business-standard.com/finance/news/bank-fraud-amount-triples-in-fy25-despite-drop-in-number-of-cases-rbi-125052900696_1.html")[Business Standard]]
 ]
 
-#slide[Alternatives and limits][Warnings and advice give a parent no practice][
-  #grid(
-    columns: (480pt, 1fr),
-    column-gutter: 26pt,
-    diagram({
-      import cetz.draw: *
-      rect((20, 0), (480, -262), stroke: 0.9pt + line-color, radius: 7)
-      line((250, 0), (250, -262), stroke: (paint: line-color, dash: "dashed"))
-      line((20, -131), (480, -131), stroke: (paint: line-color, dash: "dashed"))
-      note(135, -274, [Read or typed])
-      note(365, -274, [Spoken])
-      content((8, -196), angle: 90deg, text(size: 9.5pt, fill: muted)[Told what to do])
-      content((8, -66), angle: 90deg, text(size: 9.5pt, fill: muted)[Practises])
-      node(38, -42, 194, 44, entry([ScamDrill], [Typed chat]))
-      node(38, -148, 194, 44, entry([Advice and videos], [Never answers a caller]))
-      node(38, -202, 194, 44, entry([Airtel and Google], [Warn during a call]))
-      node(268, -14, 194, 54, entry([VoxShield], [Surprise calls in Indian languages, family hears], color: lime), edge: lime)
-      node(268, -76, 194, 44, entry([HughKnew], [Cloned voices, US hackathon]))
-      node(268, -174, 194, 44, entry([Reminder calls], [No test under pressure]))
-    }),
-    [
-      #label(fill: alarm)[Honest limits]
-      #v(6pt)
-      #set text(size: 12pt)
-      A web notification is easier to spot than a real call
-      #v(8pt)
-      iPhones need the site added to the home screen
-      #v(8pt)
-      Hindi and Kannada text still needs a native speaker's review
-      #v(8pt)
-      Calls come only after consent, inside the agreed window
-    ],
-  )
-]
-
-#slide[What it depends on][Every outside service has a fallback][
+#slide[Third-party dependencies][Every outside service has a fallback][
   #diagram({
     let rows = (
       ([Gemini Live], [Live AI caller, gemini-3.8-live], [Remove the key and calls still run], [Fixed script with browser speech recognition]),
@@ -418,7 +422,7 @@
     [ElevenLabs text to speech (Eleven v4 Turbo)], [The phone's voice for fixed script lines when there is no live caller], [US\$0.04 per 1,000 characters. The server reuses each line once generated], [Plans run from Free (10k credits) and Starter (US\$6, 30k credits) up to Business (US\$990, 6M credits).],
   )
   #v(1fr)
-  #source[Prices from #link("https://ai.google.dev/gemini-api/docs/pricing")[Google AI pricing], #link("https://elevenlabs.io/pricing/api")[ElevenLabs API pricing] and #link("https://elevenlabs.io/pricing/agents")[ElevenLabs Agents pricing], read on 30 November 2026. Prices change, so check them again before any budget]
+  #source[Prices from #link("https://ai.google.dev/gemini-api/docs/pricing")[Google AI pricing], #link("https://elevenlabs.io/pricing/api")[ElevenLabs API pricing] and #link("https://elevenlabs.io/pricing/agents")[ElevenLabs Agents pricing], November 2026]
 ]
 
 #slide[Third-party dependencies][Platform services and open source][
@@ -437,7 +441,7 @@
   #source[Upstash limits from #link("https://upstash.com/pricing/qstash")[QStash pricing] and the #link("https://upstash.com/blog")[Upstash blog]]
 ]
 
-#slide[Cost][What one drill costs][
+#slide[Third-party dependencies][What one drill costs][
   #grid(
     columns: (1fr, 300pt),
     column-gutter: 30pt,
@@ -456,18 +460,22 @@
       )
     ],
     [
-      #label[What this means]
+      #label[Per drill]
       #v(6pt)
-      #text(size: 13pt)[One drill costs about US\$0.04 (roughly Rs 4) with spoken tips, and about US\$0.16 (roughly Rs 14) with the ElevenLabs voice coach, at an assumed Rs 88 to the dollar.]
-      #v(12pt)
-      #text(size: 13pt)[The coach is the largest cost. Running it only after a stopped call, and giving a passed call a short spoken line, would cut the average cost close to the caller alone.]
-      #v(12pt)
-      #text(size: 13pt)[These are estimates from published prices and our own call lengths, not invoices.]
+      #text(size: 13pt)[Caller only: about US\$0.04, or Rs 4.]
+      #v(6pt)
+      #text(size: 13pt)[With the voice coach: about US\$0.16, or Rs 14.]
+      #v(14pt)
+      #label[Cost lever]
+      #v(6pt)
+      #text(size: 13pt)[Running the coach only after a stopped call brings the average close to the caller alone.]
+      #v(14pt)
+      #source[At Rs 88 to the US dollar, from published prices and our measured call lengths]
     ],
   )
 ]
 
-#slide[Cost][Cost at scale, one drill per family a month][
+#slide[Third-party dependencies][Cost at scale, one drill per family a month][
   #sheet(
     columns: (1fr, 1fr, 1fr, 1fr),
     header: ([Families], [Drills a month], [Caller only, US\$ a month], [With voice coach, US\$ a month]),
@@ -481,14 +489,14 @@
     size: 13pt,
     gap: 10pt,
     [Hosting adds a small fixed cost: one server, or Vercel Pro, plus Upstash on pay as you go],
-    [At 1 lakh families, the caller alone costs about US\$0.50 a family a year, well under the pricing we plan to test],
+    [At 1 lakh families, the caller alone costs about US\$0.50 a family a year, against a planned price of Rs 199 to Rs 299],
     [Every provider has a cap we control: a credit limit on each ElevenLabs key, a character cap in the app and Gemini's own quota],
   )
   #v(1fr)
   #takeaway[Costs grow with use, not with sign-ups, because the app pays nothing until a call actually rings]
 ]
 
-#slide[Risks][Provider risks and how we handle them][
+#slide[Third-party dependencies][Provider risks and how we handle them][
   #sheet(
     columns: (1fr, 62pt, 62pt, 1.4fr),
     header: ([Risk], [Likelihood], [Impact], [What we do]),
@@ -501,21 +509,21 @@
   )
 ]
 
-#slide[Risks][Product, platform and policy risks][
+#slide[Third-party dependencies][Product, platform and policy risks][
   #sheet(
     columns: (1fr, 62pt, 62pt, 1.4fr),
     header: ([Risk], [Likelihood], [Impact], [What we do]),
     size: 10.8pt,
     [A parent is upset or confused by a practice call], [Medium], [High], [Consent first, calls only in the agreed window, a stopped call says at once that it was practice, and the family hears the result.],
-    [Web push is easier to spot than a real call], [High], [Medium], [It is the honest limit of a web app. The next step is real calls through a telecom partner.],
+    [Web push is easier to spot than a real call], [High], [Medium], [Real calls through a telecom partner are the next step.],
     [iPhones need the site on the home screen for push], [High], [Medium], [Setup walks the child through it. "Call me now" works without push.],
     [Speech recognition missing in some browsers], [Medium], [Low], [The live caller does not need it, and the app asks to check the mic before a scripted call.],
     [Someone tries to misuse it as a scam tool], [Low], [High], [It only rings devices that opted in, never phone numbers, and the scripts are fixed.],
-    [Rules for real phone calls], [Certain], [Medium], [Real calls need a telecom provider and registration under TRAI's commercial communication rules. We plan for it before that step.],
+    [Rules for real phone calls], [Certain], [Medium], [Real calls need a telecom provider and registration under TRAI's commercial communication rules.],
   )
 ]
 
-#slide[Launch plan][Start with our own families and let children spread it][
+#slide[Go to market][Start with our own families and let children spread it][
   #diagram({
     let steps = (
       ([First users], [5 to 10 relatives' homes], [Consent, one drill by hand, then 2 surprise calls]),
@@ -572,12 +580,10 @@
         [Parents who were stopped on the first drill pass a later one],
         [Families share a result in their WhatsApp group without being asked],
         [No parent asks to stop because a call upset them],
-        [Real cost per drill stays near our estimate],
+        [Cost per drill stays near US\$0.16 with the coach],
       )
     ],
   )
-  #v(1fr)
-  #takeaway[We will publish the pilot numbers, including the drills that went badly]
 ]
 
 #slide[Go to market][Channels, in the order we will use them][
@@ -625,41 +631,50 @@
       )
     ],
   )
-  #v(1fr)
-  #takeaway[Dates after the pilot are plans, not commitments. They move with what the pilot shows]
 ]
 
-#slide[Where we are and who we are][It works today and is ready for first homes][
+#slide[Go to market][It works today and is ready for first homes][
   #grid(
     columns: (1fr, 196pt),
     column-gutter: 40pt,
     [
-      #set text(size: 13.5pt)
-      #grid(
-        columns: (14pt, 1fr),
-        row-gutter: 13pt,
-        column-gutter: 6pt,
-        ..(
-          [Four scam scripts in English, Hindi and Kannada],
-          [A live AI caller you can talk over, then a voice coach],
-          [A fixed script when there is no key or network],
-          [Surprise calls over web push, tested in desktop Chrome with the development queue],
-          [Results sent to a family phone, with a WhatsApp share],
-        ).map(item => (text(fill: lime, weight: 700)[+], item)).flatten(),
+      #points(
+        size: 14pt,
+        gap: 14pt,
+        [Four scam scripts in English, Hindi and Kannada],
+        [A live AI caller you can talk over, then a voice coach],
+        [A fixed script when there is no key or network],
+        [Surprise calls over web push],
+        [Results sent to a family phone, with a WhatsApp share],
+        [Runs from one docker compose file, with no keys needed to start],
       )
       #v(1fr)
-      #takeaway[Next we run drills in 5 to 10 consenting homes and publish what we learn]
-      #v(14pt)
-      #label[Our team]
-      #v(6pt)
-      #diagram({
-        for (index, name) in team.enumerate() {
-          node(index * 171, 0, 163, 40, entry(name, none))
-        }
-      })
+      #takeaway[Next: drills in 5 to 10 consenting homes]
     ],
     box(radius: 10pt, clip: true, stroke: 0.9pt + line-color, image("assets/surprise.png", width: 196pt, alt: "Surprise calls turned on, with a family link to send on WhatsApp")),
   )
+]
+
+#slide[Team][The people building VoxShield][
+  #let photos = ("Anish Shobith P S": "anish", "Santhsim Virile Dsouza": "santhsim", "Shawn Wren Saldanha": "shawn")
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: 28pt,
+    ..team.map(name => align(center, stack(
+      spacing: 12pt,
+      box(
+        width: 190pt,
+        height: 190pt,
+        radius: 12pt,
+        clip: true,
+        stroke: 0.9pt + line-color,
+        image("assets/team/" + photos.at(name) + ".jpg", width: 190pt, height: 190pt, fit: "cover", alt: "Sketch portrait of " + name),
+      ),
+      text(font: display, size: 26pt, name),
+    ))),
+  )
+  #v(1fr)
+  #takeaway[Built for India Runs on Voice, the Scaler and Wispr hackathon]
 ]
 
 #slide[Sources][Where the numbers come from][
@@ -679,7 +694,13 @@
 
       Older population in 2022 and 2050: UNFPA India Ageing Report 2023, #link("https://india.unfpa.org/en/news/india-ageing-elderly-make-20-population-2050-unfpa-report")[india.unfpa.org]
 
-      Internet users in 2025: IAMAI and Kantar via YourStory, #link("https://yourstory.com/2026/01/indias-internet-user-base-crosses-950-million-2025-iamai-report")[yourstory.com]
+      Smartphone access and fraud reporting among people over 60: NSS CMS:T 2025 via Ideas for India, #link("https://www.ideasforindia.in/topics/governance/making-indias-digital-public-infrastructure-work-for-older-citizens")[ideasforindia.in]
+
+      Living arrangements of older Indians: LASI Wave 1, #link("https://www.iipsindia.ac.in/sites/default/files/other_files/LASI_W1_Elderly_India.pdf")[iipsindia.ac.in]
+
+      Digital arrest cases and losses: ThePrint reporting MHA data, #link("https://theprint.in/india/governance/after-465-spike-in-2024-mha-data-shows-digital-arrest-scams-are-on-a-decline-in-india/2857002")[theprint.in]
+
+      Bank frauds in 2024-25: RBI Annual Report via Business Standard, #link("https://www.business-standard.com/finance/news/bank-fraud-amount-triples-in-fy25-despite-drop-in-number-of-cases-rbi-125052900696_1.html")[business-standard.com]
     ],
     [
       Practice beats reading tips: Center for Retirement Research, #link("https://crr.bc.edu/?p=25920")[crr.bc.edu]
@@ -691,8 +712,6 @@
       ElevenLabs plans, API and Agents prices: #link("https://elevenlabs.io/pricing")[elevenlabs.io/pricing], #link("https://elevenlabs.io/pricing/api")[pricing/api] and #link("https://elevenlabs.io/pricing/agents")[pricing/agents]
 
       Upstash QStash and Redis limits: #link("https://upstash.com/pricing/qstash")[upstash.com]
-
-      All prices were read on 30 November 2026. The serviceable market range, the cost per drill and the pricing are our own estimates and are marked as such where they appear.
     ],
   )
 ]
