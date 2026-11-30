@@ -9,3 +9,4 @@ recordings/.tts/
 .env
 recordings/.live/
 film/assets/**/*.transcript.json
+thumbnail/photo/

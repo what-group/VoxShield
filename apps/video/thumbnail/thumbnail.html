@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>VoxShield thumbnail</title>
+    <style>
+      @font-face {
+        font-family: "Geist";
+        src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+
+      :root {
+        --ink: oklch(0.12 0 0);
+        --fg: oklch(0.99 0 0);
+        --brand: oklch(0.9 0.2 125);
+        --brand-fg: oklch(0.16 0 0);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--ink);
+        font-family: "Geist", sans-serif;
+        color: var(--fg);
+      }
+
+      .frame {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--ink);
+      }
+
+      .photo {
+        position: absolute;
+        left: 400px;
+        top: -150px;
+        width: 1120px;
+        filter: saturate(0.82) contrast(1.1) brightness(0.9);
+      }
+
+      .shade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, var(--ink) 0, var(--ink) 30%, oklch(0.12 0 0 / 0.8) 44%, oklch(0.12 0 0 / 0) 62%),
+          linear-gradient(0deg, oklch(0.12 0 0 / 0.55) 0, oklch(0.12 0 0 / 0) 30%),
+          radial-gradient(ellipse 60% 75% at 66% 52%, transparent 35%, oklch(0.08 0 0 / 0.8) 100%);
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        mix-blend-mode: overlay;
+      }
+
+      .headline {
+        position: absolute;
+        left: 56px;
+        top: 150px;
+        margin: 0;
+        font-weight: 900;
+        font-size: 138px;
+        line-height: 0.86;
+        letter-spacing: -0.055em;
+        text-transform: uppercase;
+      }
+
+      .headline .line {
+        display: block;
+      }
+
+      .headline .fake {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 4px 22px 10px 16px;
+        background: var(--brand);
+        color: var(--brand-fg);
+        transform: rotate(-3deg);
+      }
+
+      .logo {
+        position: absolute;
+        left: 60px;
+        bottom: 48px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .logo svg {
+        width: 38px;
+        height: 38px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <img class="photo" src="photo/pexels-photo-14798019.jpeg" alt="" />
+      <div class="shade"></div>
+      <svg class="grain" width="1280" height="720" aria-hidden="true">
+        <filter id="noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noise)" />
+      </svg>
+
+      <h1 class="headline">
+        <span class="line">This call</span>
+        <span class="fake">is fake</span>
+      </h1>
+
+      <div class="logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path
+            d="M9 3.5h22a6 6 0 0 1 6 6v11c0 8.4-7.6 14.6-17 18-2.6-.9-5-2.1-7.1-3.5L5 37.5l2.2-6.6C4.6 28 3 24.5 3 20.5v-11a6 6 0 0 1 6-6Z"
+            fill="oklch(0.9 0.2 125)"
+          />
+          <path d="M12.2 18.2l5.6 6.4L28.6 11.6" fill="none" stroke="oklch(0.16 0 0)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        voxshield
+      </div>
+    </div>
+  </body>
+</html>
