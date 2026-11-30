@@ -33,7 +33,14 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, fontDisplay.variable, "font-sans", geist.variable)}
+      data-scroll-behavior="smooth"
+      className={cn(
+        "scroll-smooth antialiased motion-reduce:scroll-auto",
+        fontMono.variable,
+        fontDisplay.variable,
+        "font-sans",
+        geist.variable,
+      )}
     >
       <body>
         <ThemeProvider>
