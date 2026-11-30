@@ -57,6 +57,31 @@
   text(size: 13.5pt, body),
 )
 
+#let sheet(columns: auto, header: (), size: 9.5pt, ..cells) = {
+  set text(size: size)
+  set par(leading: 0.42em, spacing: 0.5em)
+  table(
+    columns: columns,
+    stroke: (x, y) => (bottom: 0.6pt + line-color),
+    inset: (x: 6pt, y: 4.5pt),
+    fill: (x, y) => if y == 0 { panel } else { none },
+    align: left + top,
+    table.header(..header.map(item => text(font: mono, size: 8pt, fill: muted, upper(item)))),
+    ..cells,
+  )
+}
+
+#let points(size: 12pt, gap: 9pt, ..items) = {
+  set text(size: size)
+  set par(leading: 0.5em)
+  grid(
+    columns: (12pt, 1fr),
+    row-gutter: gap,
+    column-gutter: 4pt,
+    ..items.pos().map(item => (text(fill: lime, weight: 700)[+], item)).flatten(),
+  )
+}
+
 #let phone(name, alt, width: 120pt) = box(
   width: width,
   radius: width * 0.165,
