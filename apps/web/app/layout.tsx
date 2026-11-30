@@ -7,6 +7,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { NextLinkProvider } from "@/components/link-provider"
 import { ThemeProvider } from "@/components/theme-provider"
+import { SITE, siteUrl } from "@/lib/site"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -18,11 +19,43 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "VoxShield",
-  description: "Voice drills that let older parents practise saying no to a scam caller.",
+  metadataBase: new URL(siteUrl()),
+  title: SITE.title,
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [
+    "scam call practice",
+    "OTP scam",
+    "digital arrest scam",
+    "KYC scam",
+    "cyber fraud India",
+    "elderly parents",
+    "scam awareness",
+    "voice AI",
+    "Hindi",
+    "Kannada",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: "en_IN",
+    title: SITE.title,
+    description: SITE.description,
+  },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
+  robots: { index: true, follow: true },
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+}
 
 export default function RootLayout({
   children,

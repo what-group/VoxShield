@@ -7,7 +7,11 @@ import { elevenKey, isProduction } from "@/lib/server/eleven"
 import { pushPublicKey } from "@/lib/server/surprise/service"
 import { parseRing } from "@/lib/surprise/link"
 
-export const metadata: Metadata = { title: "VoxShield surprise calls" }
+export const metadata: Metadata = {
+  title: "VoxShield surprise calls",
+  description: "Set up surprise scam practice calls on a parent's phone, or take one now.",
+  alternates: { canonical: "/drill" },
+}
 
 export default async function DrillPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (

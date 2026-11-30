@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next"
 
+import { SITE } from "@/lib/site"
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "VoxShield",
     short_name: "VoxShield",
-    description: "Voice drills that let older parents practise saying no to a scam caller.",
+    description: SITE.description,
     start_url: "/drill",
     display: "standalone",
     background_color: "#0a0a0a",

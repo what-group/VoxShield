@@ -60,6 +60,7 @@ Nothing is needed to start. Each key turns on more, and `/drill` lists the ones 
 
 | Key | Without it |
 | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Link previews, the sitemap and search engines point at localhost. Set it to the public address, such as `https://voxshield.example`, before building |
 | `GEMINI_API_KEY` | No live AI caller. Calls follow a fixed script |
 | `ELEVENLABS_API_KEY` | The phone's own voice reads the fixed lines |
 | `ELEVENLABS_COACH_AGENT_ID` | No spoken coach after the call. `pnpm --filter @workspace/ml agents:push` creates the agent |
