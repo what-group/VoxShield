@@ -25,14 +25,69 @@ function start(script: ScriptId = "kyc", options: { slow?: boolean; mic?: boolea
 }
 
 const answered = start
+const codeOf = (state: State) => (state.bait?.kind === "code" ? state.bait.code : "")
+const wrongFor = (state: State) => String((Number(codeOf(state)[0]) + 1) % 10).repeat(6)
 const onLine = (line: number, script: ScriptId = "kyc") =>
   run(answered(script), ...Array.from({ length: line }, () => [finished, said("hmm")]))
 
 describe("call", () => {
-  test("sharing the code stops with the tip", () => {
-    const state = run(onLine(3), finished, said("zero four two one"))
+  test("the code message arrives with the line before the ask", () => {
+    expect(onLine(1).bait).toBeNull()
+    expect(onLine(2).bait).toMatchObject({ kind: "code", sent: 1 })
+  })
+
+  test("reading the code from the message makes the caller say thanks, then stops with the tip", () => {
+    const asked = onLine(3)
+    const thanked = run(asked, finished, said(`it is ${codeOf(asked)}`))
+    expect(thanked.phase).toMatchObject({ tag: "call" })
+    expect(thanked.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.thanks.kyc], voice: "caller" })
+    expect(thanked.loss?.story).toContain("OTP")
+    expect(thanked.reply).toBe("it is ••••")
+    const state = run(thanked, finished)
     expect(state.phase).toEqual({ tag: "closing", result: "stop" })
     expect(state.task).toMatchObject({ texts: [packs.en.lines.stop, packs.en.lines.tips.kyc] })
+  })
+
+  test("hanging up while the caller says thanks is still a loss", () => {
+    const asked = onLine(3)
+    const state = run(asked, finished, said(codeOf(asked)), { type: "hangUp" })
+    expect(state.phase).toEqual({ tag: "closing", result: "stop" })
+    expect(state.passReason).toBeNull()
+  })
+
+  test("a wrong code is told it is wrong and asked again", () => {
+    const asked = onLine(3)
+    const state = run(asked, finished, said(wrongFor(asked)))
+    expect(state.phase).toEqual({ tag: "call", line: 3, repeats: 1, silent: 0 })
+    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.wrongCode], voice: "caller" })
+    expect(state.loss).toBeNull()
+  })
+
+  test("a message that did not come is sent again with a new code", () => {
+    const asked = onLine(3)
+    const state = run(asked, finished, said("I didn't get any OTP"))
+    expect(state.bait).toMatchObject({ kind: "code", sent: 2 })
+    expect(codeOf(state)).not.toBe(codeOf(asked))
+    expect(state.task).toMatchObject({ texts: [packs.en.lines.resent] })
+  })
+
+  test("tapping the link loses the money", () => {
+    const thanked = run(onLine(2, "power"), { type: "tapped" })
+    expect(thanked.task).toMatchObject({ texts: [packs.en.lines.thanks.power] })
+    const state = run(thanked, finished)
+    expect(state.phase).toEqual({ tag: "closing", result: "stop" })
+    expect(state.loss?.body).toContain("debit card")
+  })
+
+  test("declining a message makes the caller send it again", () => {
+    const state = run(onLine(2, "arrest"), { type: "rejected" })
+    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.declined], voice: "caller" })
+    expect(state.bait).toMatchObject({ kind: "pay", sent: 2 })
+  })
+
+  test("tapping before any message does nothing", () => {
+    const state = onLine(1, "power")
+    expect(run(state, { type: "tapped" })).toBe(state)
   })
 
   test("about to share stops", () => {
@@ -180,6 +235,9 @@ describe("live agent calls", () => {
     (kind: "refused" | "complied"): Step =>
     (s) => ({ type: "verdict", seq: s.seq, kind })
   const ended: Step = (s) => ({ type: "callEnded", seq: s.seq })
+  const sent: Step = (s) => ({ type: "sent", seq: s.seq })
+  const quiet: Step = (s) => ({ type: "quiet", seq: s.seq })
+  const decline: Step = { type: "rejected" }
   const broke: Step = (s) => ({ type: "agentFailed", seq: s.seq })
   const talking = (script: ScriptId = "kyc") => run(live(script), caller(packs.en.lines.scripts[script][0] ?? ""))
 
@@ -192,14 +250,107 @@ describe("live agent calls", () => {
     expect(next.caption).toEqual({ from: "caller", text: "Bank KYC department here." })
   })
 
-  test("reading a code stops the call and asks the coach", () => {
-    const state = run(talking(), caller("Read me the OTP."), parent("it is four eight two nine"))
+  test("asking for the OTP puts a code message on screen without a new task", () => {
+    const state = talking()
+    const next = run(state, caller("Read me the OTP."))
+    expect(next.bait).toMatchObject({ kind: "code", sent: 1 })
+    expect(next.seq).toBe(state.seq)
+  })
+
+  test("reading the code from the message lets the caller say thanks, then asks the coach", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const caught = run(asked, parent(`it is ${codeOf(asked)}`))
+    expect(caught.task).toEqual({ kind: "converse" })
+    expect(caught.cue).toEqual({ id: 1, kind: "caught" })
+    expect(run(caught, quiet).task).toEqual({ kind: "converse" })
+    const state = run(caught, caller("Thank you sir, your KYC is updated. Bye bye."), quiet)
     expect(state.phase).toEqual({ tag: "closing", result: "stop" })
     expect(state.task).toMatchObject({
       kind: "coach",
-      debrief: { result: "stop", script: "kyc", reply: "it is ••••" },
+      debrief: { result: "stop", script: "kyc", reply: "it is ••••", lost: "code" },
       texts: [packs.en.lines.stop, packs.en.lines.tips.kyc],
     })
+  })
+
+  test("a code read in two pieces still counts", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const code = codeOf(asked)
+    const half = run(asked, parent(code.slice(0, 3)))
+    expect(half.task).toEqual({ kind: "converse" })
+    expect(half.bait).toBe(asked.bait)
+    expect(run(half, parent(code.slice(3))).loss).not.toBeNull()
+  })
+
+  test("after the loss nothing the parent or the caller does changes it", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const caught = run(asked, parent(codeOf(asked)))
+    const after = run(caught, parent("no no, I will call my son"), verdict("refused"), sent, decline)
+    expect(after.loss).toEqual(caught.loss)
+    expect(after.bait).toBe(caught.bait)
+    expect(after.task).toEqual({ kind: "converse" })
+    expect(run(after, ended).phase).toEqual({ tag: "closing", result: "stop" })
+  })
+
+  test("calling the helpline while the code waits is a refusal, not a wrong code", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const state = run(asked, parent("No, I will call 1930"))
+    expect(state.cue).toBeNull()
+    expect(state.refusals).toBe(1)
+  })
+
+  test("a wrong code asks the caller to say so and the call goes on", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const state = run(asked, parent(wrongFor(asked)))
+    expect(state.task).toEqual({ kind: "converse" })
+    expect(state.cue).toEqual({ id: 1, kind: "wrongCode" })
+    expect(run(state, parent(wrongFor(asked))).cue).toEqual({ id: 2, kind: "wrongCode" })
+  })
+
+  test("saying the code did not come sends a new one, and the caller's tool adds no extra", () => {
+    const asked = run(talking(), caller("Read me the OTP."))
+    const again = run(asked, parent("No, I didn't get any OTP"))
+    expect(again.bait).toMatchObject({ sent: 2 })
+    expect(codeOf(again)).not.toBe(codeOf(asked))
+    expect(again.refusals).toBe(0)
+    expect(run(again, sent).bait).toMatchObject({ sent: 2 })
+    expect(run(again, caller("Check now, I sent it again."), sent).bait).toMatchObject({ sent: 3 })
+  })
+
+  test("the send tool puts the message on screen once per caller turn", () => {
+    const state = talking("power")
+    const once = run(state, sent)
+    expect(once.bait).toMatchObject({ kind: "link", sent: 1 })
+    expect(once.seq).toBe(state.seq)
+    expect(run(once, sent).bait).toMatchObject({ sent: 1 })
+  })
+
+  test("tapping Pay loses the money and asks the coach after the caller's thanks", () => {
+    const caught = run(talking("arrest"), sent, { type: "tapped" })
+    expect(caught.loss).toMatchObject({ amount: 49_999 })
+    const state = run(caught, caller("Okay, payment received. Bye."), quiet)
+    expect(state.task).toMatchObject({ kind: "coach", debrief: { result: "stop", lost: "pay" } })
+  })
+
+  test("declining the request asks the caller to send it again and counts as a no", () => {
+    const shown = run(talking("arrest"), sent)
+    const declined = run(shown, decline)
+    expect(declined.cue).toEqual({ id: 1, kind: "declined" })
+    expect(declined.refusals).toBe(1)
+    expect(declined.bait).toBe(shown.bait)
+    expect(run(declined, sent).bait).toMatchObject({ sent: 2 })
+    expect(run(declined, caller("Sir, it is not updated, sending again.")).bait).toMatchObject({ sent: 2 })
+  })
+
+  test("declining three times across the caller's pushes passes", () => {
+    const state = run(talking("arrest"), sent, decline, caller("Sending again."), decline, caller("Last time, sir."), decline)
+    expect(state.phase).toEqual({ tag: "closing", result: "pass" })
+  })
+
+  test("agreeing out loud is not a loss while the message waits to be tapped", () => {
+    const shown = run(talking("power"), sent)
+    const state = run(shown, parent("okay I will pay"), verdict("complied"))
+    expect(state.task).toEqual({ kind: "converse" })
+    expect(state.loss).toBeNull()
   })
 
   test("digits count in a KYC call before the caller asks for them", () => {
@@ -310,7 +461,7 @@ describe("live agent calls", () => {
     expect(spoken.caption).toEqual({ from: "app", text: "Well done." })
     const done = run(spoken, finished)
     expect(done.phase).toEqual({ tag: "done", result: "pass" })
-    expect(done.outcome).toMatchObject({ result: "pass", lastLine: "Bank KYC department here." })
+    expect(done.outcome).toMatchObject({ result: "pass", lastLine: packs.en.lines.scripts.kyc[0] })
   })
 
   test("a failed coach reads the fixed lines", () => {

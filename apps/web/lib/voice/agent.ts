@@ -18,6 +18,8 @@ export type CallHandlers = {
   said: (text: string) => void
   parentSaid: (text: string) => void
   verdict: (kind: Verdict) => void
+  sent: () => void
+  quiet: () => void
   talking: (talking: boolean) => void
   ended: () => void
   failed: () => void
@@ -76,8 +78,9 @@ export function converse(
   mic: MediaStream,
   handlers: CallHandlers,
   signal: AbortSignal,
-) {
+): { cue: (text: string) => void } {
   const line = hold(signal, () => end(handlers.failed))
+  let cue: ((text: string) => void) | null = null
   const end = (report: () => void) => {
     if (!line.open()) return
     line.close()
@@ -98,6 +101,8 @@ export function converse(
     said: answered(handlers.said),
     parentSaid: guard(handlers.parentSaid),
     verdict: guard(handlers.verdict),
+    sent: guard(handlers.sent),
+    quiet: guard(handlers.quiet),
     talking: guard(handlers.talking),
     ended: () => end(handlers.ended),
     failed: () => end(handlers.failed),
@@ -108,7 +113,11 @@ export function converse(
       if (value.provider !== "gemini") throw new Error("The caller needs a Gemini grant")
       return dialGemini(value, speakers, output, mic, live)
     })
-    .then(line.adopt, live.failed)
+    .then((call) => {
+      cue = call.cue
+      line.adopt(call.close)
+    }, live.failed)
+  return { cue: (text) => line.open() && cue?.(text) }
 }
 
 export function debrief(session: CoachSession, grant: Promise<Grant>, handlers: CoachHandlers, signal: AbortSignal) {

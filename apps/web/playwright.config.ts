@@ -29,6 +29,7 @@ export default defineConfig({
       ELEVENLABS_API_KEY: "e2e",
       ELEVENLABS_COACH_AGENT_ID: "e2e",
       GEMINI_API_KEY: "e2e",
+      IS_PRODUCTION: "true",
     },
   },
 })

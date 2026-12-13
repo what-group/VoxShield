@@ -34,6 +34,7 @@ export function parsePack(value: unknown): LanguagePack {
   const lines = object(pack.lines, "lines")
   const scripts = object(lines.scripts, "lines.scripts")
   const tips = object(lines.tips, "lines.tips")
+  const thanks = object(lines.thanks, "lines.thanks")
   const commands = object(pack.commands, "commands")
   const keywords = object(pack.keywords, "keywords")
   if (typeof pack.reviewed !== "boolean") fail("reviewed")
@@ -48,6 +49,10 @@ export function parsePack(value: unknown): LanguagePack {
       stop: text(lines.stop, "lines.stop"),
       partial: text(lines.partial, "lines.partial"),
       hello: text(lines.hello, "lines.hello"),
+      wrongCode: text(lines.wrongCode, "lines.wrongCode"),
+      resent: text(lines.resent, "lines.resent"),
+      declined: text(lines.declined, "lines.declined"),
+      thanks: record(SCRIPT_IDS, (id) => text(thanks[id], `lines.thanks.${id}`)),
     },
     commands: record(COMMANDS, (command) => texts(commands[command], `commands.${command}`)),
     keywords: record(KEYWORD_GROUPS, (group) => texts(keywords[group], `keywords.${group}`)),

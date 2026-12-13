@@ -27,6 +27,7 @@ const debrief: Debrief = {
   passReason: null,
   reply: "the code is 482913",
   lastLine: "Read me the OTP you just got.",
+  lost: "code",
 }
 
 describe.each(voices.languages)("sessions in %s", (lang) => {
@@ -47,6 +48,17 @@ describe.each(voices.languages)("sessions in %s", (lang) => {
     )
     expect(session.kickoff).toContain(pack(lang).lines.tips.kyc)
   })
+})
+
+test("the coach hears what the parent did with the message", () => {
+  expect(coachSession(debrief, false, pack("en")).kickoff).toContain("read the one-time password from the SMS")
+  expect(coachSession({ ...debrief, lost: null }, false, pack("en")).kickoff).not.toContain("What they did")
+})
+
+test("the live caller can put the message on the phone", () => {
+  const { config } = liveCaller({ script: "power", slow: false }, pack("en"), 1)
+  expect(config.tools[0]?.functionDeclarations.map((tool) => tool.name)).toEqual(["verdict", "send_message"])
+  expect(config.systemInstruction).toContain("send_message")
 })
 
 test("the coach never receives a number the parent said", () => {

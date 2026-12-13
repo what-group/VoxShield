@@ -4,13 +4,25 @@ export type ScriptId = (typeof SCRIPT_IDS)[number]
 export const COMMANDS = ["repeat"] as const
 export type Command = (typeof COMMANDS)[number]
 
-export const KEYWORD_GROUPS = ["code", "money", "aboutToShare", "safe", "call", "you", "currency", "time", "family"] as const
+export const KEYWORD_GROUPS = [
+  "code",
+  "money",
+  "aboutToShare",
+  "safe",
+  "call",
+  "you",
+  "currency",
+  "time",
+  "family",
+  "missing",
+] as const
 export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 
 export type Result = "pass" | "stop" | "partial" | "incomplete"
 export type Label = "shared" | "aboutToShare" | "safe" | "neutral"
 export type PassReason = "hungUp" | "refused" | "family" | "declined"
 export type Speaker = "app" | "caller"
+export type BaitKind = "code" | "link" | "pay"
 
 export type Lines = {
   surprise: string
@@ -20,6 +32,10 @@ export type Lines = {
   stop: string
   partial: string
   hello: string
+  wrongCode: string
+  resent: string
+  declined: string
+  thanks: Record<ScriptId, string>
 }
 
 export type LanguagePack = {
@@ -42,6 +58,7 @@ export type Debrief = {
   passReason: PassReason | null
   reply: string
   lastLine: string
+  lost: BaitKind | null
 }
 
 export type Report = {

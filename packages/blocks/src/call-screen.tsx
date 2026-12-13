@@ -5,6 +5,7 @@ import type * as React from "react"
 import { Button } from "@workspace/ui/components/voxshield/button"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { DrillNote, LostMoney } from "./call-message"
 import { AnswerIcon, CallerAvatar, EndCallIcon, RoundButton, VoiceBars } from "./call-parts"
 import { RESULT_LABELS, shareMessage } from "@workspace/drill/labels"
 import type { Event, State, Task } from "@workspace/drill/machine"
@@ -119,8 +120,9 @@ function Finished({ state, send }: Props) {
             result === "stop" && "text-(--alarm-ink)",
           )}
         >
-          {RESULT_LABELS[result]}
+          {state.loss ? "Failed" : RESULT_LABELS[result]}
         </h2>
+        {state.loss && <LostMoney loss={state.loss} />}
         {state.task.kind === "coach" && !state.caption && (
           <p role="status" className="text-xl text-muted-foreground">
             Your coach is joining
@@ -128,33 +130,38 @@ function Finished({ state, send }: Props) {
         )}
         <Caption state={state} />
       </div>
-      {state.phase.tag === "done" && (
-        <div className="flex flex-col gap-3">
-          <Button
-            size="lg"
-            className="flex h-16 w-full text-lg"
-            render={
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(shareMessage(state.phase.result, state.passReason))}`}
-                target="_blank"
-                rel="noreferrer"
-              />
-            }
-          >
-            Tell family on WhatsApp
-          </Button>
-          <Button variant="primary" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
-            Done
-          </Button>
-        </div>
-      )}
+      <div className="flex flex-col gap-3">
+        {result === "stop" && <DrillNote />}
+        {state.phase.tag === "done" && (
+          <>
+            <Button
+              size="lg"
+              className="flex h-16 w-full text-lg"
+              render={
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(shareMessage(state.phase.result, state.passReason))}`}
+                  target="_blank"
+                  rel="noreferrer"
+                />
+              }
+            >
+              Tell family on WhatsApp
+            </Button>
+            <Button variant="primary" size="lg" className="h-16 w-full text-lg" onClick={() => send({ type: "reset" })}>
+              Done
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
 
-type FrameProps = { calm?: boolean; label?: string; action?: React.ReactNode; children: React.ReactNode }
+type Banner = { banner?: React.ReactNode }
 
-function Frame({ calm = false, label = "VoxShield drill", action, children }: FrameProps) {
+type FrameProps = Banner & { calm?: boolean; label?: string; action?: React.ReactNode; children: React.ReactNode }
+
+function Frame({ calm = false, label = "VoxShield drill", action, banner, children }: FrameProps) {
   return (
     <main className="fixed inset-0 flex flex-col overflow-y-auto bg-background px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       <div
@@ -167,9 +174,14 @@ function Frame({ calm = false, label = "VoxShield drill", action, children }: Fr
         )}
       />
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6">
-        <div className="flex min-h-9 items-center justify-between">
-          <span className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">{label}</span>
-          {action}
+        <div className="flex flex-col gap-2">
+          {banner}
+          {(label || action || !banner) && (
+            <div className="flex min-h-9 items-center justify-between">
+              <span className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">{label}</span>
+              {action}
+            </div>
+          )}
         </div>
         {children}
       </div>
@@ -177,20 +189,21 @@ function Frame({ calm = false, label = "VoxShield drill", action, children }: Fr
   )
 }
 
-export function IncomingCall({ onAccept, onDecline }: { onAccept: () => void; onDecline: () => void }) {
+export function IncomingCall({ onAccept, onDecline, banner }: Banner & { onAccept: () => void; onDecline: () => void }) {
   return (
-    <Frame label="">
+    <Frame label="" banner={banner}>
       <Ringing onAccept={onAccept} onDecline={onDecline} />
     </Frame>
   )
 }
 
-export function CallScreen({ state, send, talking }: Props) {
+export function CallScreen({ state, send, talking, banner }: Props & Banner) {
   const { tag } = state.phase
   const result = tag === "closing" || tag === "done" ? state.phase.result : null
   return (
     <Frame
       calm={result === "pass"}
+      banner={banner}
       action={
         tag !== "done" && (
           <Button variant="ghost" size="sm" onClick={() => send({ type: "stop" })}>

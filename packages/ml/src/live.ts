@@ -16,6 +16,12 @@ export const VERDICT_TOOL = {
   },
 }
 
+export const SEND_TOOL = {
+  name: "send_message",
+  description:
+    "Put the code, link or payment request you just promised onto the person's phone, at the moment you say you are sending it",
+}
+
 export function fill(
   template: string,
   variables: Record<string, string>
@@ -46,7 +52,7 @@ export function liveCaller(
       },
       inputAudioTranscription: {},
       outputAudioTranscription: {},
-      tools: [{ functionDeclarations: [VERDICT_TOOL] }],
+      tools: [{ functionDeclarations: [VERDICT_TOOL, SEND_TOOL] }],
     },
   }
 }

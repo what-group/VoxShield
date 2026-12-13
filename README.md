@@ -12,6 +12,8 @@
 
 A parent's phone rings at a random time. An AI caller poses as their bank, the electricity office, the police or their own child, and talks them toward an OTP or a payment. The parent talks back like on any other call. Saying no three times or hanging up passes. Starting to share a code or agreeing to pay stops the call, and a coach explains what just happened. Nothing is recorded and there is no login.
 
+While the caller pushes, a fake message lands on the screen: an OTP SMS for the bank call, a bill link for the power call, and a UPI payment request for the police and family calls. Reading out the right OTP, tapping the link or tapping Pay fails the call and shows what a real scammer would have taken. A wrong OTP makes the caller say it is wrong, and saying the message never came sends a new one.
+
 ## Quick start
 
 Node.js 20.9+, pnpm 11 and Chrome.
@@ -49,6 +51,7 @@ flowchart LR
 
 - **Caller.** Gemini Live plays one of four scams, picked at random. Each call gets a new name, senior officer and town from faker.js, and the caller pushes harder after every no.
 - **Referee.** Word rules in `packages/drill` check every reply in English, Hindi and Kannada. They decide the result, not the AI.
+- **Message.** The caller calls a `send_message` tool when it sends the OTP, link or payment request, and the app shows it as a toast. The app checks a read-out OTP against the one it sent.
 - **Sound.** The caller's voice goes through a phone filter, with background noise for each scam and the odd crackle.
 - **Fallback.** Without a Gemini key, the app reads a fixed script and listens with the browser's speech recognition.
 

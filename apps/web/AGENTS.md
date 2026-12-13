@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## VoxShield app
 
-- Pure logic is in `packages/drill`: `text.ts` (normalising, digit joining, masking), `classify.ts` (reply labels), `machine.ts` (the one reducer) and `pack.ts` (language files). Keep it free of browser and server APIs.
+- Pure logic is in `packages/drill`: `text.ts` (normalising, digit joining, masking), `classify.ts` (reply labels), `bait.ts` (the OTP, link or payment request shown during a call, and what it costs), `machine.ts` (the one reducer) and `pack.ts` (language files). Keep it free of browser and server APIs.
 - Browser effects are thin adapters in `lib/voice`, run by `hooks/use-drill.ts`. Server code is in `lib/server` and `app/api`.
 - Language files are `packages/drill/scripts/<lang>.json`. New files ship with `"reviewed": false`; production lists only files a native speaker has reviewed.
 - `pnpm test` runs Vitest. `pnpm test:e2e` runs Playwright calls on the installed Google Chrome at port 3300, with a fake microphone and a fake speech recogniser.

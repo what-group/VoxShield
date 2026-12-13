@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { PhoneMessages } from "@workspace/blocks/call-message"
 import { CallScreen, IncomingCall } from "@workspace/blocks/call-screen"
 import { bestVoice } from "@workspace/blocks/setup"
 import { RING_BURST_MS } from "@workspace/drill/constants"
@@ -106,12 +107,15 @@ export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) 
     void start(config, pack, bestVoice(voicesFor(pack.lang)), entry)
   }
 
+  const credits = showCredits ? <CreditsLeft compact /> : null
+
   if (idle && incoming) {
     return (
-      <>
-        {showCredits ? <CreditsLeft floating /> : null}
-        <IncomingCall onAccept={() => pickUp(incoming, "answered")} onDecline={() => pickUp(incoming, "declined")} />
-      </>
+      <IncomingCall
+        banner={credits}
+        onAccept={() => pickUp(incoming, "answered")}
+        onDecline={() => pickUp(incoming, "declined")}
+      />
     )
   }
   if (idle) {
@@ -129,8 +133,12 @@ export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) 
   }
   return (
     <>
-      {showCredits ? <CreditsLeft floating /> : null}
-      <CallScreen state={state} send={send} talking={talking} />
+      <CallScreen state={state} send={send} talking={talking} banner={credits} />
+      <PhoneMessages
+        bait={phase.tag === "call" && !state.loss ? state.bait : null}
+        onTap={() => send({ type: "tapped" })}
+        onReject={() => send({ type: "rejected" })}
+      />
     </>
   )
 }

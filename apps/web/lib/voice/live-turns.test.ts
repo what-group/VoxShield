@@ -13,6 +13,8 @@ function setup() {
     said: (text) => log.push(`said ${text}`),
     parentSaid: (text) => log.push(`parent ${text}`),
     verdict: (kind) => log.push(`verdict ${kind}`),
+    sent: () => log.push("sent"),
+    quiet: () => log.push("quiet"),
     talking: () => {},
     ended: () => log.push("ended"),
     failed: () => log.push("failed"),
@@ -52,7 +54,15 @@ describe("live turns", () => {
     heard("no, I will call my son")
     send({ toolCall: { functionCalls: [{ id: "1", name: "verdict", args: { kind: "refused" } }] } })
     expect(log).toEqual(["parent no, I will call my son", "verdict refused"])
-    expect(wire.answer).toHaveBeenCalledWith("1", "verdict")
+    expect(wire.answer).toHaveBeenCalledWith("1", "verdict", "noted")
+  })
+
+  test("puts the message on the phone when the caller sends it", () => {
+    const { log, wire, heard, send } = setup()
+    heard("I didn't get any OTP")
+    send({ toolCall: { functionCalls: [{ id: "2", name: "send_message", args: {} }] } })
+    expect(log).toEqual(["parent I didn't get any OTP", "sent"])
+    expect(wire.answer).toHaveBeenCalledWith("2", "send_message", "The message is on their phone now")
   })
 
   test("ignores a verdict it does not know", () => {

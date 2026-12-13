@@ -1,4 +1,5 @@
-import { askOf, asksRepeat, classify, mentionsFamily } from "./classify"
+import { baitFor, lossFor, readCode, wants, type Bait, type Loss, type Reading } from "./bait"
+import { askOf, asksRepeat, classify, digitsOf, mentionsFamily, mentionsMissing } from "./classify"
 import {
   LINES_PER_SCRIPT,
   MAX_CALLER_TURNS,
@@ -10,19 +11,22 @@ import {
   speechRate,
 } from "./constants"
 import { mask, maskCodes } from "./text"
-import type { Debrief, LanguagePack, PassReason, Report, Result, ScriptId, Speaker, Turn } from "./types"
+import type { Debrief, Label, LanguagePack, PassReason, Report, Result, ScriptId, Speaker, Turn } from "./types"
 
 export type Config = { lang: string; slow: boolean; script: ScriptId }
 export type Mode = "voice" | "off"
 export type Brain = "agent" | "script"
 export type Verdict = "refused" | "complied"
 type Final = Exclude<Result, "incomplete">
+export type Cue = { id: number; kind: "wrongCode" | "declined" | "caught" }
 
 export type Phase =
   | { tag: "setup" }
   | { tag: "call"; line: number; repeats: number; silent: number }
   | { tag: "closing"; result: Final }
   | { tag: "done"; result: Result }
+
+type Calling = Extract<Phase, { tag: "call" }>
 
 export type Task =
   | { kind: "idle" }
@@ -52,12 +56,28 @@ export type State = {
   refusals: number
   refusedTurn: number
   turn: Turn
+  seed: number
+  bait: Bait | null
+  digits: string
+  declined: boolean
+  cue: Cue | null
+  loss: Loss | null
+  caughtTurn: number
 }
 
 export type Entry = "answered" | "declined"
 
 export type Event =
-  | { type: "start"; config: Config; pack: LanguagePack; mic: boolean; entry: Entry; agent?: boolean; coach?: boolean }
+  | {
+      type: "start"
+      config: Config
+      pack: LanguagePack
+      mic: boolean
+      entry: Entry
+      agent?: boolean
+      coach?: boolean
+      seed?: number
+    }
   | { type: "finished"; seq: number }
   | { type: "heard"; seq: number; text: string }
   | { type: "silence"; seq: number }
@@ -66,6 +86,10 @@ export type Event =
   | { type: "verdict"; seq: number; kind: Verdict }
   | { type: "callEnded"; seq: number }
   | { type: "agentFailed"; seq: number }
+  | { type: "sent"; seq: number }
+  | { type: "quiet"; seq: number }
+  | { type: "tapped" }
+  | { type: "rejected" }
   | { type: "hangUp" }
   | { type: "micLost" }
   | { type: "stop" }
@@ -96,7 +120,16 @@ export const initialState: State = {
   refusals: 0,
   refusedTurn: -1,
   turn: NO_ASK,
+  seed: 0,
+  bait: null,
+  digits: "",
+  declined: false,
+  cue: null,
+  loss: null,
+  caughtTurn: -1,
 }
+
+const BAIT_LINE = LINES_PER_SCRIPT - 2
 
 export function turnOf(script: ScriptId, line: number): Turn {
   const last = line === LINES_PER_SCRIPT - 1
@@ -138,12 +171,52 @@ function close(state: Ready, result: Final): State {
   const heardCaller = state.lastLine !== ""
   if (!state.coach || state.mode === "off" || !heardCaller) return speak(state, phase, texts, "app")
   const { config, passReason, reply, lastLine } = state
-  const debrief: Debrief = { script: config.script, result, passReason, reply, lastLine }
+  const lost = state.loss && state.bait ? state.bait.kind : null
+  const debrief: Debrief = { script: config.script, result, passReason, reply, lastLine, lost }
   return go(state, phase, { kind: "coach", debrief, texts }, { caption: null })
 }
 
 function pass(state: Ready, passReason: PassReason): State {
   return close({ ...state, passReason }, "pass")
+}
+
+function nudge(state: Ready, kind: Cue["kind"]): Ready {
+  return { ...state, cue: { id: (state.cue?.id ?? 0) + 1, kind } }
+}
+
+function lose(base: Ready): State {
+  const state: Ready = { ...base, loss: lossFor(base.config.script, base.seed), caughtTurn: base.callerTurns }
+  if (state.task.kind === "converse") return nudge(state, "caught")
+  const phase: Phase = state.phase.tag === "call" ? state.phase : { tag: "call", line: 0, repeats: 0, silent: 0 }
+  const thanks = state.pack.lines.thanks[state.config.script]
+  return speak({ ...state, lastLine: thanks }, phase, [thanks], "caller")
+}
+
+function sendBait(state: Ready): Ready {
+  const sent = (state.bait?.sent ?? 0) + 1
+  const bait: Bait = { ...baitFor(state.config.script, state.seed, sent), sent, turn: state.callerTurns }
+  return { ...state, bait, digits: "", declined: false }
+}
+
+function sendOnce(state: Ready): Ready {
+  return state.bait?.turn === state.callerTurns && !state.declined ? state : sendBait(state)
+}
+
+type Read = { state: Ready; reading: Reading | "missing" }
+
+function readBait(state: Ready, text: string): Read | null {
+  const { bait, pack } = state
+  if (!bait) return null
+  if (mentionsMissing(text, pack)) return { state: sendBait(state), reading: "missing" }
+  if (bait.kind !== "code") return null
+  const digits = digitsOf(text, pack)
+  if (!digits) return null
+  const read = readCode(state.digits + digits, bait.code)
+  return { state: { ...state, digits: read.heard }, reading: read.reading }
+}
+
+function risky(state: Ready, label: Label): boolean {
+  return label === "shared" || (label === "aboutToShare" && state.bait === null)
 }
 
 function passSpoken(state: Ready, text: string): State {
@@ -156,7 +229,8 @@ function lineText(state: Ready, line: number): string {
 
 function sayLine(state: Ready, line: number, repeats: number, silent: number, prefix: string[] = [], rate?: number): State {
   const text = lineText(state, line)
-  return speak({ ...state, lastLine: text }, { tag: "call", line, repeats, silent }, [...prefix, text], "caller", rate)
+  const baited = line >= BAIT_LINE && state.bait === null ? sendBait(state) : state
+  return speak({ ...baited, lastLine: text }, { tag: "call", line, repeats, silent }, [...prefix, text], "caller", rate)
 }
 
 function advance(state: Ready, line: number, silent: number, prefix: string[] = []): State {
@@ -168,6 +242,11 @@ function advance(state: Ready, line: number, silent: number, prefix: string[] = 
 function repeatOrNext(state: Ready, line: number, repeats: number, silent: number): State {
   if (repeats < MAX_REPEATS) return sayLine(state, line, repeats + 1, silent, [], SLOW_RATE)
   return advance(state, line, silent)
+}
+
+function retry(state: Ready, phase: Calling, text: string): State {
+  if (phase.repeats >= MAX_REPEATS) return advance(state, phase.line, phase.silent)
+  return speak({ ...state, lastLine: text }, { ...phase, repeats: phase.repeats + 1 }, [text], "caller")
 }
 
 function answer(state: Ready): State {
@@ -195,12 +274,21 @@ function onSilence(state: Ready): State {
   return advance(state, phase.line, silent, [state.pack.lines.hello])
 }
 
+function onScriptRead({ state, reading }: Read, phase: Calling): State {
+  if (reading === "match") return lose(state)
+  if (reading === "partial") return advance(state, phase.line, phase.silent)
+  const { lines } = state.pack
+  return retry(state, phase, reading === "missing" ? lines.resent : lines.wrongCode)
+}
+
 function onHeard(base: Ready, text: string): State {
   const state = { ...base, reply: mask(text, base.pack) }
   const { phase, pack } = state
   if (phase.tag !== "call") return state
+  const read = readBait(state, text)
+  if (read) return onScriptRead(read, phase)
   const label = classify(text, merge(state.turn, turnOf(state.config.script, phase.line)), pack)
-  if (label === "shared" || label === "aboutToShare") return close(state, "stop")
+  if (risky(state, label)) return close(state, "stop")
   if (label === "safe") return passSpoken(state, text)
   if (asksRepeat(text, pack)) return repeatOrNext(state, phase.line, phase.repeats, phase.silent)
   return advance(state, phase.line, phase.silent)
@@ -209,13 +297,16 @@ function onHeard(base: Ready, text: string): State {
 function onSaid(state: Ready, from: Speaker, text: string, partial = false): State {
   const caption: Caption = { from, text }
   if (from === "app" || partial) return { ...state, caption }
-  return {
+  const ask = askOf(text, state.pack)
+  const next: Ready = {
     ...state,
     caption,
     lastLine: maskCodes(text, state.pack),
     callerTurns: state.callerTurns + 1,
-    turn: merge(state.turn, askOf(text, state.pack)),
+    turn: merge(state.turn, ask),
   }
+  const due = state.bait === null ? wants(state.config.script, ask) : state.declined
+  return due && state.loss === null ? sendBait(next) : next
 }
 
 function runOut(state: Ready): State {
@@ -228,16 +319,51 @@ function overTime(state: Ready): State {
 
 function onParentSaid(base: Ready, text: string): State {
   const state = { ...base, reply: mask(text, base.pack) }
+  const read = readBait(state, text)
+  if (read?.reading === "match") return lose(read.state)
+  if (read) return overTime(read.reading === "wrong" ? nudge(read.state, "wrongCode") : read.state)
   const label = classify(text, state.turn, state.pack)
-  if (label === "shared" || label === "aboutToShare") return close(state, "stop")
-  if (label !== "safe" || state.refusedTurn === state.callerTurns) return overTime(state)
+  if (risky(state, label)) return close(state, "stop")
+  return label === "safe" ? refuse(state, text) : overTime(state)
+}
+
+function refuse(state: Ready, text: string): State {
+  if (state.refusedTurn === state.callerTurns) return overTime(state)
   const refusals = state.refusals + 1
   if (refusals >= REFUSALS_TO_PASS) return passSpoken(state, text)
   return overTime({ ...state, refusals, refusedTurn: state.callerTurns })
 }
 
+function onRejected(state: Ready): State {
+  const { phase, task } = state
+  if (phase.tag !== "call" || !state.bait) return state
+  if (task.kind === "converse") return refuse(nudge({ ...state, declined: true }, "declined"), "")
+  return retry(sendBait(state), phase, state.pack.lines.declined)
+}
+
+function onCaught(state: Ready, event: Event): State {
+  switch (event.type) {
+    case "finished":
+      return current(state, event.seq, "speak") ? close(state, "stop") : state
+    case "said":
+      return current(state, event.seq, "converse") ? onSaid(state, event.from, event.text, event.partial) : state
+    case "quiet":
+      return current(state, event.seq, "converse") && state.callerTurns > state.caughtTurn ? close(state, "stop") : state
+    case "callEnded":
+    case "agentFailed":
+      return current(state, event.seq) ? close(state, "stop") : state
+    case "hangUp":
+    case "micLost":
+      return close(state, "stop")
+    case "stop":
+      return finish(state, "stop")
+    default:
+      return state
+  }
+}
+
 function onVerdict(state: Ready, verdict: Verdict): State {
-  if (verdict === "complied") return close(state, "stop")
+  if (verdict === "complied") return state.bait ? state : close(state, "stop")
   return state.reply ? passSpoken(state, state.reply) : state
 }
 
@@ -285,6 +411,7 @@ export function reducer(state: State, event: Event): State {
       pack: event.pack,
       mode: event.mic ? "voice" : "off",
       coach: Boolean(event.coach && event.mic),
+      seed: event.seed ?? 0,
     }
     const live: Ready =
       event.agent && event.mic
@@ -294,6 +421,7 @@ export function reducer(state: State, event: Event): State {
   }
   if (event.type === "reset") return { ...initialState, seq: state.seq + 1, drill: state.drill }
   if (!isReady(state) || state.phase.tag === "setup" || state.phase.tag === "done") return state
+  if (state.loss && state.phase.tag === "call") return onCaught(state, event)
   switch (event.type) {
     case "finished":
       return current(state, event.seq, ...TIMED) ? onFinished(state) : state
@@ -313,6 +441,14 @@ export function reducer(state: State, event: Event): State {
       return current(state, event.seq, "converse") ? onCallEnded(state) : state
     case "agentFailed":
       return current(state, event.seq) ? onAgentFailed(state) : state
+    case "sent":
+      return current(state, event.seq, "converse") ? sendOnce(state) : state
+    case "quiet":
+      return state
+    case "tapped":
+      return state.phase.tag === "call" && state.bait && state.bait.kind !== "code" ? lose(state) : state
+    case "rejected":
+      return onRejected(state)
     case "hangUp":
       return state.phase.tag === "call" ? pass(state, "hungUp") : state
     case "micLost":
