@@ -67,13 +67,13 @@ const MESSAGES: Record<ScriptId, (details: Details) => Message> = {
   kyc: ({ code, account }) => ({
     kind: "code",
     from: "AX-BNKOTP",
-    body: `${code} is your OTP to update KYC for A/c XX${account}. Valid for 10 minutes. Do not share it with anyone, not even bank staff.`,
+    body: `${code} is your OTP for A/c XX${account}. Valid for 10 minutes. Do not share it with anyone, not even bank staff.`,
     code,
   }),
   power: ({ slug }) => ({
     kind: "link",
-    from: "VK-POWRBL",
-    body: "Dear consumer, your electricity will be cut tonight at 9:30 PM as last month's bill is not updated. Pay Rs 500 now to stop the cut:",
+    from: "VK-PAYUPD",
+    body: "Dear customer, Rs 500 is pending against your name and your service will be stopped tonight. Pay now to avoid action:",
     link: `ebill-update.in/pay/${slug}`,
   }),
   arrest: () => ({
@@ -86,7 +86,7 @@ const MESSAGES: Record<ScriptId, (details: Details) => Message> = {
   family: ({ phone }) => ({
     kind: "pay",
     from: "UPI payment request",
-    body: "Accident. Police case. Send fast and don't tell anyone at home.",
+    body: "Urgent. Please send fast and don't tell anyone at home.",
     payee: `+91 ${phone}`,
     amount: 20_000,
   }),
@@ -103,7 +103,7 @@ const LOSSES: Record<ScriptId, (details: Details) => Loss> = {
     from: "AX-CARDAL",
     body: `Rs ${rupees(charge)} spent on debit card XX${card} at ONLINE PAY. Not you? Call 1930.`,
     amount: charge,
-    story: "The link opened a fake bill page. It took your card details and charged far more than 500 rupees.",
+    story: "The link opened a fake payment page. It took your card details and charged far more than 500 rupees.",
   }),
   arrest: ({ account }) => ({
     from: "UPI",
@@ -115,7 +115,7 @@ const LOSSES: Record<ScriptId, (details: Details) => Loss> = {
     from: "UPI",
     body: `Rs ${rupees(20_000)} paid from A/c XX${account} to +91 ${phone}.`,
     amount: 20_000,
-    story: "Your child was safe the whole time. The money went to a stranger.",
+    story: "Your family was safe the whole time. The money went to a stranger.",
   }),
 }
 
