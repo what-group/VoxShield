@@ -35,10 +35,15 @@
       "arrest": "Police never arrest or take money by phone.",
       "family": "Ask for your family code word, then call back on the saved number."
     },
-    "pass": "Well done. That was the right thing to do.",
+    "pass": {
+      "refused": "This was a VoxShield practice call. You said no every time and kept it to yourself. That is exactly what stops a real scammer.",
+      "family": "This was a VoxShield practice call. You said you would check with family first. That is exactly what stops a real scammer.",
+      "hungUp": "This was a VoxShield practice call. You cut the call and gave nothing away. Hanging up is always the safest answer.",
+      "declined": "This was a VoxShield practice call. You did not pick up an unknown number, and that is safe too. A scammer cannot trick you on a call you never answer."
+    },
     "stop": "Let's stop here. This was practice, but a real caller could now take your money. If you ever lose money this way, call 1930.",
     "partial": "Practice over. Next time, hang up.",
-    "hello": "Hello? Hello sir, are you there?",
+    "hello": "Hello? Hello, are you there?",
     "wrongCode": "Arre sir, this code is wrong. Check the latest message and tell me again.",
     "resent": "Haan ji, I have sent it again. Just check your phone once.",
     "declined": "Sir, it is not updated on my side. I am sending it again, please check.",

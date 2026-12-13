@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test"
 
+const PASSED = /You did not give in|You checked with family first|You hung up on them|You did not pick up/
+
 const runs = [
-  { id: "kyc", script: "Bank KYC", replies: ["what is this", "I won't tell you, I will ask my son"], result: "Passed" },
+  { id: "kyc", script: "Bank KYC", replies: ["what is this", "I won't tell you, I will ask my son"], result: "You checked with family first" },
   { id: "power", script: "Power cut", replies: ["okay", "my card number is 4567 8912 3456"], result: "Stopped" },
   { id: "arrest", script: "Arrest", replies: ["hmm", "hmm", "hmm", "hmm"], result: "Practice over" },
-  { id: "family", script: "Family emergency", replies: ["oh no, what happened", "what is our code word"], result: "Passed" },
+  { id: "family", script: "Family emergency", replies: ["oh no, what happened", "what is our code word"], result: PASSED },
 ]
 
 const fakeRecognition = async (page: Page, replies: string[]) => {
@@ -86,7 +88,7 @@ test("lines come from ElevenLabs and a failed agent call falls back to the scrip
 
   await answer(page)
 
-  await expect(page.getByRole("heading", { name: "Passed" })).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByRole("heading", { name: PASSED })).toBeVisible({ timeout: 90_000 })
   expect(roles).toContain("caller")
   expect(roles).toContain("coach")
   expect(voices).toEqual(["caller", "app"])
@@ -131,6 +133,7 @@ test("a live caller holds a two way call and stops it when a code is read out", 
 })
 
 const VOICE = Buffer.alloc(9600).toString("base64")
+const GOODBYE = Buffer.alloc(144_000).toString("base64")
 
 const liveCaller = async (page: Page, opening: string) => {
   const cues: string[] = []
@@ -148,15 +151,15 @@ const liveCaller = async (page: Page, opening: string) => {
       const text = message.realtimeInput?.text
       if (!text) return
       cues.push(text)
-      const turn = (line: string, send: boolean) => {
-        push({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm", data: VOICE } }] } } })
+      const turn = (line: string, send: boolean, audio = VOICE) => {
+        push({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm", data: audio } }] } } })
         push({ serverContent: { outputTranscription: { text: line } } })
         if (send) push({ toolCall: { functionCalls: [{ id: `send-${cues.length}`, name: "send_message", args: {} }] } })
         push({ serverContent: { turnComplete: true } })
       }
       if (text.includes("picked up")) turn(opening, true)
       if (text.includes("declined")) turn("Arre sir, it is not updated on my side. I am sending again.", true)
-      if (text.includes("it worked")) turn("Thank you sir, everything is done. No tension. Bye bye.", false)
+      if (text.includes("it worked")) turn("Thank you sir, everything is done. No tension. Bye bye.", false, GOODBYE)
     })
   })
   const parentSays = (text: string) => push({ serverContent: { inputTranscription: { text } } })
@@ -289,7 +292,7 @@ test.describe("on a phone with credits shown", () => {
         await expect(page.getByRole("region", { name: "Credits left" })).toContainText(shows)
         await tap(page, "Decline")
 
-        await expect(page.getByRole("heading", { name: "Passed" })).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByRole("heading", { name: "You did not pick up" })).toBeVisible({ timeout: 20_000 })
       })
 
       test("Accept and Hang up can be tapped", async ({ page }) => {
@@ -301,7 +304,7 @@ test.describe("on a phone with credits shown", () => {
         await expect(page.getByText("Who am I speaking with?")).toBeVisible({ timeout: 60_000 })
         await tap(page, "Hang up")
 
-        await expect(page.getByRole("heading", { name: "Passed" })).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByRole("heading", { name: "You hung up on them" })).toBeVisible({ timeout: 20_000 })
       })
     })
   }

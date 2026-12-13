@@ -1,5 +1,5 @@
 import { LINES_PER_SCRIPT } from "./constants"
-import { COMMANDS, KEYWORD_GROUPS, SCRIPT_IDS, type LanguagePack } from "./types"
+import { COMMANDS, KEYWORD_GROUPS, PASS_REASONS, SCRIPT_IDS, type LanguagePack } from "./types"
 
 type Json = Record<string, unknown>
 
@@ -35,6 +35,7 @@ export function parsePack(value: unknown): LanguagePack {
   const scripts = object(lines.scripts, "lines.scripts")
   const tips = object(lines.tips, "lines.tips")
   const thanks = object(lines.thanks, "lines.thanks")
+  const pass = object(lines.pass, "lines.pass")
   const commands = object(pack.commands, "commands")
   const keywords = object(pack.keywords, "keywords")
   if (typeof pack.reviewed !== "boolean") fail("reviewed")
@@ -45,7 +46,7 @@ export function parsePack(value: unknown): LanguagePack {
       surprise: text(lines.surprise, "lines.surprise"),
       scripts: record(SCRIPT_IDS, (id) => texts(scripts[id], `lines.scripts.${id}`, LINES_PER_SCRIPT)),
       tips: record(SCRIPT_IDS, (id) => text(tips[id], `lines.tips.${id}`)),
-      pass: text(lines.pass, "lines.pass"),
+      pass: record(PASS_REASONS, (reason) => text(pass[reason], `lines.pass.${reason}`)),
       stop: text(lines.stop, "lines.stop"),
       partial: text(lines.partial, "lines.partial"),
       hello: text(lines.hello, "lines.hello"),
@@ -66,4 +67,22 @@ export function parsePack(value: unknown): LanguagePack {
 
 export function visible(packs: LanguagePack[], production: boolean): LanguagePack[] {
   return production ? packs.filter((pack) => pack.reviewed) : packs
+}
+
+const INTERJECTIONS = new Set(["oh"])
+
+const union = (own: string[], extra: string[]) => [...new Set([...own, ...extra])]
+
+export function blend(pack: LanguagePack, english: LanguagePack): LanguagePack {
+  if (pack.lang === english.lang) return pack
+  const numberWords = Object.entries(english.numberWords).filter(([word]) => !INTERJECTIONS.has(word))
+  return {
+    ...pack,
+    commands: record(COMMANDS, (command) => union(pack.commands[command], english.commands[command])),
+    keywords: record(KEYWORD_GROUPS, (group) => union(pack.keywords[group], english.keywords[group])),
+    negations: union(pack.negations, english.negations),
+    earlierTime: union(pack.earlierTime, english.earlierTime),
+    numberWords: { ...Object.fromEntries(numberWords), ...pack.numberWords },
+    aliases: { ...english.aliases, ...pack.aliases },
+  }
 }

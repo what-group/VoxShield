@@ -39,7 +39,7 @@ function Verdict({ outcome, id, onReset }: { outcome: Exclude<Outcome, "open">; 
         <p className="font-(family-name:--font-display) text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.85]">
           {stop ? "Stopped" : "Passed"}
         </p>
-        <p className="text-lg leading-snug font-medium text-balance">{stop ? EN.lines.tips[id] : EN.lines.pass}</p>
+        <p className="text-lg leading-snug font-medium text-balance">{stop ? EN.lines.tips[id] : EN.lines.pass.refused}</p>
       </div>
       <Button className="self-start [--button-face:var(--background)]" onClick={onReset}>
         Take it again

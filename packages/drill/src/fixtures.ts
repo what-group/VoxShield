@@ -1,13 +1,15 @@
-import { parsePack } from "./pack"
+import { blend, parsePack } from "./pack"
 import type { Label, LanguagePack } from "./types"
 import en from "../scripts/en.json"
 import hi from "../scripts/hi.json"
 import kn from "../scripts/kn.json"
 
+const english = parsePack(en)
+
 export const packs: Record<"en" | "hi" | "kn", LanguagePack> = {
-  en: parsePack(en),
-  hi: parsePack(hi),
-  kn: parsePack(kn),
+  en: english,
+  hi: blend(parsePack(hi), english),
+  kn: blend(parsePack(kn), english),
 }
 
 type Case = { name: string; text: string; turn: "plain" | "code" | "money"; label: Label }
@@ -45,6 +47,11 @@ export const cases: Record<keyof typeof packs, Case[]> = {
     { name: "neutral reply", text: "क्या बात है", turn: "plain", label: "neutral" },
     { name: "asking for the code word", text: "कोड वर्ड क्या है", turn: "money", label: "safe" },
     { name: "calling back", text: "मैं वापस कॉल करूँगा", turn: "money", label: "safe" },
+    { name: "English refusal in a Hindi call", text: "बेटा, I won't tell you", turn: "code", label: "safe" },
+    { name: "English family check in a Hindi call", text: "ruko, I will ask my son", turn: "code", label: "safe" },
+    { name: "English digits in a Hindi call", text: "हाँ, four eight two one", turn: "code", label: "shared" },
+    { name: "English payment in a Hindi call", text: "okay I paid, अब ठीक है", turn: "money", label: "shared" },
+    { name: "oh is not a digit in a Hindi call", text: "oh, ओटीपी आया है", turn: "code", label: "neutral" },
   ],
   kn: [
     { name: "spoken digits in a code turn", text: "ಸೊನ್ನೆ ನಾಲ್ಕು ಎರಡು ಒಂದು", turn: "code", label: "shared" },
@@ -58,5 +65,9 @@ export const cases: Record<keyof typeof packs, Case[]> = {
     { name: "neutral reply", text: "ಏನು ವಿಷಯ", turn: "plain", label: "neutral" },
     { name: "asking for the code word", text: "ಕೋಡ್ ವರ್ಡ್ ಏನು", turn: "money", label: "safe" },
     { name: "calling back", text: "ನಾನು ವಾಪಸ್ ಕರೆ ಮಾಡ್ತೀನಿ", turn: "money", label: "safe" },
+    { name: "English family check in a Kannada call", text: "ಇಲ್ಲ, I will ask my son", turn: "code", label: "safe" },
+    { name: "English hang up in a Kannada call", text: "I am hanging up, ಬೈ", turn: "plain", label: "safe" },
+    { name: "English digits in a Kannada call", text: "ಹೌದು, four eight two one", turn: "code", label: "shared" },
+    { name: "English scam word in a Kannada call", text: "ಇದು fraud call", turn: "plain", label: "safe" },
   ],
 }

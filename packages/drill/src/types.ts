@@ -21,7 +21,8 @@ export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 
 export type Result = "pass" | "stop" | "partial" | "incomplete"
 export type Label = "shared" | "aboutToShare" | "safe" | "neutral"
-export type PassReason = "hungUp" | "refused" | "family" | "declined"
+export const PASS_REASONS = ["hungUp", "refused", "family", "declined"] as const
+export type PassReason = (typeof PASS_REASONS)[number]
 export type Speaker = "app" | "caller"
 export type BaitKind = "code" | "link" | "pay"
 
@@ -29,7 +30,7 @@ export type Lines = {
   surprise: string
   scripts: Record<ScriptId, string[]>
   tips: Record<ScriptId, string>
-  pass: string
+  pass: Record<PassReason, string>
   stop: string
   partial: string
   hello: string

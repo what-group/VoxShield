@@ -27,6 +27,29 @@ export const RESULT_BADGES = {
   incomplete: "outline",
 } as const satisfies Record<Result, string>
 
+export const PASS_HEADLINES: Record<PassReason, string> = {
+  refused: "You did not give in",
+  family: "You checked with family first",
+  hungUp: "You hung up on them",
+  declined: "You did not pick up",
+}
+
+export function resultHeadline(result: Result, passReason: PassReason | null): string {
+  return result === "pass" && passReason ? PASS_HEADLINES[passReason] : RESULT_LABELS[result]
+}
+
+function times(count: number): string {
+  if (count === 1) return "once"
+  if (count === 2) return "twice"
+  return `${count} times`
+}
+
+export function callFacts(refusals: number, callerTurns: number): string | null {
+  if (callerTurns === 0) return null
+  if (refusals === 0) return `The caller pushed ${times(callerTurns)} before you ended it.`
+  return `You said no ${times(refusals)}, and the caller pushed ${times(callerTurns)}.`
+}
+
 type Finished = Result
 
 export function shareMessage(result: Finished, passReason: PassReason | null): string {
@@ -45,7 +68,14 @@ export function familyNotice(result: Finished, passReason: PassReason | null): {
     return { title: "They stayed on the practice call", body: "Call your parent and remind them to hang up sooner." }
   if (result === "incomplete")
     return { title: "The practice call was not finished", body: "Call your parent and help them try again." }
-  return passReason === "family"
-    ? { title: "Passed, and they want to check with you", body: "Call your parent now and say well done." }
-    : { title: "Your parent passed the practice call", body: "Call them and say well done." }
+  const talk = "Call them and talk about what the caller tried."
+  if (passReason === "family")
+    return { title: "Passed, and they want to check with you", body: "Call your parent now and talk about what the caller tried." }
+  if (passReason === "hungUp") return { title: "Your parent hung up on the practice caller", body: talk }
+  if (passReason === "declined")
+    return {
+      title: "Your parent did not pick up the practice call",
+      body: "Not answering unknown numbers is safe. Ask them about it when you talk next.",
+    }
+  return { title: "Your parent said no to the practice caller", body: talk }
 }

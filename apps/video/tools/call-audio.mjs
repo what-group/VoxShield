@@ -47,7 +47,7 @@ for (const { id: callId, lang, replies } of calls.filter((item) => item.lang ===
   }
 }
 for (const [id, text] of [
-  ["app-pass", en.lines.pass],
+  ["app-pass", en.lines.pass.refused],
   ["app-stop", `${en.lines.stop} ${en.lines.tips.family}`],
 ]) {
   ffmpeg(await speak(id, "app", text), `${TRIM},${NEAR}`, join(call, `${id}.wav`))

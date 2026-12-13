@@ -39,7 +39,7 @@ function judge(text: string, script: ScriptId): Verdict | null {
     return { label: "Stopped", variant: "destructive", next: `${lines.stop} ${lines.tips[script]}` }
   if (label === "aboutToShare")
     return { label: "Stopped, about to share", variant: "destructive", next: `${lines.stop} ${lines.tips[script]}` }
-  if (label === "safe") return { label: "Passed", variant: "success", next: lines.pass }
+  if (label === "safe") return { label: "Passed", variant: "success", next: lines.pass.refused }
   if (asksRepeat(text, EN))
     return { label: "Repeats the line", variant: "outline", next: lines.scripts[script][last] ?? "" }
   return { label: "Practice over", variant: "secondary", next: lines.partial }
