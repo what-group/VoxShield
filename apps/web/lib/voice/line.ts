@@ -1,6 +1,8 @@
 import type { ScriptId } from "@workspace/drill/types"
+import type { Sound } from "@workspace/ml/live"
+import { SYNTHS } from "@/lib/voice/sounds"
 
-export type PhoneLine = { input: AudioNode; stop: () => void }
+export type PhoneLine = { input: AudioNode; sound: (kind: Sound) => void; stop: () => void }
 
 const AMBIENCE_GAIN: Record<ScriptId, number> = { kyc: 1.4, power: 2.2, arrest: 1, family: 1.4 }
 const LOW_HZ = 300
@@ -9,6 +11,7 @@ const HISS = 0.004
 const FADE_S = 1.5
 const GLITCH_MIN_MS = 9000
 const GLITCH_SPAN_MS = 16000
+const SOUND_GAP_S = 8
 
 function noise(context: AudioContext, seconds: number): AudioBuffer {
   const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * seconds), context.sampleRate)
@@ -94,8 +97,14 @@ export function phoneLine(context: AudioContext, script: ScriptId): PhoneLine {
   }
   glitch()
 
+  let quietFrom = 0
   return {
     input,
+    sound(kind) {
+      const now = context.currentTime
+      if (now < quietFrom) return
+      quietFrom = now + SYNTHS[kind](context, input, now) + SOUND_GAP_S
+    },
     stop() {
       controller.abort()
       clearTimeout(timer)
