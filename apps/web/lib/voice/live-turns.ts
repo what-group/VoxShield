@@ -9,7 +9,9 @@ import { turnBuffer } from "@/lib/voice/turns"
 export const QUIET_MS = 800
 export const NUDGE_MS = 10_000
 
-export type Wire = { cue: (text: string) => void; answer: (id: string, name: string) => void }
+export type Wire = { cue: (text: string) => void; answer: (id: string, name: string, result: string) => void }
+
+const SENT = "The message is on their phone now"
 
 export function liveTurns(handlers: CallHandlers, wire: Wire, player: Player) {
   let saying = ""
@@ -50,8 +52,9 @@ export function liveTurns(handlers: CallHandlers, wire: Wire, player: Player) {
       }
       for (const { id, name, args } of toolCall?.functionCalls ?? []) {
         parent.flush()
-        if (id && name) wire.answer(id, name)
+        if (id && name) wire.answer(id, name, name === "send_message" ? SENT : "noted")
         if (name === "verdict" && (args?.kind === "refused" || args?.kind === "complied")) handlers.verdict(args.kind)
+        if (name === "send_message") handlers.sent()
       }
     },
     drained() {

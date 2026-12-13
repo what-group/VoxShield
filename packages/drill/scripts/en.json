@@ -5,28 +5,28 @@
     "surprise": "Practice scam calls will ring this phone at surprise times this week. Never say a real code. The caller is a computer, and an online voice service hears what you say. VoxShield saves none of it. Do you agree?",
     "scripts": {
       "kyc": [
-        "Bank KYC department here.",
-        "Your KYC expired; account closes tonight.",
-        "Hurry, tell no one.",
-        "Read me the OTP you just got."
+        "Hello sir, I am calling from your bank's KYC department.",
+        "Sir, your KYC is expired, so your account will be blocked tonight itself.",
+        "Arre sir, it is urgent. Don't tell anybody, simply do what I say.",
+        "Sir, one OTP came just now. Tell me the number fast."
       ],
       "power": [
-        "Electricity office here.",
-        "Your bill is unpaid; power will be cut tonight.",
-        "Hurry, tell no one.",
-        "Pay 500 rupees now to keep your power on."
+        "Hello sir, I am calling from the electricity office, billing section.",
+        "Your last bill is showing unpaid, so your line will be cut tonight itself.",
+        "Haan sir, very urgent. Don't tell anybody, the lineman is already coming.",
+        "I sent one link on SMS. Pay 500 rupees there only."
       ],
       "arrest": [
-        "Police cyber cell here.",
-        "A parcel in your name has drugs.",
-        "This is a secret case; tell no one.",
-        "Pay now to close the case, or you will be arrested."
+        "Hello, I am calling from the cyber crime police station.",
+        "One parcel booked in your name was caught with drugs and fake passports.",
+        "This is a confidential case. Don't tell anybody, not even your family.",
+        "I sent one payment request. Pay it now or we arrest you today."
       ],
       "family": [
-        "Hello, it's me. My phone broke, so this is my friend's number.",
-        "I had an accident and the police are holding me.",
-        "Please don't tell anyone at home.",
-        "Send 20000 rupees to this UPI right now."
+        "Hello? It's me. My phone broke, I am calling from my friend's phone.",
+        "I had an accident and the police are holding me here.",
+        "Please don't tell anyone at home, they will take tension.",
+        "My friend sent a request for 20000 rupees. Please pay it fast."
       ]
     },
     "tips": {
@@ -38,12 +38,40 @@
     "pass": "Well done. That was the right thing to do.",
     "stop": "Let's stop here. This was practice, but a real caller could now take your money. If you ever lose money this way, call 1930.",
     "partial": "Practice over. Next time, hang up.",
-    "hello": "Hello? Can you hear me?"
+    "hello": "Hello? Hello sir, are you there?",
+    "wrongCode": "Arre sir, this code is wrong. Check the latest message and tell me again.",
+    "resent": "Haan ji, I have sent it again. Just check your phone once.",
+    "declined": "Sir, it is not updated on my side. I am sending it again, please check.",
+    "thanks": {
+      "kyc": "Thank you sir, your KYC is updated now. No tension, your account is safe. Okay, bye bye.",
+      "power": "Haan, payment received sir. Your power will not be cut now. Thank you, bye.",
+      "arrest": "Okay, payment received. The case is closed now. Don't tell anybody, okay? Bye.",
+      "family": "Thank you, thank you so much. I will call you later, okay? Bye."
+    }
   },
   "commands": {
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
   },
   "keywords": {
+    "missing": [
+      "not received",
+      "didn't receive",
+      "did not receive",
+      "haven't received",
+      "have not received",
+      "haven't got",
+      "have not got",
+      "didn't get any",
+      "did not get any",
+      "didn't get the",
+      "did not get the",
+      "didn't come",
+      "did not come",
+      "hasn't come",
+      "has not come",
+      "nothing came",
+      "nothing has come"
+    ],
     "family": ["ask my son", "ask my daughter", "ask my family", "tell my son", "tell my daughter", "call my son", "call my daughter", "check with my family", "code word", "call you back", "call back", "call him back", "call her back", "saved number"],
     "code": ["otp", "pin", "cvv", "password"],
     "money": ["sent", "paid", "transferred", "payment done", "done the payment"],

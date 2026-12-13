@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { askOf, asksRepeat, classify } from "./classify"
+import { askOf, asksRepeat, classify, digitsOf, mentionsMissing } from "./classify"
 import { cases, packs } from "./fixtures"
 import type { Turn } from "./types"
 
@@ -113,5 +113,34 @@ describe("agreeing to pay stops the call", () => {
 
   test("refusing to send is still safe", () => {
     expect(classify("No, I won't send anything", turns.money, packs.en)).toBe("safe")
+  })
+})
+
+describe("codes read out from a message", () => {
+  test.each([
+    ["en", "it is four eight two nine one three", "482913"],
+    ["en", "482 913", "482913"],
+    ["en", "I will call 1930", ""],
+    ["en", "I paid 500 rupees at 10 pm", ""],
+    ["hi", "चार आठ दो नौ एक तीन", "482913"],
+    ["kn", "೪೮೨೯೧೩", "482913"],
+  ] as const)("%s: %s", (lang, text, digits) => {
+    expect(digitsOf(text, packs[lang])).toBe(digits)
+  })
+})
+
+describe("a message that did not come", () => {
+  test.each([
+    ["en", "I didn't get any OTP", true],
+    ["en", "no, nothing came", true],
+    ["en", "No. I won't tell you any code.", false],
+    ["en", "I will not come to the branch", false],
+    ["hi", "ओटीपी नहीं आया", true],
+    ["hi", "nahi aaya", true],
+    ["hi", "नहीं बताऊँगा", false],
+    ["kn", "ಮೆಸೇಜ್ ಬಂದಿಲ್ಲ", true],
+    ["kn", "ಹೇಳಲ್ಲ", false],
+  ] as const)("%s: %s", (lang, text, missing) => {
+    expect(mentionsMissing(text, packs[lang])).toBe(missing)
   })
 })

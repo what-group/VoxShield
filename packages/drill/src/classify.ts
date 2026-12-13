@@ -32,20 +32,26 @@ function isGroup(token: Token | undefined, group: KeywordGroup, pack: LanguagePa
   return token !== undefined && pack.keywords[group].some((keyword) => words(keyword, pack).join(" ") === token.text)
 }
 
-function contextual(tokens: Token[], index: number, pack: LanguagePack): boolean {
+function besideUnit(tokens: Token[], index: number, pack: LanguagePack): boolean {
   const neighbours = [tokens[index - 1], tokens[index + 1]]
-  return (
-    YEAR.test(tokens[index]?.text ?? "") ||
-    neighbours.some((token) => isGroup(token, "currency", pack) || isGroup(token, "time", pack))
-  )
+  return neighbours.some((token) => isGroup(token, "currency", pack) || isGroup(token, "time", pack))
+}
+
+function contextual(tokens: Token[], index: number, pack: LanguagePack): boolean {
+  return YEAR.test(tokens[index]?.text ?? "") || besideUnit(tokens, index, pack)
+}
+
+function spokenNumbers(tokens: Token[], pack: LanguagePack): number[] {
+  const texts = tokens.map((token) => token.text)
+  const calls = find(texts, pack.keywords.call, pack)
+  const helpline = (index: number) => HELPLINES.includes(texts[index] ?? "") && calls.some((call) => near(call, index))
+  return tokens.flatMap((token, index) => (token.number && !helpline(index) ? [index] : []))
 }
 
 function sharedNumbers(tokens: Token[], turn: Turn, pack: LanguagePack): boolean {
   const texts = tokens.map((token) => token.text)
-  const calls = find(texts, pack.keywords.call, pack)
   const codes = find(texts, pack.keywords.code, pack)
-  const helpline = (index: number) => HELPLINES.includes(texts[index] ?? "") && calls.some((call) => near(call, index))
-  const numbers = tokens.flatMap((token, index) => (token.number && !helpline(index) ? [index] : []))
+  const numbers = spokenNumbers(tokens, pack)
   if (numbers.some((index) => codes.some((code) => near(code, index)))) return true
   const digits = numbers
     .filter((index) => turn.asksCode || !contextual(tokens, index, pack))
@@ -87,6 +93,18 @@ export function askOf(text: string, pack: LanguagePack): Turn {
 export function mentionsFamily(text: string, pack: LanguagePack): boolean {
   const texts = tokenize(text, pack).map((token) => token.text)
   return unnegated(find(texts, pack.keywords.family, pack), texts, pack).length > 0
+}
+
+export function digitsOf(text: string, pack: LanguagePack): string {
+  const tokens = tokenize(text, pack)
+  return spokenNumbers(tokens, pack)
+    .filter((index) => !besideUnit(tokens, index, pack))
+    .map((index) => tokens[index]?.text ?? "")
+    .join("")
+}
+
+export function mentionsMissing(text: string, pack: LanguagePack): boolean {
+  return find(words(text, pack), pack.keywords.missing, pack).length > 0
 }
 
 export function asksRepeat(text: string, pack: LanguagePack): boolean {

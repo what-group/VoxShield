@@ -9,25 +9,29 @@ import { pcmPlayer } from "@/lib/voice/playback"
 
 const MAX_CALL_MS = 180_000
 
+export type LiveCall = { close: () => void; cue: (text: string) => void }
+
 export async function dialGemini(
   grant: Extract<Grant, { provider: "gemini" }>,
   speakers: AudioContext,
   output: AudioNode,
   mic: MediaStream,
   handlers: CallHandlers,
-): Promise<() => void> {
+): Promise<LiveCall> {
   const { GoogleGenAI } = await import("@google/genai")
   const ai = new GoogleGenAI({ apiKey: grant.token, httpOptions: { apiVersion: grant.apiVersion } })
   let session: Session | null = null
   const player = pcmPlayer(speakers, output, (talking) => {
     handlers.talking(talking)
-    if (!talking) turns.drained()
+    if (talking) return
+    turns.drained()
+    handlers.quiet()
   })
   const turns = liveTurns(
     handlers,
     {
       cue: (text) => session?.sendRealtimeInput({ text }),
-      answer: (id, name) => session?.sendToolResponse({ functionResponses: [{ id, name, response: { result: "noted" } }] }),
+      answer: (id, name, result) => session?.sendToolResponse({ functionResponses: [{ id, name, response: { result } }] }),
     },
     player,
   )
@@ -51,5 +55,5 @@ export async function dialGemini(
     throw error
   }
   session.sendRealtimeInput({ text: OPENING })
-  return close
+  return { close, cue: (text) => session?.sendRealtimeInput({ text }) }
 }

@@ -2,9 +2,10 @@
 
 import * as React from "react"
 
-import { initialState, reducer, type Config, type Entry } from "@workspace/drill/machine"
+import { initialState, reducer, type Config, type Cue, type Entry } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
 import type { Grant } from "@/lib/grant"
+import { CAUGHT, DECLINED, WRONG_CODE } from "@workspace/ml/cues"
 import { coachSession } from "@workspace/ml/session"
 import { converse, debrief, fetchGrant } from "@/lib/voice/agent"
 import { closeMic, createPlayer, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
@@ -22,6 +23,7 @@ type Devices = {
   player: HTMLAudioElement | null
   grant: Promise<Grant> | null
   line: PhoneLine | null
+  cue: ((text: string) => void) | null
 }
 
 export type Speech = { voice: "eleven" | "device"; callerLangs: string[]; coachLangs: string[] }
@@ -35,7 +37,13 @@ const none = (): Devices => ({
   player: null,
   grant: null,
   line: null,
+  cue: null,
 })
+
+const CUES: Record<Cue["kind"], string> = { wrongCode: WRONG_CODE, declined: DECLINED, caught: CAUGHT }
+const GOODBYE_MS = 12_000
+
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
 
 const grantKey = ({ lang, script, slow }: Config) => `${lang} ${script} ${slow}`
 
@@ -86,7 +94,8 @@ export function useDrill(speech: Speech) {
       const coach = speech.coachLangs.includes(config.lang) && navigator.onLine
       const mic = entry === "declined" ? null : await openMic()
       devices.current = { ...none(), audio, mic, voice, release, player, grant }
-      dispatch({ type: "start", config, pack, mic: mic !== null && (agent || canRecognize()), entry, agent, coach })
+      const heard = mic !== null && (agent || canRecognize())
+      dispatch({ type: "start", config, pack, mic: heard, entry, agent, coach, seed: newSeed() })
     },
     [teardown, speech],
   )
@@ -120,7 +129,7 @@ export function useDrill(speech: Speech) {
         }
         const live = () => !signal.aborted
         current.line = phoneLine(current.audio, config.script)
-        converse(
+        current.cue = converse(
           grant,
           current.audio,
           current.line.input,
@@ -130,12 +139,14 @@ export function useDrill(speech: Speech) {
             said: (text) => live() && dispatch({ type: "said", seq, from: "caller", text }),
             parentSaid: (text) => live() && dispatch({ type: "parentSaid", seq, text }),
             verdict: (kind) => live() && dispatch({ type: "verdict", seq, kind }),
+            sent: () => live() && dispatch({ type: "sent", seq }),
+            quiet: () => live() && dispatch({ type: "quiet", seq }),
             talking: (value) => live() && setTalking(value),
             ended: () => live() && dispatch({ type: "callEnded", seq }),
             failed: () => live() && dispatch({ type: "agentFailed", seq }),
           },
           signal,
-        )
+        ).cue
         break
       }
       case "coach":
@@ -164,9 +175,22 @@ export function useDrill(speech: Speech) {
       current.listening = null
       current.line?.stop()
       current.line = null
+      current.cue = null
       setTalking(false)
     }
   }, [seq, task, config, pack])
+
+  const { cue } = state
+  React.useEffect(() => {
+    if (cue) devices.current.cue?.(CUES[cue.kind])
+  }, [cue])
+
+  const sayingBye = state.loss !== null && task.kind === "converse"
+  React.useEffect(() => {
+    if (!sayingBye) return
+    const timer = setTimeout(() => dispatch({ type: "callEnded", seq }), GOODBYE_MS)
+    return () => clearTimeout(timer)
+  }, [sayingBye, seq])
 
   React.useEffect(() => {
     if (state.phase.tag !== "done") return
