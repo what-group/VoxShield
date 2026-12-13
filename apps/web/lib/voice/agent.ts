@@ -4,6 +4,7 @@ import { COACH_TIMEOUT_MS } from "@workspace/drill/constants"
 import type { Verdict } from "@workspace/drill/machine"
 import type { ScriptId } from "@workspace/drill/types"
 import type { Role } from "@workspace/ml/agents"
+import type { Sound } from "@workspace/ml/live"
 import type { CoachSession } from "@workspace/ml/session"
 import { parseGrant, type Grant } from "@/lib/grant"
 import { dialGemini } from "@/lib/voice/gemini"
@@ -19,6 +20,7 @@ export type CallHandlers = {
   parentSaid: (text: string) => void
   verdict: (kind: Verdict) => void
   sent: () => void
+  sound: (kind: Sound) => void
   quiet: () => void
   talking: (talking: boolean) => void
   ended: () => void
@@ -31,7 +33,13 @@ export type CoachHandlers = {
   failed: () => void
 }
 
-type GrantRequest = { role: Role; lang: string; script?: ScriptId; slow?: boolean }
+type GrantRequest = {
+  role: Role
+  lang: string
+  script?: ScriptId
+  slow?: boolean
+  profile?: string | null
+}
 
 export async function fetchGrant(request: GrantRequest): Promise<Grant> {
   const response = await fetch("/api/agent/session", {
@@ -102,6 +110,7 @@ export function converse(
     parentSaid: guard(handlers.parentSaid),
     verdict: guard(handlers.verdict),
     sent: guard(handlers.sent),
+    sound: guard(handlers.sound),
     quiet: guard(handlers.quiet),
     talking: guard(handlers.talking),
     ended: () => end(handlers.ended),

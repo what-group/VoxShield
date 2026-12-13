@@ -13,6 +13,7 @@ import { phoneLine, type PhoneLine } from "@/lib/voice/line"
 import { canRecognize, recognize, type Listening } from "@/lib/voice/recognize"
 import { parseReports, readNoReports, readReports, saveReport, subscribeReports } from "@/lib/voice/reports"
 import { say } from "@/lib/voice/speech"
+import { recordDrill } from "@/lib/profile"
 
 type Devices = {
   audio: AudioContext | null
@@ -50,10 +51,10 @@ const GOODBYE_MS = 12_000
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
 
-const grantKey = ({ lang, script, slow }: Config) => `${lang} ${script} ${slow}`
+const grantKey = ({ lang, script, slow, profile }: Config) => `${lang} ${script} ${slow} ${profile}`
 
-function callGrant({ lang, script, slow }: Config): Promise<Grant> {
-  const grant = fetchGrant({ role: "caller", lang, script, slow })
+function callGrant({ lang, script, slow, profile }: Config): Promise<Grant> {
+  const grant = fetchGrant({ role: "caller", lang, script, slow, profile })
   grant.catch(() => {})
   return grant
 }
@@ -64,6 +65,7 @@ export function useDrill(speech: Speech) {
   const reports = React.useMemo(() => parseReports(raw), [raw])
   const devices = React.useRef<Devices>(none())
   const saved = React.useRef(0)
+  const scenario = React.useRef("script")
   const [talking, setTalking] = React.useState(false)
   const early = React.useRef<{ key: string; grant: Promise<Grant> } | null>(null)
 
@@ -128,6 +130,9 @@ export function useDrill(speech: Speech) {
       case "converse": {
         const grant = (current.grant ?? callGrant(config)).catch(() => callGrant(config))
         current.grant = null
+        void grant.then((value) => {
+          if (value.provider === "gemini") scenario.current = value.scenario
+        }, () => {})
         if (!current.audio || !current.mic) {
           dispatch({ type: "agentFailed", seq })
           break
@@ -145,6 +150,7 @@ export function useDrill(speech: Speech) {
             parentSaid: (text) => live() && dispatch({ type: "parentSaid", seq, text }),
             verdict: (kind) => live() && dispatch({ type: "verdict", seq, kind }),
             sent: () => live() && dispatch({ type: "sent", seq }),
+            sound: (kind) => live() && current.line?.sound(kind),
             quiet: () => live() && dispatch({ type: "quiet", seq }),
             talking: (value) => live() && setTalking(value),
             ended: () => live() && dispatch({ type: "callEnded", seq }),
@@ -203,8 +209,20 @@ export function useDrill(speech: Speech) {
     if (state.outcome && saved.current !== state.drill) {
       saved.current = state.drill
       saveReport(localStorage, { ...state.outcome, date: new Date().toISOString() })
+      const { script, result } = state.outcome
+      const drill = {
+        script,
+        scenario: scenario.current,
+        lang: state.config?.lang ?? "en",
+        result,
+        passReason: state.passReason,
+        refusals: state.refusals,
+        callerTurns: state.callerTurns,
+      }
+      scenario.current = "script"
+      void recordDrill(drill).catch(console.error)
     }
-  }, [state.phase.tag, state.outcome, state.drill, teardown])
+  }, [state.phase.tag, state.outcome, state.drill, state.config, state.passReason, state.refusals, state.callerTurns, teardown])
 
   React.useEffect(() => teardown, [teardown])
 

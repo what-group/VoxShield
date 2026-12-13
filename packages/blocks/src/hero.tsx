@@ -157,12 +157,12 @@ export function Hero() {
 
           <div className="min-h-[1.95em] text-[clamp(2.6rem,7.4vw,6.75rem)] max-sm:min-h-[2.9em]">
             {declined ? (
-              <Words key="pass" text={EN.lines.pass} tone="app" />
+              <Words key="pass" text={EN.lines.pass.declined} tone="app" />
             ) : (
               <Words key={line} text={current.text} tone="caller" />
             )}
             <span className="sr-only">
-              {declined ? EN.lines.pass : `A scam caller says: ${current.text}`}
+              {declined ? EN.lines.pass.declined : `A scam caller says: ${current.text}`}
             </span>
           </div>
 

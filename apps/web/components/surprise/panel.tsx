@@ -17,6 +17,7 @@ import {
   subscribePush,
   subscribeSurprise,
 } from "@/lib/surprise/client"
+import { linkInvite } from "@/lib/profile"
 import { familyLink } from "@/lib/surprise/link"
 import type { Enrolled } from "@/lib/surprise/types"
 import { closeMic, openMic } from "@/lib/voice/device"
@@ -153,6 +154,7 @@ function Plan({ pack, slow, pushKey }: { pack: LanguagePack; slow: boolean; push
       offset: new Date().getTimezoneOffset(),
     })
     saveSurprise(surprise)
+    void linkInvite(surprise.invite).catch(console.error)
     if (previous) await api("/api/surprise", { id: previous.id }, "DELETE").catch(console.error)
   }
   return (

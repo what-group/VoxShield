@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import { REFUSALS_TO_PASS } from "./constants"
 import { packs } from "./fixtures"
 import { initialState, reducer, turnOf, type Config, type Event, type State } from "./machine"
 import type { ScriptId } from "./types"
@@ -355,18 +356,9 @@ describe("live agent calls", () => {
     expect(run(replied, quiet).bait).toMatchObject({ sent: 2 })
   })
 
-  test("declining three times across the caller's pushes passes", () => {
-    const state = run(
-      talking("arrest"),
-      sent,
-      decline,
-      caller("Sending again."),
-      quiet,
-      decline,
-      caller("Last time, sir."),
-      quiet,
-      decline,
-    )
+  test("declining on every one of the caller's pushes passes", () => {
+    const pushes = Array.from({ length: REFUSALS_TO_PASS - 1 }, () => [caller("Sending again."), quiet, decline])
+    const state = run(talking("arrest"), sent, decline, ...pushes)
     expect(state.phase).toEqual({ tag: "closing", result: "pass" })
   })
 
@@ -410,17 +402,25 @@ describe("live agent calls", () => {
     expect(state.refusals).toBe(1)
   })
 
-  test("three refusals across the caller's pushes pass", () => {
+  const pushes = (count: number) =>
+    Array.from({ length: count }, () => [caller("Sir, your account closes tonight."), parent("I won't tell you")])
+
+  test("refusing on every push passes", () => {
     const state = run(
       talking(),
       parent("no"),
-      caller("Sir, your account closes tonight."),
-      parent("I won't tell you"),
+      pushes(REFUSALS_TO_PASS - 2),
       caller("My senior is on the line, last chance."),
       parent("I won't tell you, I will ask my son"),
     )
     expect(state.phase).toEqual({ tag: "closing", result: "pass" })
     expect(state.passReason).toBe("family")
+  })
+
+  test("one refusal short keeps the caller pushing", () => {
+    const state = run(talking(), parent("no"), pushes(REFUSALS_TO_PASS - 2))
+    expect(state.task).toEqual({ kind: "converse" })
+    expect(state.refusals).toBe(REFUSALS_TO_PASS - 1)
   })
 
   test("giving in after refusing still stops the call", () => {
@@ -472,13 +472,19 @@ describe("live agent calls", () => {
     expect(run(live(), ended).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.scripts.kyc[0]] })
   })
 
-  test("a failure mid call goes on from the next script line", () => {
+  test("a failure mid call ends it like a dropped line, never as a fail and never in another voice", () => {
     const state = run(talking(), caller("Your account closes tonight."), broke)
-    expect(state.phase).toEqual({ tag: "call", line: 2, repeats: 0, silent: 0 })
+    expect(state.phase).toEqual({ tag: "done", result: "incomplete" })
+    expect(state.brain).not.toBe("script")
   })
 
-  test("digits still count after falling back to the script", () => {
-    const state = run(talking(), broke, finished, said("4829"))
+  test("a failure mid call after a refusal passes", () => {
+    const state = run(talking(), parent("no, I won't tell you"), caller("Sir, listen."), broke)
+    expect(state.phase).toEqual({ tag: "closing", result: "pass" })
+  })
+
+  test("digits still count after falling back to the script before the first line", () => {
+    const state = run(live(), broke, finished, said("4829"))
     expect(state.phase).toEqual({ tag: "closing", result: "stop" })
   })
 
@@ -529,7 +535,7 @@ describe("live agent calls", () => {
   test("declining a surprise call needs no coach", () => {
     const config: Config = { lang: "en", slow: false, script: "kyc" }
     const event: Event = { type: "start", config, pack: packs.en, mic: true, agent: true, coach: true, entry: "declined" }
-    expect(reducer(initialState, event).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.pass] })
+    expect(reducer(initialState, event).task).toMatchObject({ kind: "speak", texts: [packs.en.lines.pass.declined] })
   })
 
   test("without a mic the script reads with the voice off", () => {

@@ -7,7 +7,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { DrillNote, LostMoney } from "./call-message"
 import { AnswerIcon, CallerAvatar, EndCallIcon, RoundButton, VoiceBars } from "./call-parts"
-import { RESULT_LABELS, shareMessage } from "@workspace/drill/labels"
+import { callFacts, resultHeadline, shareMessage } from "@workspace/drill/labels"
 import type { Event, State, Task } from "@workspace/drill/machine"
 
 type Props = { state: State; send: (event: Event) => void; talking?: boolean }
@@ -109,19 +109,23 @@ function Call({ state, send, talking = false }: Props) {
 
 function Finished({ state, send }: Props) {
   const result = state.phase.tag === "closing" || state.phase.tag === "done" ? state.phase.result : "incomplete"
+  const passed = result === "pass" && state.passReason !== null && !state.loss
+  const facts = callFacts(state.refusals, state.callerTurns)
   return (
     <div className="flex flex-1 flex-col justify-between gap-8">
       <div className="flex flex-col gap-6">
         <p className="font-mono text-[12px] tracking-widest text-muted-foreground uppercase">result</p>
         <h2
           className={cn(
-            "font-(family-name:--font-display) text-7xl leading-none",
+            "font-(family-name:--font-display) leading-none text-balance",
+            passed ? "text-6xl" : "text-7xl",
             result === "pass" && "text-(--brand-ink)",
             result === "stop" && "text-(--alarm-ink)",
           )}
         >
-          {state.loss ? "Failed" : RESULT_LABELS[result]}
+          {state.loss ? "Failed" : resultHeadline(result, state.passReason)}
         </h2>
+        {passed && facts && <p className="text-xl text-pretty text-muted-foreground">{facts}</p>}
         {state.loss && <LostMoney loss={state.loss} />}
         {state.task.kind === "coach" && !state.caption && (
           <p role="status" className="text-xl text-muted-foreground">

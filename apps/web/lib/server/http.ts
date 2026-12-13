@@ -2,6 +2,10 @@ export function reply(body: Record<string, string>, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
 }
 
+export function send(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
+}
+
 export function json(raw: string): unknown {
   try {
     return JSON.parse(raw)

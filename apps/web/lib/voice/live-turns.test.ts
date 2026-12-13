@@ -6,7 +6,7 @@ import type { CallHandlers } from "@/lib/voice/agent"
 import { liveTurns, NUDGE_MS, QUIET_MS } from "@/lib/voice/live-turns"
 import { decodePcm } from "@/lib/voice/playback"
 
-function setup() {
+function setup(withVoice = false) {
   const log: string[] = []
   const handlers: CallHandlers = {
     saying: (text) => log.push(`saying ${text}`),
@@ -14,6 +14,7 @@ function setup() {
     parentSaid: (text) => log.push(`parent ${text}`),
     verdict: (kind) => log.push(`verdict ${kind}`),
     sent: () => log.push("sent"),
+    sound: (kind) => log.push(`sound ${kind}`),
     quiet: () => log.push("quiet"),
     talking: () => {},
     ended: () => log.push("ended"),
@@ -21,11 +22,12 @@ function setup() {
   }
   const wire = { cue: vi.fn(), answer: vi.fn() }
   const player = { play: vi.fn(), flush: vi.fn() }
-  const turns = liveTurns(handlers, wire, player)
+  const voice = { say: vi.fn(), end: vi.fn(), cancel: vi.fn(), close: vi.fn() }
+  const turns = liveTurns(handlers, wire, player, withVoice ? voice : null)
   const send = (message: object) => turns.message(message as LiveServerMessage)
   const heard = (text: string) => send({ serverContent: { inputTranscription: { text } } })
   const spoke = (text: string) => send({ serverContent: { outputTranscription: { text } } })
-  return { log, wire, player, turns, send, heard, spoke }
+  return { log, wire, player, voice, turns, send, heard, spoke }
 }
 
 describe("live turns", () => {
@@ -101,6 +103,37 @@ describe("live turns", () => {
     heard("hello")
     vi.advanceTimersByTime(NUDGE_MS * 2)
     expect(wire.cue).not.toHaveBeenCalled()
+  })
+
+  test("plays a known sound without cutting the parent short", () => {
+    const { log, wire, heard, send } = setup()
+    heard("hmm, wait ")
+    send({ toolCall: { functionCalls: [{ id: "2", name: "sound", args: { kind: "typing" } }] } })
+    send({ toolCall: { functionCalls: [{ id: "3", name: "sound", args: { kind: "explosion" } }] } })
+    expect(log).toEqual(["sound typing"])
+    expect(wire.answer).toHaveBeenCalledWith("2", "sound", "noted")
+    vi.advanceTimersByTime(QUIET_MS)
+    expect(log).toEqual(["sound typing", "parent hmm, wait"])
+  })
+
+  test("with the ElevenLabs voice, Gemini's audio is muted and its words are spoken instead", () => {
+    const { voice, player, send, spoke } = setup(true)
+    send({ serverContent: { modelTurn: { parts: [{ inlineData: { data: "AAA=" } }] } } })
+    spoke("Haan ji, listen.")
+    send({ serverContent: { turnComplete: true } })
+    expect(player.play).not.toHaveBeenCalled()
+    expect(voice.say).toHaveBeenCalledWith("Haan ji, listen.")
+    expect(voice.end).toHaveBeenCalled()
+    send({ serverContent: { interrupted: true } })
+    expect(voice.cancel).toHaveBeenCalled()
+  })
+
+  test("Gemini's own audio never plays while the ElevenLabs voice is on, even when it has dropped", () => {
+    const { voice, player, send, turns } = setup(true)
+    send({ serverContent: { modelTurn: { parts: [{ inlineData: { data: "AAA=" } }] } } })
+    expect(player.play).not.toHaveBeenCalled()
+    turns.stop()
+    expect(voice.close).toHaveBeenCalled()
   })
 })
 

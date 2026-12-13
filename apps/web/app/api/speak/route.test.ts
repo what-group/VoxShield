@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { PACKS } from "@workspace/drill/packs"
 import { linesOf, parseSpoken } from "@/lib/server/speak-input"
 
-const line = PACKS[0]?.lines.pass ?? ""
+const line = PACKS[0]?.lines.pass.refused ?? ""
 const url = (text: string, voice = "app") =>
   new Request(`http://localhost/api/speak?${new URLSearchParams({ lang: "en", voice, text })}`)
 const route = async () => (await import("./route")).GET

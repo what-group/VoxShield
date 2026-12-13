@@ -32,7 +32,7 @@ const STEPS = [
   ],
   [
     "You hear how it went",
-    "Hanging up or saying no three times passes. Starting to share a code or pay stops the call, a coach explains the warning signs and your phone gets the result.",
+    "Hanging up or saying no five times passes. Starting to share a code or pay stops the call, a coach explains the warning signs and your phone gets the result.",
   ],
 ]
 

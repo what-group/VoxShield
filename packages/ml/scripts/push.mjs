@@ -97,6 +97,8 @@ async function blocked(agentId) {
   return Boolean(safety?.is_blocked_non_ivc || safety?.is_blocked_ivc)
 }
 
+for (const role of ["caller", "callerWoman"]) console.log(`Caller voice ${voices[role].name} is ready (${await ensureVoice(role)})`)
+
 const coach = await pushAgent("coach")
 const problem = await startProblem(coach)
 writeEnv({ [AGENT_IDS.coach]: problem ? "" : coach })

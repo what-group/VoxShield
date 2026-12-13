@@ -1,45 +1,39 @@
 import { base, en_IN, Faker } from "@faker-js/faker"
 
-import type { ScriptId } from "@workspace/drill/types"
+import type { Gender, Place } from "@workspace/drill/profile"
+
+import type { People, Scenario } from "./scenarios"
 
 const faker = new Faker({ locale: [en_IN, base] })
 
 const NEIGHBOURS = ["The uncle from next door", "The family upstairs", "Your neighbour aunty", "The people in the next building"]
 
-type People = {
-  name: string
-  surname: string
-  senior: string
-  officer: string
-  friend: string
-  city: string
-  neighbour: string
-}
-
-const CASTS: Record<ScriptId, (people: People) => string> = {
-  kyc: ({ name, senior, city, neighbour }) =>
-    `Your name is ${name}, from the KYC cell of their bank's ${city} branch. Your branch manager is ${senior}. ${neighbour} already updated their KYC with you this morning.`,
-  power: ({ name, senior, city, neighbour }) =>
-    `Your name is ${name}, from the electricity board's ${city} section office. Your assistant engineer is ${senior}, and the lineman is already on the way to their area. ${neighbour} paid the fee and kept their power.`,
-  arrest: ({ surname, officer, city }) =>
-    `You are Sub Inspector ${surname} from the cyber crime police station in ${city}. Your senior officer is DCP ${officer}. The parcel was booked from ${city} and stopped at the airport.`,
-  family: ({ friend, city }) =>
-    `You are calling from your friend ${friend}'s phone. The accident happened near ${city}, and the police are holding you at the local station. ${friend} is standing next to you.`,
-}
-
 const surname = () => faker.person.lastName().split("-")[0] ?? ""
 
-export function castFor(script: ScriptId, seed: number): string {
+export function callerGender(seed: number): Gender {
+  return ((seed >>> 7) & 1) === 1 ? "woman" : "man"
+}
+
+export function peopleFor(seed: number, place: Place | null = null, gender: Gender = callerGender(seed)): People {
   faker.seed(seed)
   const own = surname()
   const senior = surname()
-  return CASTS[script]({
-    name: `${faker.person.firstName("male")} ${own}`,
+  return {
+    name: `${faker.person.firstName(gender === "woman" ? "female" : "male")} ${own}`,
     surname: own,
     senior: `${faker.helpers.arrayElement(["Mr.", "Mrs."])} ${senior}`,
     officer: senior,
     friend: faker.person.firstName("male"),
-    city: faker.location.city().replace(/, India$/, ""),
+    ...where(place),
     neighbour: faker.helpers.arrayElement(NEIGHBOURS),
-  })
+  }
+}
+
+function where(place: Place | null): Pick<People, "city" | "local"> {
+  const city = place?.city || faker.location.city().replace(/, India$/, "")
+  return { city, local: place?.area || city }
+}
+
+export function castFor(scenario: Scenario, seed: number, place: Place | null = null): string {
+  return scenario.cast(peopleFor(seed, place, callerGender(seed)))
 }

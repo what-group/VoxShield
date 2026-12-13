@@ -13,7 +13,7 @@ import {
 import { mask, maskCodes } from "./text"
 import type { Debrief, Label, LanguagePack, PassReason, Report, Result, ScriptId, Speaker, Turn } from "./types"
 
-export type Config = { lang: string; slow: boolean; script: ScriptId }
+export type Config = { lang: string; slow: boolean; script: ScriptId; profile?: string | null }
 export type Mode = "voice" | "off"
 export type Brain = "agent" | "script"
 export type Verdict = "refused" | "complied"
@@ -163,7 +163,7 @@ function close(state: Ready, result: Final): State {
   const { lines } = state.pack
   const texts =
     result === "pass"
-      ? [lines.pass]
+      ? [lines.pass[state.passReason ?? "refused"]]
       : result === "stop"
         ? [lines.stop, lines.tips[state.config.script]]
         : [lines.partial]
@@ -384,6 +384,7 @@ function onCallEnded(state: Ready): State {
 
 function onAgentFailed(state: Ready): State {
   const { task, phase } = state
+  if (task.kind === "converse" && state.callerTurns > 0) return state.refusals > 0 ? passSpoken(state, state.reply) : finish(state, "incomplete")
   if (task.kind === "converse") return fallBack(state)
   if (task.kind === "coach") return speak({ ...state, coach: false }, phase, task.texts, "app")
   return state

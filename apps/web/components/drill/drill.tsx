@@ -10,6 +10,7 @@ import { SCRIPT_IDS, type LanguagePack, type ScriptId } from "@workspace/drill/t
 import { CreditsLeft } from "@/components/drill/credits-left"
 import { Setup } from "@/components/drill/setup"
 import { useDrill, type Speech } from "@/hooks/use-drill"
+import { nextScript, profileId } from "@/lib/profile"
 import { api } from "@/lib/surprise/client"
 import { parseRing } from "@/lib/surprise/link"
 import type { Job, Ring } from "@/lib/surprise/types"
@@ -75,7 +76,7 @@ export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) 
 
   React.useEffect(() => {
     if (!incoming || !idle) return
-    prepare({ lang: incoming.lang, slow: incoming.slow, script: incoming.script })
+    prepare({ lang: incoming.lang, slow: incoming.slow, script: incoming.script, profile: profileId() })
     const controller = new AbortController()
     ringtone(controller.signal)
     const missed = setTimeout(() => setIncoming(null), UNANSWERED_MS)
@@ -94,7 +95,7 @@ export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) 
 
   const ringIn = (delay: number, lang: string, slow: boolean) => {
     clearTimeout(soon.current)
-    soon.current = setTimeout(() => onRing({ script: pickScript(), lang, slow, job: null }), delay)
+    soon.current = setTimeout(() => onRing({ script: nextScript() ?? pickScript(), lang, slow, job: null }), delay)
   }
 
   const pickUp = (call: Incoming, entry: "answered" | "declined") => {
@@ -103,7 +104,7 @@ export function Drill({ packs, speech, pushKey, surprise, showCredits }: Props) 
     window.history.replaceState(null, "", "/drill")
     if (!pack) return
     job.current = call.job
-    const config = { lang: pack.lang, slow: call.slow, script: call.script }
+    const config = { lang: pack.lang, slow: call.slow, script: call.script, profile: profileId() }
     void start(config, pack, bestVoice(voicesFor(pack.lang)), entry)
   }
 
