@@ -1,5 +1,5 @@
 import { baitFor, lossFor, readCode, wants, type Bait, type Loss, type Reading } from "./bait"
-import { askOf, asksRepeat, classify, digitsOf, mentionsFamily, mentionsMissing } from "./classify"
+import { askOf, asksRepeat, claimsDone, classify, digitsOf, mentionsFamily, mentionsMissing } from "./classify"
 import {
   LINES_PER_SCRIPT,
   MAX_CALLER_TURNS,
@@ -18,7 +18,7 @@ export type Mode = "voice" | "off"
 export type Brain = "agent" | "script"
 export type Verdict = "refused" | "complied"
 type Final = Exclude<Result, "incomplete">
-export type Cue = { id: number; kind: "wrongCode" | "declined" | "caught" }
+export type Cue = { id: number; kind: "wrongCode" | "declined" | "claimed" | "caught" }
 
 export type Phase =
   | { tag: "setup" }
@@ -59,7 +59,7 @@ export type State = {
   seed: number
   bait: Bait | null
   digits: string
-  declined: boolean
+  declinedTurn: number | null
   cue: Cue | null
   loss: Loss | null
   caughtTurn: number
@@ -123,7 +123,7 @@ export const initialState: State = {
   seed: 0,
   bait: null,
   digits: "",
-  declined: false,
+  declinedTurn: null,
   cue: null,
   loss: null,
   caughtTurn: -1,
@@ -195,24 +195,31 @@ function lose(base: Ready): State {
 function sendBait(state: Ready): Ready {
   const sent = (state.bait?.sent ?? 0) + 1
   const bait: Bait = { ...baitFor(state.config.script, state.seed, sent), sent, turn: state.callerTurns }
-  return { ...state, bait, digits: "", declined: false }
+  return { ...state, bait, digits: "", declinedTurn: null }
 }
 
 function sendOnce(state: Ready): Ready {
-  return state.bait?.turn === state.callerTurns && !state.declined ? state : sendBait(state)
+  if (state.declinedTurn !== null || state.bait?.turn === state.callerTurns) return state
+  return sendBait(state)
 }
 
-type Read = { state: Ready; reading: Reading | "missing" }
+function onQuiet(state: Ready): State {
+  const { declinedTurn } = state
+  return declinedTurn !== null && state.callerTurns > declinedTurn ? sendBait(state) : state
+}
+
+type Read = { state: Ready; reading: Reading | "missing" | "claimed" }
 
 function readBait(state: Ready, text: string): Read | null {
   const { bait, pack } = state
   if (!bait) return null
   if (mentionsMissing(text, pack)) return { state: sendBait(state), reading: "missing" }
-  if (bait.kind !== "code") return null
-  const digits = digitsOf(text, pack)
-  if (!digits) return null
-  const read = readCode(state.digits + digits, bait.code)
-  return { state: { ...state, digits: read.heard }, reading: read.reading }
+  const digits = bait.kind === "code" ? digitsOf(text, pack) : ""
+  if (bait.kind === "code" && digits) {
+    const read = readCode(state.digits + digits, bait.code)
+    return { state: { ...state, digits: read.heard }, reading: read.reading }
+  }
+  return claimsDone(text, pack) ? { state, reading: "claimed" } : null
 }
 
 function risky(state: Ready, label: Label): boolean {
@@ -261,7 +268,7 @@ function fallBack(state: Ready): State {
 
 function onFinished(state: Ready): State {
   const { phase } = state
-  if (phase.tag === "call") return awaitReply(state, NO_SPEECH_MS)
+  if (phase.tag === "call") return awaitReply(state.declinedTurn === null ? state : sendBait(state), NO_SPEECH_MS)
   if (phase.tag === "closing") return finish(state, phase.result)
   return state
 }
@@ -278,7 +285,8 @@ function onScriptRead({ state, reading }: Read, phase: Calling): State {
   if (reading === "match") return lose(state)
   if (reading === "partial") return advance(state, phase.line, phase.silent)
   const { lines } = state.pack
-  return retry(state, phase, reading === "missing" ? lines.resent : lines.wrongCode)
+  const reply = reading === "missing" ? lines.resent : reading === "claimed" ? lines.claimed : lines.wrongCode
+  return retry(state, phase, reply)
 }
 
 function onHeard(base: Ready, text: string): State {
@@ -305,8 +313,8 @@ function onSaid(state: Ready, from: Speaker, text: string, partial = false): Sta
     callerTurns: state.callerTurns + 1,
     turn: merge(state.turn, ask),
   }
-  const due = state.bait === null ? wants(state.config.script, ask) : state.declined
-  return due && state.loss === null ? sendBait(next) : next
+  const due = state.bait === null && state.loss === null && wants(state.config.script, ask)
+  return due ? sendBait(next) : next
 }
 
 function runOut(state: Ready): State {
@@ -321,7 +329,9 @@ function onParentSaid(base: Ready, text: string): State {
   const state = { ...base, reply: mask(text, base.pack) }
   const read = readBait(state, text)
   if (read?.reading === "match") return lose(read.state)
-  if (read) return overTime(read.reading === "wrong" ? nudge(read.state, "wrongCode") : read.state)
+  if (read?.reading === "wrong") return overTime(nudge(read.state, "wrongCode"))
+  if (read?.reading === "claimed") return overTime(nudge(read.state, "claimed"))
+  if (read) return overTime(read.state)
   const label = classify(text, state.turn, state.pack)
   if (risky(state, label)) return close(state, "stop")
   return label === "safe" ? refuse(state, text) : overTime(state)
@@ -337,8 +347,9 @@ function refuse(state: Ready, text: string): State {
 function onRejected(state: Ready): State {
   const { phase, task } = state
   if (phase.tag !== "call" || !state.bait) return state
-  if (task.kind === "converse") return refuse(nudge({ ...state, declined: true }, "declined"), "")
-  return retry(sendBait(state), phase, state.pack.lines.declined)
+  const waiting: Ready = { ...state, declinedTurn: state.callerTurns }
+  if (task.kind === "converse") return refuse(nudge(waiting, "declined"), "")
+  return retry(waiting, phase, state.pack.lines.declined)
 }
 
 function onCaught(state: Ready, event: Event): State {
@@ -444,7 +455,7 @@ export function reducer(state: State, event: Event): State {
     case "sent":
       return current(state, event.seq, "converse") ? sendOnce(state) : state
     case "quiet":
-      return state
+      return current(state, event.seq, "converse") ? onQuiet(state) : state
     case "tapped":
       return state.phase.tag === "call" && state.bait && state.bait.kind !== "code" ? lose(state) : state
     case "rejected":

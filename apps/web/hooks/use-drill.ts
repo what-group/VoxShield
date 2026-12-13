@@ -5,7 +5,7 @@ import * as React from "react"
 import { initialState, reducer, type Config, type Cue, type Entry } from "@workspace/drill/machine"
 import type { LanguagePack } from "@workspace/drill/types"
 import type { Grant } from "@/lib/grant"
-import { CAUGHT, DECLINED, WRONG_CODE } from "@workspace/ml/cues"
+import { CAUGHT, CLAIMED, DECLINED, WRONG_CODE } from "@workspace/ml/cues"
 import { coachSession } from "@workspace/ml/session"
 import { converse, debrief, fetchGrant } from "@/lib/voice/agent"
 import { closeMic, createPlayer, keepAwake, openMic, unlockAudio } from "@/lib/voice/device"
@@ -40,7 +40,12 @@ const none = (): Devices => ({
   cue: null,
 })
 
-const CUES: Record<Cue["kind"], string> = { wrongCode: WRONG_CODE, declined: DECLINED, caught: CAUGHT }
+const CUES: Record<Cue["kind"], string> = {
+  wrongCode: WRONG_CODE,
+  declined: DECLINED,
+  claimed: CLAIMED,
+  caught: CAUGHT,
+}
 const GOODBYE_MS = 12_000
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0

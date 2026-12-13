@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { askOf, asksRepeat, classify, digitsOf, mentionsMissing } from "./classify"
+import { askOf, asksRepeat, claimsDone, classify, digitsOf, mentionsMissing } from "./classify"
 import { cases, packs } from "./fixtures"
 import type { Turn } from "./types"
 
@@ -142,5 +142,21 @@ describe("a message that did not come", () => {
     ["kn", "ಹೇಳಲ್ಲ", false],
   ] as const)("%s: %s", (lang, text, missing) => {
     expect(mentionsMissing(text, packs[lang])).toBe(missing)
+  })
+})
+
+describe("saying it is done", () => {
+  test.each([
+    ["en", "okay I paid", true],
+    ["en", "done, I clicked it", true],
+    ["en", "I have not paid", false],
+    ["en", "what is this link", false],
+    ["hi", "मैंने पैसे भेज दिए", true],
+    ["hi", "हाँ कर दिया", true],
+    ["hi", "क्या हुआ बेटा", false],
+    ["kn", "ಪೇ ಮಾಡಿದೆ", true],
+    ["kn", "ಏನು ವಿಷಯ", false],
+  ] as const)("%s: %s", (lang, text, done) => {
+    expect(claimsDone(text, packs[lang])).toBe(done)
   })
 })

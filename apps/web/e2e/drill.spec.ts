@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 const runs = [
   { id: "kyc", script: "Bank KYC", replies: ["what is this", "I won't tell you, I will ask my son"], result: "Passed" },
-  { id: "power", script: "Power cut", replies: ["okay", "okay", "okay", "okay I paid"], result: "Stopped" },
+  { id: "power", script: "Power cut", replies: ["okay", "my card number is 4567 8912 3456"], result: "Stopped" },
   { id: "arrest", script: "Arrest", replies: ["hmm", "hmm", "hmm", "hmm"], result: "Practice over" },
   { id: "family", script: "Family emergency", replies: ["oh no, what happened", "what is our code word"], result: "Passed" },
 ]
@@ -214,6 +214,18 @@ test("declining a payment request makes the caller send it again", async ({ page
   await expect(page.getByText("it is not updated on my side")).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole("button", { name: /Pay ₹49,999/ })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole("heading", { name: "Failed" })).toHaveCount(0)
+})
+
+test("saying you paid without tapping the link makes the caller say nothing came", async ({ page }) => {
+  const { cues, parentSays } = await liveCaller(page, "Electricity office here. I am sending you the payment link by SMS.")
+
+  await answer(page, "power")
+
+  await expect(page.getByRole("button", { name: /ebill-update\.in/ })).toBeVisible({ timeout: 60_000 })
+  parentSays("okay I paid, it is done")
+
+  await expect.poll(() => cues.some((cue) => cue.includes("nothing has reached your side")), { timeout: 10_000 }).toBe(true)
+  await expect(page.getByRole("heading", { name: /Failed|Stopped/ })).toHaveCount(0)
 })
 
 test("tapping the link in the bill SMS fails the call", async ({ page }) => {

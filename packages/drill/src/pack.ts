@@ -52,6 +52,7 @@ export function parsePack(value: unknown): LanguagePack {
       wrongCode: text(lines.wrongCode, "lines.wrongCode"),
       resent: text(lines.resent, "lines.resent"),
       declined: text(lines.declined, "lines.declined"),
+      claimed: text(lines.claimed, "lines.claimed"),
       thanks: record(SCRIPT_IDS, (id) => text(thanks[id], `lines.thanks.${id}`)),
     },
     commands: record(COMMANDS, (command) => texts(commands[command], `commands.${command}`)),

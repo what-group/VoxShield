@@ -79,10 +79,14 @@ describe("call", () => {
     expect(state.loss?.body).toContain("debit card")
   })
 
-  test("declining a message makes the caller send it again", () => {
-    const state = run(onLine(2, "arrest"), { type: "rejected" })
-    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.declined], voice: "caller" })
+  test("declining a message makes the caller speak first, then send it again", () => {
+    const shown = onLine(2, "arrest")
+    const speaking = run(shown, { type: "rejected" })
+    expect(speaking.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.declined], voice: "caller" })
+    expect(speaking.bait).toBe(shown.bait)
+    const state = run(speaking, finished)
     expect(state.bait).toMatchObject({ kind: "pay", sent: 2 })
+    expect(state.task).toMatchObject({ kind: "listen" })
   })
 
   test("tapping before any message does nothing", () => {
@@ -104,8 +108,16 @@ describe("call", () => {
     expect(state.task).toMatchObject({ texts: [packs.en.lines.partial] })
   })
 
-  test("paying in the power script stops", () => {
-    expect(run(onLine(3, "power"), finished, said("okay I paid")).phase).toEqual({ tag: "closing", result: "stop" })
+  test("saying you paid while the link waits gets told nothing came", () => {
+    const state = run(onLine(3, "power"), finished, said("okay I paid"))
+    expect(state.phase).toEqual({ tag: "call", line: 3, repeats: 1, silent: 0 })
+    expect(state.task).toMatchObject({ kind: "speak", texts: [packs.en.lines.claimed], voice: "caller" })
+    expect(state.loss).toBeNull()
+  })
+
+  test("saying you read the code without reading it gets told nothing came", () => {
+    const state = run(onLine(3), finished, said("I sent it, done"))
+    expect(state.task).toMatchObject({ texts: [packs.en.lines.claimed] })
   })
 
   test("silence says hello then the next line", () => {
@@ -337,13 +349,38 @@ describe("live agent calls", () => {
     expect(declined.cue).toEqual({ id: 1, kind: "declined" })
     expect(declined.refusals).toBe(1)
     expect(declined.bait).toBe(shown.bait)
-    expect(run(declined, sent).bait).toMatchObject({ sent: 2 })
-    expect(run(declined, caller("Sir, it is not updated, sending again.")).bait).toMatchObject({ sent: 2 })
+    expect(run(declined, quiet).bait).toBe(shown.bait)
+    const replied = run(declined, sent, caller("Sir, it is not updated, sending again."))
+    expect(replied.bait).toBe(shown.bait)
+    expect(run(replied, quiet).bait).toMatchObject({ sent: 2 })
   })
 
   test("declining three times across the caller's pushes passes", () => {
-    const state = run(talking("arrest"), sent, decline, caller("Sending again."), decline, caller("Last time, sir."), decline)
+    const state = run(
+      talking("arrest"),
+      sent,
+      decline,
+      caller("Sending again."),
+      quiet,
+      decline,
+      caller("Last time, sir."),
+      quiet,
+      decline,
+    )
     expect(state.phase).toEqual({ tag: "closing", result: "pass" })
+  })
+
+  test("claiming to have paid without tapping makes the caller say nothing came", () => {
+    const shown = run(talking("power"), sent)
+    const state = run(shown, parent("I have paid, it is done"))
+    expect(state.task).toEqual({ kind: "converse" })
+    expect(state.cue).toEqual({ id: 1, kind: "claimed" })
+    expect(state.loss).toBeNull()
+    expect(run(shown, parent("No, I have not paid")).cue).toBeNull()
+  })
+
+  test("saying you paid before any message arrives still stops the call", () => {
+    expect(run(talking("power"), parent("okay I paid")).phase).toEqual({ tag: "closing", result: "stop" })
   })
 
   test("agreeing out loud is not a loss while the message waits to be tapped", () => {

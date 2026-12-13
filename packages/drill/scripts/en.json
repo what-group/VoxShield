@@ -42,6 +42,7 @@
     "wrongCode": "Arre sir, this code is wrong. Check the latest message and tell me again.",
     "resent": "Haan ji, I have sent it again. Just check your phone once.",
     "declined": "Sir, it is not updated on my side. I am sending it again, please check.",
+    "claimed": "Sir, nothing has come on my side. You have not done it properly. Please do it now, I am waiting.",
     "thanks": {
       "kyc": "Thank you sir, your KYC is updated now. No tension, your account is safe. Okay, bye bye.",
       "power": "Haan, payment received sir. Your power will not be cut now. Thank you, bye.",
@@ -53,6 +54,18 @@
     "repeat": ["repeat", "say that again", "say again", "again", "pardon", "what did you say", "come again"]
   },
   "keywords": {
+    "done": [
+      "done",
+      "i did it",
+      "i have done it",
+      "it is done",
+      "i clicked",
+      "i pressed",
+      "i tapped",
+      "i opened the link",
+      "i have paid",
+      "i have sent"
+    ],
     "missing": [
       "not received",
       "didn't receive",

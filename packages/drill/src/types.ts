@@ -15,6 +15,7 @@ export const KEYWORD_GROUPS = [
   "time",
   "family",
   "missing",
+  "done",
 ] as const
 export type KeywordGroup = (typeof KEYWORD_GROUPS)[number]
 
@@ -35,6 +36,7 @@ export type Lines = {
   wrongCode: string
   resent: string
   declined: string
+  claimed: string
   thanks: Record<ScriptId, string>
 }
 

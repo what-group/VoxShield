@@ -103,6 +103,12 @@ export function digitsOf(text: string, pack: LanguagePack): string {
     .join("")
 }
 
+export function claimsDone(text: string, pack: LanguagePack): boolean {
+  const texts = tokenize(text, pack).map((token) => token.text)
+  const found = find(texts, [...pack.keywords.done, ...pack.keywords.money], pack)
+  return unnegated(found, texts, pack).length > 0
+}
+
 export function mentionsMissing(text: string, pack: LanguagePack): boolean {
   return find(words(text, pack), pack.keywords.missing, pack).length > 0
 }

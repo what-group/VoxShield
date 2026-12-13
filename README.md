@@ -12,7 +12,7 @@
 
 A parent's phone rings at a random time. An AI caller poses as their bank, the electricity office, the police or their own child, and talks them toward an OTP or a payment. The parent talks back like on any other call. Saying no three times or hanging up passes. Starting to share a code or agreeing to pay stops the call, and a coach explains what just happened. Nothing is recorded and there is no login.
 
-While the caller pushes, a fake message lands on the screen: an OTP SMS for the bank call, a bill link for the power call, and a UPI payment request for the police and family calls. Reading out the right OTP, tapping the link or tapping Pay fails the call and shows what a real scammer would have taken. A wrong OTP makes the caller say it is wrong, and saying the message never came sends a new one.
+While the caller pushes, a fake message lands on the screen: an OTP SMS for the bank call, a bill link for the power call, and a UPI payment request for the police and family calls. Reading out the right OTP, tapping the link or tapping Pay fails the call and shows what a real scammer would have taken. A wrong OTP makes the caller say it is wrong, and saying the message never came sends a new one. Declining the message makes the caller say it did not go through and send it again once they finish talking, and saying "I paid" or "done" without tapping makes the caller say nothing has reached them.
 
 ## Quick start
 
