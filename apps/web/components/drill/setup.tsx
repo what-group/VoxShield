@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch, SwitchThumb } from "@workspace/ui/components/voxshield/switch"
 
 import { CreditsLeft } from "@/components/drill/credits-left"
+import { ProfileForm } from "@/components/drill/profile-form"
 import { CallNow, SurprisePanel } from "@/components/surprise/panel"
 import type { Speech } from "@/hooks/use-drill"
 
@@ -78,7 +79,7 @@ export function Setup({ packs, speech, reports, pushKey, showCredits, onCallNow,
           </h1>
           <p className="text-pretty text-muted-foreground">
             This phone rings at a random time with a made up scam, picked at random each time. Your parent answers and
-            talks to the caller like on any other call. The caller keeps pushing until they hang up or say no three
+            talks to the caller like on any other call. The caller keeps pushing until they hang up or say no five
             times, and the call stops the moment they start to give something away.
           </p>
         </div>
@@ -119,6 +120,16 @@ export function Setup({ packs, speech, reports, pushKey, showCredits, onCallNow,
                 </label>
               </div>
             </section>
+
+            <ProfileForm
+              lang={lang}
+              slow={slow}
+              onLoaded={(profile) => {
+                const first = profile.langs.find((item) => packs.some((candidate) => candidate.lang === item))
+                if (first) setLang(first)
+                setSlow(profile.slow)
+              }}
+            />
 
             <CallNow pack={pack} onCall={() => onCallNow(lang, slow)} />
 
