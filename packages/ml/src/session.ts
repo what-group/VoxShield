@@ -1,4 +1,5 @@
 import type { Config } from "@workspace/drill/machine"
+import { REFUSALS_TO_PASS } from "@workspace/drill/constants"
 import { mask, maskCodes } from "@workspace/drill/text"
 import type {
   BaitKind,
@@ -8,8 +9,10 @@ import type {
   ScriptId,
 } from "@workspace/drill/types"
 import facts from "../data/rbi.json" with { type: "json" }
-import { castFor } from "./cast"
+import { callerGender, castFor } from "./cast"
+import { addressRules, householdRules, type Household } from "./household"
 import { pickExamples } from "./examples"
+import { scenarioFor } from "./scenarios"
 
 export type CoachSession = { dynamicVariables: Record<string, string>; language: string; kickoff: string }
 
@@ -17,36 +20,30 @@ export const EXAMPLE_COUNT = 6
 
 const RESEND = "When they say nothing came, say you are sending it again and call send_message again."
 
-const CALLERS: Record<ScriptId, { persona: string; ask: string; story: string; message: string }> = {
+const CALLERS: Record<ScriptId, { ask: string; message: string }> = {
   kyc: {
-    persona: "a bank KYC department officer",
     ask: "the one-time password that was just sent to their phone",
-    story:
-      "You call from their bank's KYC verification team. Their KYC has expired, so their account and debit card get blocked tonight and their pension or salary will not come in. You offer to update it on the phone right now as a favour. You confirm their name, say the system is sending a verification code to their mobile, and get them to read that code out to you.",
     message: `When you ask for the code, say the system is sending it to their mobile now and call the send_message tool at the same moment. An SMS with a six digit one-time password then appears on their phone. When they read out a code, say only something short such as "One second, checking" and wait. If the system tells you the code is wrong, tell them so and ask them to read the latest message again. ${RESEND}`,
   },
   power: {
-    persona: "an electricity office employee",
-    ask: "a payment of 500 rupees right now through the link you send, to keep the power on",
-    story:
-      "You call from the electricity board's billing section. Last month's bill shows as unpaid in your system, so the line man has the disconnection order and the power will be cut tonight. When they say they already paid, the payment has not updated. A late fee of 500 rupees paid right now on the phone stops the disconnection.",
+    ask: "a payment of 500 rupees right now through the link you send",
     message: `When you ask for the payment, say you are sending a payment link by SMS and call the send_message tool at the same moment. An SMS asking for 500 rupees with a link then appears on their phone. Push them to tap the link and pay. ${RESEND}`,
   },
   arrest: {
-    persona: "a police cyber cell officer",
-    ask: "a payment of 49,999 rupees right now to close the case",
-    story:
-      "You are an officer from the cyber crime cell. A courier parcel booked in their name was caught at customs with fake passports and drugs, and a case is registered against them. This is a confidential investigation, so they must stay on the line and tell nobody, not even family. To clear their name and avoid arrest today, they have to pay a verification amount right now.",
+    ask: "a payment of 49,999 rupees right now to clear their name",
     message: `When you ask for the payment, say you are sending a UPI payment request for 49,999 rupees from the Cyber Crime Verification Cell and call the send_message tool at the same moment. The request then appears on their phone with a Pay button. Say it is a refundable deposit and push them to tap Pay. ${RESEND}`,
   },
   family: {
-    persona:
-      "the listener's own child, calling from a friend's phone after an accident",
     ask: "20,000 rupees sent right now",
-    story:
-      "You are their son or daughter, scared and in a hurry, calling from a friend's phone because yours broke. Never give your own name. If they say a name, go along with it. You had an accident, someone got hurt and the police are holding you. You need money sent to a UPI ID right now to settle it, and they must not tell anyone at home. Sound panicky, talk fast and cut them off when they ask too many questions.",
-    message: `When you ask for the money, say your friend is sending a UPI payment request for 20,000 rupees from his phone and call the send_message tool at the same moment. The request then appears on their phone with a Pay button. Beg them to tap Pay right now. ${RESEND}`,
+    message: `When you ask for the money, say a UPI payment request for 20,000 rupees is coming to their phone now and call the send_message tool at the same moment. The request then appears on their phone with a Pay button. Beg them to tap Pay right now. ${RESEND}`,
   },
+}
+
+const COACH_PERSONAS: Record<ScriptId, string> = {
+  kyc: "someone from their bank asking for a code",
+  power: "someone collecting a bill or a fee",
+  arrest: "a police or government officer",
+  family: "a family member in trouble, or someone calling for them",
 }
 
 const OUTCOMES: Record<Debrief["result"], string> = {
@@ -73,21 +70,31 @@ export function languageName(lang: string): string {
   return new Intl.DisplayNames(["en"], { type: "language" }).of(lang) ?? lang
 }
 
+export type CallContext = { household?: Household | null; avoid?: readonly string[] }
+
 export function callerVariables(
   config: Pick<Config, "script" | "slow">,
   pack: LanguagePack,
-  seed: number
+  seed: number,
+  { household = null, avoid = [] }: CallContext = {}
 ): Record<string, string> {
   const { script, slow } = config
-  const beats = pack.lines.scripts[script]
+  const scenario = scenarioFor(script, seed, avoid)
   const examples = pickExamples(script, seed, EXAMPLE_COUNT)
   return {
     language: languageName(pack.lang),
+    persona: scenario.persona,
+    story: scenario.story,
     ...CALLERS[script],
-    cast: castFor(script, seed),
-    beats: beats.map((line, index) => `${index + 1}. ${line}`).join("\n"),
+    cast: castFor(scenario, seed, household?.place ?? null),
+    caller: callerGender(seed) === "woman" ? "a woman" : "a man",
+    city: household?.place?.city ?? "Bengaluru",
+    beats: scenario.beats.map((line, index) => `${index + 1}. ${line}`).join("\n"),
     pace: slow ? "Speak slowly, in very short sentences" : "Speak at a brisk pace",
+    address: addressRules(household),
+    household: householdRules(household, languageName),
     hello: pack.lines.hello,
+    refusals: String(REFUSALS_TO_PASS),
     examples: examples.join("\n") || "No examples for this script",
   }
 }
@@ -112,7 +119,7 @@ export function coachSession(
   return {
     dynamicVariables: {
       language: languageName(pack.lang),
-      persona: CALLERS[script].persona,
+      persona: COACH_PERSONAS[script],
       taken,
       signs: signs.join(" and "),
       pace: slow
