@@ -21,6 +21,7 @@
     "@upstash/ratelimit": "^2.2.2",
     "@upstash/redis": "^1.41.1",
     "@workspace/blocks": "workspace:*",
+    "@workspace/db": "workspace:*",
     "@workspace/drill": "workspace:*",
     "@workspace/ml": "workspace:*",
     "@workspace/ui": "workspace:*",
