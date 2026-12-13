@@ -75,6 +75,13 @@ export async function synthesise(text: string, lang: string, speaker: Speaker): 
   return response.arrayBuffer()
 }
 
+export async function voiceToken(): Promise<string> {
+  const response = await call("/single-use-token/ttd_websocket", { method: "POST" })
+  const data: unknown = await response.json()
+  if (typeof data === "object" && data !== null && "token" in data && typeof data.token === "string") return data.token
+  throw new Error("Unexpected token response")
+}
+
 export async function coachToken(): Promise<string> {
   const response = await call(`/convai/conversation/token?agent_id=${encodeURIComponent(coachAgentId())}`)
   const data: unknown = await response.json()
