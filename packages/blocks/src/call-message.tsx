@@ -82,7 +82,10 @@ function Content({ message, onTap }: { message: Message; onTap: () => void }) {
         <ToastDescription className="text-[15px] leading-snug text-muted-foreground">{message.body}</ToastDescription>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <ToastClose className="h-12 w-full self-auto rounded-xl bg-muted text-[16px] font-medium text-foreground hover:bg-muted">
+        <ToastClose
+          aria-label="Decline"
+          className="h-12 w-full self-auto rounded-xl bg-muted text-[16px] font-medium text-foreground hover:bg-muted"
+        >
           Decline
         </ToastClose>
         <button
